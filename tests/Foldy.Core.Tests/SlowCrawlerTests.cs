@@ -647,6 +647,44 @@ public sealed class SlowCrawlerTests : IDisposable
         Assert.False(File.Exists(to + ".resume"), "다른 글자로는 끊긴 곳부터 잇지 않는다");
     }
 
+    [Fact]
+    public void Sampling_looks_all_through_the_list_not_just_the_top()
+    {
+        // 같은 회사 외장하드 둘은 맨 위에 같은 설치 파일이 있다 (사용자 2026-11-28: WD 외장하드 두 개의 목록이 같아졌다)
+        Make("Install Software.exe");
+        Make(@"여기\a.txt");
+        Directory.CreateDirectory(_store);
+        var list = Path.Combine(_store, "E_.txt");
+        var lines = new List<string> { Path.Combine(_root, "Install Software.exe") + "\t0\t1\t0", Path.Combine(_root, "여기") + "\t1\t0\t0" };
+        for (var i = 0; i < 500; i++)
+        {
+            lines.Add(Path.Combine(_root, "다른디스크", $"f{i}.txt") + "\t0\t1\t0"); // 다른 디스크의 파일
+        }
+
+        File.WriteAllText(list, string.Join('\n', lines) + "\n");
+        var share = SlowCrawler.SampleHere(list)!.Value;
+        Assert.True(share < 0.2, $"맨 위 두 줄만 같을 뿐인데 {share:P0}");
+
+        File.WriteAllText(list, string.Join('\n', lines.Take(2)) + "\n");
+        Assert.Equal(1.0, SlowCrawler.SampleHere(list));
+    }
+
+    [Fact]
+    public void Moving_a_list_from_a_letter_only_name_drops_the_interrupted_gathering()
+    {
+        Directory.CreateDirectory(_store);
+        var from = Path.Combine(_store, "E_.txt");
+        var to = Path.Combine(_store, "E_#ABCD0001.txt");
+        File.WriteAllText(from, "E:\\a\t1\t0\t1\n");
+        File.WriteAllText(from + ".part", "E:\\other-disk\t1\t0\t1\n");
+        File.WriteAllText(from + ".resume", "x");
+        File.WriteAllText(from + ".marks", "x");
+        SlowCrawler.MoveList(from, to, null, null);
+        Assert.True(File.Exists(to));
+        Assert.False(File.Exists(to + ".part") || File.Exists(to + ".resume") || File.Exists(to + ".marks"), "다른 디스크를 모으다 끊긴 것일 수 있다");
+        Assert.False(File.Exists(from + ".part"));
+    }
+
     private static List<string> Names(CrawlStore store, string q) =>
         store.Search(q, 100).Select(e => Path.GetFileName(e.Path)).Order(StringComparer.Ordinal).ToList();
 
