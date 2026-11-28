@@ -1009,19 +1009,24 @@ public partial class ShellWindow : Window, IPaneHost
             st = new Foldy.Indexer.Client.StatusReply(Foldy.Indexer.Client.IndexState.NotReady, 0, 0, 0, []);
         }
 
-        IndexerText.Text = self ? SelfGatherText() : st.State switch
+        // 서비스가 "준비 안 됨"으로 알리는 글자(빠진 외장하드, NTFS가 아닌 디스크로 바꿔 꽂음)는 Foldy가 직접 모으므로 서비스 상태에서 뺀다 (1.19.3)
+        var live = st.Volumes.Where(v => v.State is Foldy.Indexer.Client.IndexState.Ready or Foldy.Indexer.Client.IndexState.Indexing).ToList();
+        var overall = live.Count > 0 && live.All(v => v.State == Foldy.Indexer.Client.IndexState.Ready) ? Foldy.Indexer.Client.IndexState.Ready
+            : live.Any(v => v.State == Foldy.Indexer.Client.IndexState.Indexing) ? Foldy.Indexer.Client.IndexState.Indexing : st.State;
+        IndexerText.Text = self ? SelfGatherText() : overall switch
         {
-            Foldy.Indexer.Client.IndexState.Ready => Foldy.Core.Localization.Loc.F("sw.idx.ready", st.IndexedEntries),
+            Foldy.Indexer.Client.IndexState.Ready => Foldy.Core.Localization.Loc.F("sw.idx.ready", live.Count > 0 ? live.Sum(v => (long)v.Entries) : (long)st.IndexedEntries),
             Foldy.Indexer.Client.IndexState.Indexing => Foldy.Core.Localization.Loc.F("sw.idx.building", st.ProgressPermille / 10),
             _ => Foldy.Core.Localization.Loc.T("sw.idx.preparingAll"),
         };
-        var lines = st.Volumes.Select(v => v.State switch
+        var shown = live.Count > 0 ? live : st.Volumes.ToList();
+        var lines = shown.Select(v => v.State switch
         {
             Foldy.Indexer.Client.IndexState.Ready => Foldy.Core.Localization.Loc.F("sw.vol.ready", v.Volume, v.Entries),
             Foldy.Indexer.Client.IndexState.Indexing => Foldy.Core.Localization.Loc.F("sw.vol.building", v.Volume, v.ProgressPermille / 10),
             _ => Foldy.Core.Localization.Loc.F("sw.vol.preparing", v.Volume),
         }).ToList();
-        var indexed = st.Volumes.Select(v => v.Volume.TrimEnd('\\').ToUpperInvariant()).ToHashSet();
+        var indexed = shown.Select(v => v.Volume.TrimEnd('\\').ToUpperInvariant()).ToHashSet();
         foreach (var d in System.IO.DriveInfo.GetDrives())
         {
             var name = d.Name.TrimEnd('\\').ToUpperInvariant();
@@ -1129,7 +1134,9 @@ public partial class ShellWindow : Window, IPaneHost
     private string DriveIndexText(Foldy.Indexer.Client.StatusReply st, DriveItem d)
     {
         var v = st.Volumes.FirstOrDefault(v => string.Equals(v.Volume.TrimEnd('\\'), d.Letter, StringComparison.OrdinalIgnoreCase));
-        if (v is not null)
+        // 서비스가 그 글자를 "준비 안 됨"으로 알리면(외장하드를 빼거나 NTFS가 아닌 디스크로 바꿔 꽂음, 1.19.3) 서비스 대신 Foldy가 모은 목록의 상태를 보인다.
+        // 전에는 Foldy가 그 디스크를 다 모아도 "찾기 준비 중"에 머물렀다 (사용자 2026-11-28)
+        if (v is not null && (v.State is Foldy.Indexer.Client.IndexState.Ready or Foldy.Indexer.Client.IndexState.Indexing || _crawler?.StatusOf(d.Root) is null))
         {
             return v.State switch
             {
@@ -1429,6 +1436,14 @@ public partial class ShellWindow : Window, IPaneHost
         if (msg == WM_DEVICECHANGE)
         {
             Dispatcher.BeginInvoke(RefreshDrives);
+            // 디스크를 꽂거나 뺀 순간 (1.19.3, 사용자 "디스크 변경 이벤트를 받을 수 있니?"): 어느 디스크인지 바로 다시 보고, 상태도 바로 바꾼다.
+            // 전에는 모으기가 1분마다, 디스크 번호는 5초마다 다시 봐서 바꿔 꽂은 뒤 앞 디스크의 상태가 잠깐 남았다
+            _crawler?.DevicesChanged();
+            Dispatcher.BeginInvoke(async () =>
+            {
+                await _search.RefreshStateAsync();
+                UpdateIndexText();
+            });
         }
 
         return IntPtr.Zero;

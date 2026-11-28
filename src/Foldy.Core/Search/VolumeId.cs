@@ -31,6 +31,20 @@ internal static class VolumeId
         return GetVolumeInformationW(root, null, 0, out var serial, out _, out _, null, 0) ? serial : null;
     }
 
+    /// <summary>그 위치가 들어 있는 볼륨의 파일 시스템 이름 (NTFS, exFAT, FAT32 …). 알 수 없으면 null.</summary>
+    public static string? FileSystem(string path)
+    {
+        if (!OperatingSystem.IsWindows() || Path.GetPathRoot(path) is not { Length: > 0 } root)
+        {
+            return null;
+        }
+
+        var fs = new char[64];
+        return GetVolumeInformationW(root.EndsWith('\\') ? root : root + "\\", null, 0, out _, out _, out _, fs, fs.Length)
+            ? new string(fs, 0, Array.IndexOf(fs, '\0') is var n and >= 0 ? n : fs.Length)
+            : null;
+    }
+
     /// <summary>네트워크 드라이브인가 (드라이브에 묻지 않는다: 끊긴 서버에서도 바로 답한다).</summary>
     public static bool IsNetwork(string path)
     {
