@@ -34,7 +34,7 @@ use windows_sys::Win32::System::ProcessStatus::K32EnumProcesses;
 use windows_sys::Win32::System::RemoteDesktop::{ProcessIdToSessionId, WTSGetActiveConsoleSessionId, WTSQueryUserToken};
 use windows_sys::Win32::System::Threading::{
     CREATE_BREAKAWAY_FROM_JOB, CREATE_NEW_PROCESS_GROUP, CREATE_UNICODE_ENVIRONMENT, CreateProcessAsUserW, DETACHED_PROCESS,
-    GetCurrentThread, OpenProcess, OpenProcessToken, PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE, QueryFullProcessImageNameW,
+    GetCurrentThread, OpenMutexW, OpenProcess, SYNCHRONIZATION_SYNCHRONIZE, OpenProcessToken, PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE, QueryFullProcessImageNameW,
     STARTUPINFOW, SetThreadPriority, TerminateProcess, THREAD_MODE_BACKGROUND_BEGIN, THREAD_MODE_BACKGROUND_END,
 };
 
@@ -206,6 +206,19 @@ impl Host for WinHost {
             Err(e) => return Err(e),
         };
         Ok(child.wait()?.code().unwrap_or(-1))
+    }
+
+    fn installer_busy(&self) -> bool {
+        let name: Vec<u16> = "Global\\_MSIExecute".encode_utf16().chain([0]).collect();
+        // SAFETY: 이름은 0으로 끝나는 UTF-16. 열리면 바로 닫는다 (Windows Installer가 설치하는 동안만 있는 뮤텍스).
+        unsafe {
+            let h = OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, 0, name.as_ptr());
+            if h.is_null() {
+                return false;
+            }
+            CloseHandle(h);
+            true
+        }
     }
 
     fn launch_foldy(&self, exe: &Path, session_id: u32) -> io::Result<u32> {

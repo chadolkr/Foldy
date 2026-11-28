@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
   Foldy MSI (WiX 6). 빌드: build/installer/build-msi.ps1
   -d PayloadDir=<자체 포함 게시 폴더>  -d Version=<x.y.z>  -d RepoRoot=<저장소 루트>  -d LicenseRtf=<license.rtf>
@@ -135,9 +135,11 @@
     <CustomAction Id="EndQuickSearchKey" Directory="TARGETDIR"
                   ExeCommand="&quot;[System64Folder]taskkill.exe&quot; /F /IM foldy-hotkey.exe"
                   Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- 업그레이드로 예전 판을 지울 때(UPGRADINGPRODUCTCODE)는 끝내지 않는다 (1.19.4): 새 판이 이미 설치 앞에서 끝냈고,
+         그 사이 새 Foldy가 다시 띄운 도우미·AI 연결을 예전 판 제거가 다시 끝내 Ctrl+Space가 먹지 않던 일 (2026-11-29). -->
     <InstallExecuteSequence>
-      <Custom Action="EndAiConnectionFoldy" Before="InstallValidate" />
-      <Custom Action="EndQuickSearchKey" Before="RemoveFiles" />
+      <Custom Action="EndAiConnectionFoldy" Before="InstallValidate" Condition="NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="EndQuickSearchKey" Before="RemoveFiles" Condition="NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="SetIndexerAutoStart" After="InstallServices" Condition="NOT REMOVE" />
     </InstallExecuteSequence>
 

@@ -34,6 +34,8 @@ use machine::{Checked, InstallRequest, Machine, Ready, StartWatch, WatchEvent, c
 
 /// 설치 기록이 이보다 오래되면 결과를 알 수 없음으로 보고 Foldy를 다시 띄우지 않는다.
 const PENDING_MAX_AGE_SECS: u64 = 2 * 60 * 60;
+/// Windows Installer가 끝났는지 다시 보는 간격.
+const INSTALLER_POLL: Duration = Duration::from_millis(if cfg!(test) { 20 } else { 500 });
 
 pub struct UpdateConfig {
     pub api_base: String,
@@ -391,8 +393,24 @@ impl UpdateService {
             self.save(&g);
         }
         if let Some(s) = relaunch {
+            // 업그레이드 MSI는 새 판을 깐 뒤(이 서비스가 여기서 뜬다) 예전 판을 지운다. 예전 판 제거가 단축키 도우미를
+            // 끝내므로, 그 전에 Foldy를 띄우면 Foldy가 띄운 도우미가 바로 끝나 Ctrl+Space가 먹지 않았다 (1.19.4, 2026-11-29).
+            self.wait_installer_idle();
             std::thread::sleep(self.cfg.relaunch_delay);
             self.relaunch(s);
+        }
+    }
+
+    /// Windows Installer가 끝날 때까지 기다린다 (길어도 2분: 다른 설치가 오래 돌면 그냥 띄운다).
+    fn wait_installer_idle(&self) {
+        let until = Instant::now() + Duration::from_secs(120);
+        let mut waited = false;
+        while self.host.installer_busy() && Instant::now() < until {
+            waited = true;
+            std::thread::sleep(INSTALLER_POLL);
+        }
+        if waited {
+            self.log("설치가 끝나기를 기다린 뒤 Foldy를 띄웁니다");
         }
     }
 
