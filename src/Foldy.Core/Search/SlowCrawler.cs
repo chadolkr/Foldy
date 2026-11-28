@@ -603,9 +603,15 @@ public sealed class SlowCrawler : IDisposable
         var root = Root(drive);
         var key = KeyFor(root); // 드라이브에 묻는 일은 잠그기 전에
         var file = Path.Combine(_dir, key + ".txt");
-        CheckOnce(root, file);
+        var discarded = CheckOnce(root, file);
         lock (_gate)
         {
+            if (discarded)
+            {
+                _status.Remove(root); // 버린 목록의 파일 수를 보이지 않는다
+                _caughtUp.Remove(root);
+            }
+
             if (_stores.TryGetValue(root, out var s) && string.Equals(s.FilePath, file, StringComparison.OrdinalIgnoreCase))
             {
                 return s;
@@ -635,34 +641,48 @@ public sealed class SlowCrawler : IDisposable
     /// 다른 디스크의 파일이 섞인 목록이 생겼다 (사용자 제보: 외장하드 두 개의 목록이 같다. 노트북에서 뽑아 본 300개가 모두 지금 디스크에 없었다).
     /// 목록 곳곳에서 뽑은 줄의 절반도 지금 디스크에 없으면 그 목록과 기록을 지우고 새로 모은다.
     /// </summary>
-    private void CheckOnce(string root, string file)
+    private bool CheckOnce(string root, string file)
     {
         lock (_gate)
         {
             if (!_checked.Add(file))
             {
-                return;
+                return false;
             }
         }
 
         if (LetterOf(root) is null || VolumeId.IsNetwork(root) || !File.Exists(file))
         {
-            return;
+            return false;
         }
 
         try
         {
-            if (SampleHere(file) is { } share && share < 0.5)
+            // 디스크 번호가 같아도 파일 시스템 종류가 다르면(다시 포맷, 복제한 디스크) 다른 디스크로 본다 (1.19.3, 사용자 "디스크 id가 같은지 타입이 다른지")
+            var fsNow = VolumeId.FileSystem(root);
+            var fsFile = file + ".fs";
+            var fsBefore = File.Exists(fsFile) ? File.ReadAllText(fsFile).Trim() : null;
+            var otherType = fsNow is not null && fsBefore is { Length: > 0 } && !string.Equals(fsNow, fsBefore, StringComparison.OrdinalIgnoreCase);
+            if (fsNow is not null && fsBefore != fsNow)
+            {
+                File.WriteAllText(fsFile, fsNow);
+            }
+
+            if (otherType || (SampleHere(file) is { } share && share < 0.5))
             {
                 foreach (var ext in new[] { "", ".idx", ".usn", ".part", ".marks", ".resume" })
                 {
                     TryDelete(file + ext);
                 }
+
+                return true;
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
         }
+
+        return false;
     }
 
     /// <summary>목록 곳곳(앞·가운데·끝)에서 고른 줄 중 지금 그 자리에 있는 몫 (0~1). 고를 줄이 없으면 null.</summary>
@@ -729,6 +749,31 @@ public sealed class SlowCrawler : IDisposable
 
     // 글자마다 마지막으로 본 목록 이름. 네트워크 드라이브는 끊긴 서버에 묻다 멈출 수 있어 한 번만 본다, 나머지는 5초마다
     private readonly Dictionary<string, (string Key, long At)> _keys = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Windows가 디스크를 꽂거나 뺐다고 알렸다 (WM_DEVICECHANGE, 1.19.3): 기억해 둔 디스크 번호를 버리고 바로 드라이브를 다시 살펴본다.
+    /// 다른 디스크면 다음 <see cref="StatusOf"/>·<see cref="StoreFor"/>에서 앞 디스크의 상태를 지우고 새 목록으로 바꾼다.
+    /// </summary>
+    public void DevicesChanged()
+    {
+        lock (_gate)
+        {
+            foreach (var root in _keys.Keys.Where(r => !VolumeId.IsNetwork(r)).ToList())
+            {
+                _keys.Remove(root); // 네트워크 드라이브는 남긴다: 끊긴 서버에 묻다 멈추지 않게
+            }
+
+            _checked.Clear(); // 꽂힌 디스크의 목록이 정말 그 디스크의 것인지(번호·파일 시스템 종류·내용) 다시 본다
+        }
+
+        try
+        {
+            _kick.Set();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
 
     /// <summary>디스크가 바뀌었는지 다시 보는 간격 (ms, 시험에서 0).</summary>
     internal long KeyRecheckMs { get; set; } = 5000;
