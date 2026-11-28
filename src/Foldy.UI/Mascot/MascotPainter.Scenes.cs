@@ -10,6 +10,9 @@ public sealed partial class MascotPainter
 {
     private const double RunHz = 3.6;
 
+    /// <summary>골대 앞 비워 두는 폭. 아이들이 이보다 오른쪽으로 가면 골대를 가린다.</summary>
+    private const double HoopClear = 46;
+
     private static readonly Point ChestHandF = new(6.8, -15.5);
     private static readonly Point ChestHandB = new(5.4, -17.5);
 
@@ -17,7 +20,7 @@ public sealed partial class MascotPainter
     {
         switch (_f.Scene)
         {
-            case MascotScene.Pass: PlayScene(PlaySet.Passing, court: false); break;
+            case MascotScene.Pass: Backdrop(); PlayScene(PlaySet.Passing, court: false); break;
             case MascotScene.Dribble: PlayScene(PlaySet.All, court: true); break;
             case MascotScene.Setup: PlayScene(PlaySet.Setup, court: true); break;
             case MascotScene.Shoot: ShotScene(0); break;
@@ -27,12 +30,22 @@ public sealed partial class MascotPainter
             case MascotScene.OutOfBounds: ShotScene(4); break;
             case MascotScene.Dunk: DunkScene(); break;
             case MascotScene.Layup: DunkScene(layup: true); break;
-            case MascotScene.HighFive: HighFiveScene(); break;
-            case MascotScene.Search: SearchScene(); break;
-            case MascotScene.Practice: PracticeScene(); break;
-            case MascotScene.Hold: HoldScene(); break;
+            case MascotScene.HighFive: Backdrop(); HighFiveScene(); break;
+            case MascotScene.Search: Backdrop(); SearchScene(); break;
+            case MascotScene.Practice: Backdrop(); PracticeScene(); break;
+            case MascotScene.Hold: Backdrop(); HoldScene(); break;
             default: break;
         }
+    }
+
+    /// <summary>
+    /// 골대만 있는 바탕. 농구 장면이면 어디서나 오른쪽 끝에 골대가 보이게 한다 (사용자 2026-11-29 "골대가 안 보인다").
+    /// 아이들보다 먼저 그려서 겹쳐도 아이들이 앞에 온다.
+    /// </summary>
+    private void Backdrop()
+    {
+        HoopBack();
+        HoopFront(0);
     }
 
     /// <summary>facing 방향 가슴 높이에 공을 안은 위치.</summary>
@@ -103,21 +116,19 @@ public sealed partial class MascotPainter
         return (seg, s, g, dir, (dist / 20) + (_t * 1.6), xa, xb);
     }
 
-    /// <summary>플레이 장면 바닥: 골대 / 휴지통 / 아무것도 없음. 바닥 선(3점 라인·사이드라인·깃발)은 그리지 않는다 (사용자 2026-11-23).</summary>
+    /// <summary>
+    /// 플레이 장면 바닥: 골대는 언제나 오른쪽 끝에 있고, 삭제는 골대 앞(사이드라인 너머)에 휴지통을 더 둔다.
+    /// 삭제·영구 삭제 때 골대가 안 보이던 문제(사용자 2026-11-29). 바닥 선(3점 라인·사이드라인·깃발)은 그리지 않는다 (사용자 2026-11-23).
+    /// </summary>
     private void PlanCourt(MascotFinish fin)
     {
-        switch (fin)
+        HoopBack();
+        if (fin == MascotFinish.BinToss)
         {
-            case MascotFinish.BinToss:
-                Bin(MascotCourt.BinX(_w), 0, null);
-                break;
-            case MascotFinish.Punt:
-                break;
-            default:
-                HoopBack();
-                HoopFront(0);
-                break;
+            Bin(MascotCourt.BinX(_w), 0, null);
         }
+
+        HoopFront(0);
     }
 
     private void PlayScene(PlaySet set, bool court)
@@ -125,7 +136,7 @@ public sealed partial class MascotPainter
         var fin = _f.Finish == MascotFinish.None ? MascotFinish.ThreePointer : _f.Finish;
         var c = MascotCourt.PlayCenter(_f.Progress, _w, fin);
         var r = MascotCourt.Excursion(_f.Progress, _w);
-        var maxX = court ? MascotCourt.MaxPlayX(_w, fin) : _w - 30;
+        var maxX = court ? MascotCourt.MaxPlayX(_w, fin) : _w - HoopClear;
         var (seg, s, g, f, walk, xa, xb) = Travel(set, c, r);
         if (court)
         {
@@ -563,12 +574,9 @@ public sealed partial class MascotPainter
         var wiggle = hit && T > flightEnd ? Math.Sin(T * 90) * 5 * (1 - Seg(T, flightEnd, 0.92)) : 0;
         var fade = mode == 0 ? Opacity(T) : 1;
 
-        // 코트
-        if (basket)
-        {
-            HoopBack();
-        }
-        else if (bin)
+        // 코트: 골대는 모든 마무리에서 보인다. 삭제는 골대 앞 휴지통에 던진다.
+        HoopBack();
+        if (bin)
         {
             Bin(binX, wiggle, inside);
         }
@@ -579,10 +587,7 @@ public sealed partial class MascotPainter
             Basketball(bp.X, bp.Y, _t * 650);
         }
 
-        if (basket)
-        {
-            HoopFront(wiggle);
-        }
+        HoopFront(basket ? wiggle : 0);
 
         // 우진
         var wFace = 1.0;
@@ -853,7 +858,7 @@ public sealed partial class MascotPainter
         var c = _w / 2;
         var run = Smooth(Seg(_u, 0, 0.42));
         var xa = Lerp(Math.Max(14, c - 110), c - 12, run);
-        var xb = Lerp(Math.Min(_w - 14, c + 110), c + 12, run);
+        var xb = Lerp(Math.Min(_w - HoopClear, c + 110), c + 12, run);
         var running = _u < 0.42;
         var raise = Smooth(Seg(_u, 0.3, 0.5));
         var clap = _u >= 0.5;
@@ -897,8 +902,8 @@ public sealed partial class MascotPainter
         var (_, _, g, f, walk, _, _) = Travel(PlaySet.All, c, r);
         var look = Math.Sin(_t * 7);
         var visor = Frac(_t * 0.7) < 0.55;
-        var y = Cl(g - (f * 20), 20, _w - 20);
-        var w = Cl(g + (f * 20), 20, _w - 20);
+        var y = Cl(g - (f * 20), 20, _w - HoopClear);
+        var w = Cl(g + (f * 20), 20, _w - HoopClear);
         Kid(
             Who.Yeonju,
             y,
@@ -939,7 +944,7 @@ public sealed partial class MascotPainter
     {
         // 한 바퀴(cycle)마다 훈련 위치와 종류가 바뀐다: 콘 지그재그 / 낮은 자세 풋워크 셔플
         var variant = (_cycle + _f.Seed) & 1;
-        var cx = Math.Clamp(Lerp(0.3, 0.7, Hash01(_f.Seed, _cycle)) * _w, 100, Math.Max(100, _w - 90));
+        var cx = Math.Clamp(Lerp(0.3, 0.7, Hash01(_f.Seed, _cycle)) * _w, 100, Math.Max(100, _w - HoopClear - 62));
         var ang = _u * Math.PI * 4;
         var wx = cx + 34 + ((variant == 0 ? 28 : 18) * Math.Sin(ang));
         var wFace = Math.Cos(ang) >= 0 ? 1 : -1;
