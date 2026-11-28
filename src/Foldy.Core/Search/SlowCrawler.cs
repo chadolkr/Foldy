@@ -603,6 +603,7 @@ public sealed class SlowCrawler : IDisposable
         var root = Root(drive);
         var key = KeyFor(root); // 드라이브에 묻는 일은 잠그기 전에
         var file = Path.Combine(_dir, key + ".txt");
+        CheckOnce(root, file);
         lock (_gate)
         {
             if (_stores.TryGetValue(root, out var s) && string.Equals(s.FilePath, file, StringComparison.OrdinalIgnoreCase))
@@ -623,6 +624,90 @@ public sealed class SlowCrawler : IDisposable
             _stores[root] = s = new CrawlStore(file);
             return s;
         }
+    }
+
+    // 이번에 켠 뒤 "정말 이 디스크의 목록인가"를 본 목록 파일
+    private readonly HashSet<string> _checked = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 켠 뒤 처음 쓰는 목록이 정말 지금 디스크의 것인지 한 번 본다 (1.19.2, 이 PC에 꽂힌 드라이브만).
+    /// 1.18.1은 예전(글자로만 저장한) 목록을 가져올 때 끊긴 모으기 기록(.part·.resume)도 함께 옮겼는데, 그 기록은 다른 외장하드의 것일 수 있어
+    /// 다른 디스크의 파일이 섞인 목록이 생겼다 (사용자 제보: 외장하드 두 개의 목록이 같다. 노트북에서 뽑아 본 300개가 모두 지금 디스크에 없었다).
+    /// 목록 곳곳에서 뽑은 줄의 절반도 지금 디스크에 없으면 그 목록과 기록을 지우고 새로 모은다.
+    /// </summary>
+    private void CheckOnce(string root, string file)
+    {
+        lock (_gate)
+        {
+            if (!_checked.Add(file))
+            {
+                return;
+            }
+        }
+
+        if (LetterOf(root) is null || VolumeId.IsNetwork(root) || !File.Exists(file))
+        {
+            return;
+        }
+
+        try
+        {
+            if (SampleHere(file) is { } share && share < 0.5)
+            {
+                foreach (var ext in new[] { "", ".idx", ".usn", ".part", ".marks", ".resume" })
+                {
+                    TryDelete(file + ext);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>목록 곳곳(앞·가운데·끝)에서 고른 줄 중 지금 그 자리에 있는 몫 (0~1). 고를 줄이 없으면 null.</summary>
+    internal static double? SampleHere(string list, int samples = 60)
+    {
+        using var fs = new FileStream(list, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        if (fs.Length == 0)
+        {
+            return null;
+        }
+
+        int seen = 0, here = 0;
+        var scratch = new byte[4096];
+        for (var i = 0; i < samples; i++)
+        {
+            var at = fs.Length * i / samples;
+            if (i > 0)
+            {
+                // 그 자리의 줄은 중간부터일 수 있어 다음 줄로 넘어간다
+                fs.Seek(at, SeekOrigin.Begin);
+                int b;
+                while ((b = fs.ReadByte()) is not -1 and not '\n')
+                {
+                }
+
+                at = fs.Position;
+                if (at >= fs.Length)
+                {
+                    break;
+                }
+            }
+
+            if (NameIndex.ReadLineAt(fs, at, scratch) is not { } line || CrawlStore.Parse(line) is not { } e)
+            {
+                continue;
+            }
+
+            seen++;
+            if (e.IsFolder ? Directory.Exists(e.Path) : File.Exists(e.Path))
+            {
+                here++;
+            }
+        }
+
+        return seen == 0 ? null : (double)here / seen;
     }
 
     /// <summary>같은 글자에 다른 디스크가 꽂혔다: 앞 디스크의 상태·변경 알림·따라잡기 기록을 버린다 (잠근 채로 부른다).</summary>
@@ -717,25 +802,7 @@ public sealed class SlowCrawler : IDisposable
         root.Length >= 2 && root[1] == ':' && char.IsAsciiLetter(root[0]) && string.Equals(Path.GetPathRoot(root), root, StringComparison.OrdinalIgnoreCase) ? char.ToUpperInvariant(root[0]) : null;
 
     /// <summary>목록 맨 위 몇 줄(드라이브 맨 위 폴더의 것)이 지금 그 자리에 있나: 80% 넘게 있으면 이 디스크의 목록.</summary>
-    private static bool BelongsHere(string list)
-    {
-        int seen = 0, here = 0;
-        foreach (var line in File.ReadLines(list).Take(50))
-        {
-            if (CrawlStore.Parse(line) is not { } e)
-            {
-                continue;
-            }
-
-            seen++;
-            if (e.IsFolder ? Directory.Exists(e.Path) : File.Exists(e.Path))
-            {
-                here++;
-            }
-        }
-
-        return seen > 0 && here * 10 >= seen * 8;
-    }
+    private static bool BelongsHere(string list) => SampleHere(list) is { } share && share >= 0.8; // 1.19.2: 맨 위 50줄만 보면 같은 회사 외장하드끼리(맨 위에 같은 설치 파일) 같다고 봤다
 
     /// <summary>목록과 폴더 기록·변경 기록 위치를 새 이름으로 옮긴다. 글자가 다르면 줄마다 앞 글자를 고친다 (끊긴 곳 기록은 버린다).</summary>
     internal static void MoveList(string from, string to, string? oldDrive, string? newDrive)
@@ -772,14 +839,8 @@ public sealed class SlowCrawler : IDisposable
 
         foreach (var ext in new[] { ".txt.part", ".txt.marks", ".txt.resume" })
         {
-            if (oldDrive is null && File.Exists(fromBase + ext))
-            {
-                File.Move(fromBase + ext, toBase + ext, overwrite: true); // 같은 글자: 끊긴 곳부터 이어서
-            }
-            else
-            {
-                TryDelete(fromBase + ext);
-            }
+            // 끊긴 모으기 기록은 옮기지 않는다 (1.19.2): 글자로만 저장하던 때의 기록은 다른 디스크를 모으다 끊긴 것일 수 있다
+            TryDelete(fromBase + ext);
         }
     }
 
@@ -845,9 +906,19 @@ public sealed class SlowCrawler : IDisposable
 
     public CrawlStatus? StatusOf(string drive)
     {
+        var root = Root(drive);
+        var file = Path.Combine(_dir, KeyFor(root) + ".txt");
         lock (_gate)
         {
-            return _status.TryGetValue(Root(drive), out var s) ? s : null;
+            if (_stores.TryGetValue(root, out var store) && !string.Equals(store.FilePath, file, StringComparison.OrdinalIgnoreCase))
+            {
+                // 다른 디스크가 꽂혔다 (1.19.2): 앞 디스크의 상태(파일 수)를 보이지 않고 곧 새 디스크를 살펴본다 (전에는 1분까지 앞 디스크의 수가 남았다)
+                _status.Remove(root);
+                _kick.Set();
+                return null;
+            }
+
+            return _status.TryGetValue(root, out var s) ? s : null;
         }
     }
 
