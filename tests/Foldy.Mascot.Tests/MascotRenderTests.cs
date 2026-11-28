@@ -249,6 +249,95 @@ public class MascotRenderTests
         colors.Count.Should().BeInRange(2, 60);
     });
 
+    /// <summary>골대(빨간 림)가 오른쪽 끝에 그려졌는지: 림 둘레 상자에서 림 색 픽셀을 센다.</summary>
+    private static int RimPixels(BitmapSource bmp, double width, double scale, Color rim)
+    {
+        var px = Pixels(bmp);
+        var stride = bmp.PixelWidth * 4;
+        var world = MascotCourt.World(width);
+        var ox = (width - world) / 2;
+        var rimX = ox + MascotCourt.RimX(world);
+        var rimY = MascotPainter.Ground - 26;
+        var n = 0;
+        for (var y = (int)((rimY - 3) * scale); y <= (int)((rimY + 5) * scale); y++)
+        {
+            for (var x = (int)((rimX - 9) * scale); x <= (int)((rimX + 9) * scale); x++)
+            {
+                if (x < 0 || y < 0 || x >= bmp.PixelWidth || y >= bmp.PixelHeight)
+                {
+                    continue;
+                }
+
+                var i = (y * stride) + (x * 4);
+                if (px[i + 3] > 200 && Math.Abs(px[i] - rim.B) < 18 && Math.Abs(px[i + 1] - rim.G) < 18 && Math.Abs(px[i + 2] - rim.R) < 18)
+                {
+                    n++;
+                }
+            }
+        }
+
+        return n;
+    }
+
+    [Fact]
+    public void Hoop_is_visible_in_every_basketball_scene_theme_and_width() => Sta.Run(() =>
+    {
+        // 사용자 2026-11-29: 삭제할 때 골대가 안 보였다. 복사·이동·삭제·영구 삭제·멈춤·찾기 등 모든 장면에서 골대가 보여야 한다.
+        var dark = new MascotPalette
+        {
+            Surface = Color.FromRgb(0x2C, 0x2C, 0x30),
+            Border = Color.FromRgb(0x55, 0x55, 0x5C),
+            Metal = MascotPalette.DarkMetal,
+            MetalDark = MascotPalette.DarkMetalDark,
+        };
+        const double scale = 2;
+        foreach (var pal in new[] { MascotPalette.Default, dark })
+        {
+            var painter = new MascotPainter(pal);
+            foreach (var (name, frame) in Showcase())
+            {
+                foreach (var width in new[] { 220.0, 300, 600, 900 })
+                {
+                    // 덩크·레이업은 림에 매달리는 순간 몸이 림을 가리므로 어느 한 순간에만 보이면 된다.
+                    var dunk = frame.Scene is MascotScene.Dunk or MascotScene.Layup;
+                    var seen = 0;
+                    foreach (var u in new[] { 0.1, 0.5, 0.9 })
+                    {
+                        var bmp = MascotBitmap.RenderVector(painter, width, frame, u, u * 3, scale);
+                        var rim = RimPixels(bmp, width, scale, pal.Rim);
+                        seen = Math.Max(seen, rim);
+                        if (!dunk)
+                        {
+                            rim.Should().BeGreaterThan(6, "{0} 폭 {1} u={2}: 골대가 보여야 한다", name, width, u);
+                        }
+                    }
+
+                    seen.Should().BeGreaterThan(6, "{0} 폭 {1}: 골대가 보여야 한다", name, width);
+                }
+            }
+        }
+    });
+
+    [Fact]
+    public void Bin_stands_beside_the_hoop_without_overlapping()
+    {
+        foreach (var width in new[] { 220.0, 300, 420, 640 })
+        {
+            var w = MascotCourt.World(width);
+            (MascotCourt.BinX(w) + 8.5).Should().BeLessThan(MascotCourt.RimX(w) - 6.8, "폭 {0}: 휴지통과 골대가 겹치면 안 된다", width);
+            (MascotCourt.BinX(w) - 8.5).Should().BeGreaterThan(MascotCourt.SideX(w), "폭 {0}: 휴지통은 사이드라인 너머", width);
+            MascotCourt.ThrowX(w).Should().BeLessThan(MascotCourt.BinX(w) - 30, "폭 {0}: 던지는 자리는 휴지통에서 떨어져 있다", width);
+        }
+    }
+
+    [Fact]
+    public void Dark_theme_uses_light_metal_for_the_hoop()
+    {
+        MascotPalette.IsDark(Color.FromRgb(0x2C, 0x2C, 0x30)).Should().BeTrue();
+        MascotPalette.IsDark(Colors.White).Should().BeFalse();
+        MascotPalette.IsDark(Color.FromRgb(0xC0, 0xC0, 0xC0)).Should().BeFalse();
+    }
+
     [Fact]
     public void Narrow_and_wide_widths_do_not_throw() => Sta.Run(() =>
     {
