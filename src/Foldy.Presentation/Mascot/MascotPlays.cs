@@ -221,7 +221,8 @@ public static class MascotCourt
     /// <summary>사이드라인 x. 삭제 마무리에서는 이 선 너머(오른쪽)에 휴지통이 있다.</summary>
     public static double SideX(double world) => world - 70;
 
-    public static double BinX(double world) => world - 26;
+    /// <summary>휴지통 x. 사이드라인 너머, 골대(RimX) 왼쪽에 서서 둘이 겹치지 않는다.</summary>
+    public static double BinX(double world) => world - 58;
 
     /// <summary>삭제·영구 삭제의 던지는 자리(사이드라인 앞쪽).</summary>
     public static double ThrowX(double world) => world - 150;

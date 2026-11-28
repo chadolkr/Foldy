@@ -69,19 +69,32 @@ public sealed class MascotPalette
 
         var accent = Read(scope, "Brush.Accent", FoldyOrange);
         var body = retro ? FoldyOrange : accent;
+        var surface = Read(scope, "Brush.SurfaceAlt", Default.Surface);
+        var dark = IsDark(surface);
         return new MascotPalette
         {
+            // 어두운 테마에서는 골대 기둥·휴지통 쇠붙이가 바탕에 묻히지 않게 밝은 회색을 쓴다.
+            Metal = dark ? DarkMetal : Default.Metal,
+            MetalDark = dark ? DarkMetalDark : Default.MetalDark,
             Body = body,
             BodyDark = Scale(body, 0.78),
             Accent = accent,
             Text = Read(scope, "Brush.Text", Default.Text),
             TextSecondary = Read(scope, "Brush.TextSecondary", Default.TextSecondary),
-            Surface = Read(scope, "Brush.SurfaceAlt", Default.Surface),
+            Surface = surface,
             Border = Read(scope, "Brush.BorderStrong", Default.Border),
             Error = Read(scope, "Brush.Error", Default.Error),
             Done = Read(scope, "Brush.Done", Default.Done),
         };
     }
+
+    /// <summary>어두운 바탕용 쇠붙이 색.</summary>
+    public static readonly Color DarkMetal = Color.FromRgb(0xB4, 0xBA, 0xC6);
+
+    public static readonly Color DarkMetalDark = Color.FromRgb(0x9A, 0xA0, 0xAC);
+
+    /// <summary>바탕이 어두운지 (상대 밝기 0.35 미만).</summary>
+    public static bool IsDark(Color c) => ((0.2126 * c.R) + (0.7152 * c.G) + (0.0722 * c.B)) / 255.0 < 0.35;
 
     private static Color Read(FrameworkElement scope, string key, Color fallback) =>
         scope.TryFindResource(key) is SolidColorBrush b ? b.Color : fallback;
