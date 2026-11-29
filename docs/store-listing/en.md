@@ -9,8 +9,10 @@ Foldy File Manager
 
 ## Description
 
-A fast, smart file manager. Even offline.
-Even better when you connect your AI.
+Thank you. I got this far thanks to open source and to many people who helped me along the way. With that gratitude, I'm giving Foldy as a small gift. It's free for everyone, so please enjoy it. (David CHA)
+
+Foldy is a multi-purpose file manager that finds files fast.
+It gets every drive ready on its own, with no setup: your PC, work drives, USB sticks, memory cards and Google Drive. And it never suddenly slows your PC down.
 
 Foldy is a free, open-source file manager that makes finding files, freeing up space and tidying up easy.
 It looks and works like File Explorer, with the same right-click menus, drag and drop and shortcuts, so you can start right away without a manual.
@@ -88,6 +90,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.20.0
+• The user guide (F1) is rewritten: most-used features first, in short plain words. Press [Show details] only for what interests you. Searching the guide opens folded parts too.
+
 1.19.0
 • While an external drive, USB stick or SD card is gathered for the first time, Foldy shows how far along it is, like "About 40% done". Later passes show progress against the last one.
 • Swapping one external drive for another on the same letter no longer mixes in the first drive's files.
@@ -99,9 +104,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.17.0
 • In Find anything (Ctrl+Space), clicking a file or folder once opens its containing folder with it selected (same as Ctrl+Enter), and double-clicking opens the file (same as Enter). Apps, settings and Control Panel items still run with a single click.
-
-1.16.0
-• Downloads cleanup now shows the actual files first instead of just "10 files not opened in 90 days". Each file shows its size and the day it was last opened, with Open and Show in folder, so you can uncheck the ones you want to keep.
 
 
 ## Product features (one per line)

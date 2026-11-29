@@ -9,8 +9,10 @@ Foldy File Manager
 
 ## Descripción
 
-Un gestor de archivos rápido e inteligente. Incluso sin conexión.
-Y aún mejor si lo conectas con tu IA.
+Gracias. Llegué hasta aquí gracias al código abierto y a muchas personas que me ayudaron. Con ese agradecimiento, les regalo Foldy. Es gratis para todos: úsenlo con tranquilidad. (David CHA)
+
+Foldy es un gestor de archivos multifunción que encuentra archivos rápido.
+Prepara por sí solo todas las unidades, sin configurar nada: tu PC, unidades del trabajo, memorias USB, tarjetas de memoria y Google Drive. Y nunca vuelve lento el PC de repente.
 
 Foldy es un gestor de archivos gratuito y de código abierto que hace fácil buscar archivos, liberar espacio y ordenar.
 Se ve y funciona como el Explorador de archivos, con los mismos menús del botón derecho, arrastrar y soltar y atajos de teclado, así que puedes empezar sin manual.
@@ -88,6 +90,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.20.0
+• La guía de uso (F1) está reescrita: lo más usado primero, con frases cortas y sencillas. Pulsa [Ver detalles] solo en lo que te interese. Al buscar en la guía también se abren las partes plegadas.
+
 1.19.0
 • Al recopilar por primera vez un disco externo, USB o tarjeta SD, Foldy muestra cuánto lleva, como "Aprox. 40% hecho". Las siguientes pasadas muestran el progreso frente a la anterior.
 • Cambiar un disco externo por otro con la misma letra ya no mezcla los archivos del primero.
@@ -99,9 +104,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.17.0
 • En Buscar cualquier cosa (Ctrl+Space), un clic en un archivo o carpeta abre la carpeta contenedora con él seleccionado (igual que Ctrl+Enter), y un doble clic abre el archivo (igual que Enter). Las apps, la configuración y el Panel de control se siguen ejecutando con un solo clic.
-
-1.16.0
-• La limpieza de Descargas ahora muestra primero los archivos en vez de solo "10 archivos sin abrir en 90 días". Cada archivo muestra su tamaño y el día en que se abrió por última vez, con Abrir y Mostrar en la carpeta, para que desmarques los que quieras conservar.
 
 
 ## Características del producto (una por línea)

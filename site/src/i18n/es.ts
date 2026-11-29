@@ -43,15 +43,15 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.19.0: instala sin permisos de administrador y ve el progreso al recopilar unidades",
-    eyebrow: 'Foldy 1.19.0',
+    badge: "Nuevo en la 1.20.0: guía de uso reescrita. Abre solo lo que te interesa",
+    eyebrow: 'Foldy 1.20.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
+      { icon: 'heart', title: "Una guía de uso nueva", text: "Reescrita con frases cortas y sencillas, empezando por lo más usado. Pulsa [Ver detalles] solo en lo que te interese. Se abre con F1, en los cinco idiomas." },
       { icon: 'update', title: 'Instalar sin administrador', text: 'En un PC del trabajo sin permisos de administrador, el instalador solo para mí pone Foldy solo en tu cuenta, y las actualizaciones también se instalan sin pedir administrador. Al recopilar por primera vez un disco externo o USB, Foldy muestra cuánto lleva, como "Aprox. 40% hecho".' },
       { icon: 'search', title: 'Los cambios, nada más abrir', text: 'La versión de la Store encuentra al abrir los archivos que cambiaron mientras Foldy estaba cerrado. Lee el registro de cambios de Windows sin permisos de administrador y vuelve a leer solo las carpetas que cambiaron. Mientras crea la lista por primera vez, avisa de que es solo esa vez, y lo ya listado se puede buscar enseguida.' },
       { icon: 'search', title: 'La búsqueda, donde tú quieras', text: 'Toma la barrita de arriba de la ventana de búsqueda de Ctrl+Espacio y arrástrala; la próxima vez se abre en el mismo sitio. Al abrirla también aparece la ventana de Foldy, aunque estuviera minimizada o cerrada.' },
-      { icon: 'panes', title: 'Tus carpetas de siempre, a la izquierda', text: 'Escritorio, Descargas, Documentos, Imágenes y Vídeos aparecen siempre arriba de las carpetas recientes del menú izquierdo, cada una con su dibujo. Las carpetas movidas a OneDrive se abren en su sitio real.' },
     ],
     link: 'Ver todos los cambios',
   },
