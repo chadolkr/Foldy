@@ -254,6 +254,12 @@ public sealed class AppUpdater : IDisposable
     /// 설치 직전에 해시를 다시 보고, 관리자 쪽에서도 보호된 폴더로 복사한 뒤 한 번 더 확인한다 (바꿔치기 방지).
     /// 호출자는 바로 앱을 종료해야 한다. UAC를 취소하면 false.
     /// </summary>
+    /// <summary>
+    /// 마지막으로 띄운 설치 스크립트(PowerShell)의 프로세스 ID. 진행 창이 이것이 끝났는지 보고, 끝났는데 새 Foldy가 안 뜨면
+    /// 계속 기다리지 않고 알린다 (2026-11-30 제보: 설치가 끝났는데 연주·우진만 계속 뛰고 진행이 없던 일).
+    /// </summary>
+    public int? InstallerProcessId { get; private set; }
+
     public bool LaunchInstaller()
     {
         if (ReadyMsi is null)
@@ -276,11 +282,13 @@ public sealed class AppUpdater : IDisposable
             {
                 // "나만 설치": 이 사용자 권한 그대로 (UAC 없음). 사용자 폴더에 깔리는 것이라 권한 경계가 없다
                 using var u = Process.Start(Foldy.Platform.SystemInfo.UserMsiInstall.BuildStartInfo(ReadyMsi, asset.Sha256));
+                InstallerProcessId = u?.Id;
                 return true;
             }
 
             // 관리자 권한으로 뜬 뒤 보호된 폴더로 복사하고 해시를 다시 확인한 복사본만 설치한다 (ElevatedMsiInstall)
-            using var _ = Process.Start(Foldy.Platform.SystemInfo.ElevatedMsiInstall.BuildStartInfo(ReadyMsi, asset.Sha256, Environment.ProcessPath!));
+            using var p = Process.Start(Foldy.Platform.SystemInfo.ElevatedMsiInstall.BuildStartInfo(ReadyMsi, asset.Sha256, Environment.ProcessPath!));
+            InstallerProcessId = p?.Id;
             return true;
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)

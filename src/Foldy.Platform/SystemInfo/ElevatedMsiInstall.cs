@@ -47,8 +47,9 @@ public static class ElevatedMsiInstall
         // 개발 빌드나 다른 폴더에서 업데이트해도 옛 exe가 다시 뜨지 않게 한다.
         sb.AppendLine("$installed = Join-Path $env:ProgramFiles 'Foldy\\Foldy.exe'");
         sb.AppendLine("if (Test-Path -LiteralPath $installed) { $exe = $installed }");
-        // 다시 띄우기는 탐색기를 거쳐 일반 권한으로
-        sb.AppendLine("Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('\"' + $exe + '\"')");
+        // 다시 띄우기는 탐색기를 거쳐 일반 권한으로. 파일이 없으면 띄우지 않는다: 탐색기가 "Foldy.exe를 찾을 수 없습니다" 창을 띄우고
+        // 진행 창은 계속 기다리던 일 (2026-11-30 제보). 그때는 진행 창이 설치가 끝난 것을 보고 다시 설치하는 길을 안내한다.
+        sb.AppendLine("if (Test-Path -LiteralPath $exe) { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -ArgumentList ('\"' + $exe + '\"') }");
         sb.AppendLine("exit $p.ExitCode");
         return sb.ToString();
     }

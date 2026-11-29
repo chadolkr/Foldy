@@ -106,6 +106,9 @@ public sealed class LegacyUpdateSource(AppUpdater inner) : IUpdateSource
 
     public bool LaunchInstaller() => inner.LaunchInstaller();
 
+    /// <summary>설치 스크립트의 프로세스 ID (진행 창이 끝났는지 본다).</summary>
+    public int? InstallerProcessId => inner.InstallerProcessId;
+
     public void Dispose() => inner.Dispose();
 }
 

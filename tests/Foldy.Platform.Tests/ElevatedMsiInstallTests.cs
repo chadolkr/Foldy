@@ -44,6 +44,14 @@ public sealed class ElevatedMsiInstallTests
     }
 
     [Fact]
+    public void Does_not_ask_explorer_to_open_a_missing_foldy()
+    {
+        // 설치 뒤 Foldy.exe가 없으면 탐색기가 "찾을 수 없습니다" 창을 띄운다 (2026-11-30 제보): 있을 때만 띄운다
+        var script = ElevatedMsiInstall.BuildScript(@"C:\u\a.msi", Sha, @"C:\u\Foldy.exe");
+        script.Should().Contain("if (Test-Path -LiteralPath $exe) { Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe')");
+    }
+
+    [Fact]
     public void Start_info_uses_encoded_command_and_runas()
     {
         var psi = ElevatedMsiInstall.BuildStartInfo(@"C:\u\a b.msi", Sha, @"C:\u\Foldy.exe");
