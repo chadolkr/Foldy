@@ -3,7 +3,12 @@ name: Store
 # Microsoft Store에 새 버전을 낸다. 사람이 누를 때만 돈다 (휴대폰: GitHub → Actions → Store → Run workflow).
 # 기본은 초안만 만들고 인증에는 내지 않는다. 준비할 것과 순서는 docs/store.md "PC 없이 제출".
 # text-draft·text-submit: 새 패키지 없이 Store 설명 글(docs/store-listing)만 바꾼다. 태그는 비워 둬도 된다.
+# status: 아무것도 바꾸지 않고 Store에 공개된 버전과 인증 중인 제출의 상태·오류만 본다.
+# catch-up: 정해진 시각마다 저절로 돈다. Store가 최신 릴리스보다 뒤에 있고 인증 중인 제출이 없으면 최신 릴리스를 낸다.
+#   (인증 중인 제출은 지우지 않는다. 지우면 인증이 처음부터 다시 시작돼 릴리스가 잦으면 아무것도 공개되지 못한다)
 on:
+  schedule:
+    - cron: '17 */3 * * *'   # 3시간마다
   workflow_dispatch:
     inputs:
       tag:
@@ -12,10 +17,10 @@ on:
         default: ''
         type: string
       mode:
-        description: 'draft = 초안만, submit = 인증에 내기, text-draft·text-submit = 패키지 없이 설명 글만'
+        description: 'draft = 초안만, submit = 인증에 내기, text-draft·text-submit = 패키지 없이 설명 글만, status = 상태만 보기, catch-up = Store가 뒤처졌을 때만 최신 내기'
         required: true
         type: choice
-        options: [draft, submit, text-draft, text-submit]
+        options: [draft, submit, text-draft, text-submit, status, catch-up]
         default: draft
 
 permissions:
@@ -26,10 +31,13 @@ concurrency:
   group: store
   cancel-in-progress: false
 
+env:
+  MODE: ${{ inputs.mode || 'catch-up' }}   # 정해진 시각에 돌 때는 inputs가 비어 있다
+
 jobs:
   submit:
     # 시크릿을 읽는 작업이므로 main의 워크플로로만 돈다
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'schedule' || vars.STORE_AUTO_SUBMIT != 'false')
     runs-on: windows-latest
     environment: store
     timeout-minutes: 45
@@ -39,12 +47,17 @@ jobs:
           persist-credentials: false
 
       - name: Store package from the release run
-        if: ${{ !startsWith(inputs.mode, 'text-') }}
+        if: ${{ !startsWith(env.MODE, 'text-') && env.MODE != 'status' }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
+          if (-not $env:TAG -and $env:MODE -eq 'catch-up') {
+            # 가장 최신의 정식 릴리스 (미리보기판 제외)
+            $env:TAG = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq '.tagName'
+            Write-Host "최신 릴리스: $env:TAG"
+          }
           if ($env:TAG -notmatch '^v\d+\.\d+\.\d+$') { throw "태그 형식이 v1.2.3이 아님: $env:TAG" }
           # Release가 끝나면서 이 워크플로를 부르므로, 그 Release 실행이 끝나 성공으로 바뀔 때까지 기다린다 (최대 20분)
           $id = $null
@@ -66,11 +79,11 @@ jobs:
 
       # Microsoft Store CLI는 .NET 9 데스크톱 런타임이 필요하다
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
-        if: ${{ !startsWith(inputs.mode, 'text-') }}
+        if: ${{ !startsWith(env.MODE, 'text-') && env.MODE != 'status' }}
         with:
           dotnet-version: 9.0.x
 
-      - if: ${{ !startsWith(inputs.mode, 'text-') }}
+      - if: ${{ !startsWith(env.MODE, 'text-') && env.MODE != 'status' }}
         uses: microsoft/setup-msstore-cli@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
         with:
           version: v0.4.4
@@ -78,11 +91,10 @@ jobs:
       - name: Submit
         shell: pwsh
         env:
-          MODE: ${{ inputs.mode }}
           STORE_TENANT_ID: ${{ secrets.STORE_TENANT_ID }}
           STORE_SELLER_ID: ${{ secrets.STORE_SELLER_ID }}
           STORE_CLIENT_ID: ${{ secrets.STORE_CLIENT_ID }}
           STORE_CLIENT_SECRET: ${{ secrets.STORE_CLIENT_SECRET }}
         run: |
-          if ($env:MODE -like 'text-*') { ./build/store/submit.ps1 -Mode $env:MODE }
+          if ($env:MODE -like 'text-*' -or $env:MODE -eq 'status') { ./build/store/submit.ps1 -Mode $env:MODE }
           else { ./build/store/submit.ps1 -Msix $env:MSIX -Version $env:VERSION -Mode $env:MODE }
