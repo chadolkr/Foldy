@@ -20,6 +20,7 @@ public sealed partial class MarkdownDetails
 
     internal MarkdownDetails(string summary)
     {
+        Summary = summary;
         _section = new Section { Margin = new Thickness(0, 0, 0, 10), Tag = this };
         var head = new Paragraph { Margin = new Thickness(0, 2, 0, 4), FontWeight = FontWeights.SemiBold };
         _arrow = new Run("▸ ");
@@ -41,7 +42,7 @@ public sealed partial class MarkdownDetails
     }
 
     /// <summary>summary 글자 (태그를 지우고 HTML 기호를 푼 것).</summary>
-    public string Summary => ((Run)((Hyperlink)((Paragraph)_section.Blocks.FirstBlock).Inlines.FirstInline).Inlines.LastInline).Text;
+    public string Summary { get; }
 
     /// <summary>문서에 넣을 블록 (펼치는 줄 + 펼쳤을 때의 내용).</summary>
     public Section Block => _section;

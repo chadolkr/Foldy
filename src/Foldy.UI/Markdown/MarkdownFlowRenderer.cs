@@ -61,6 +61,7 @@ public sealed class MarkdownFlowRenderer
     private readonly Dictionary<HeadingBlock, MarkdownHeading> _headings = [];
     private readonly Dictionary<string, TextElement> _anchors = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<MermaidBlock> _mermaid = [];
+    private readonly List<MarkdownDetails> _details = [];
 
     public MarkdownFlowRenderer(MarkdownRenderOptions options, IReadOnlyList<MarkdownHeading> headings)
     {
@@ -118,14 +119,73 @@ public sealed class MarkdownFlowRenderer
     public IEnumerable<WpfBlock> RenderBlocks(MarkdownDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        MarkdownDetails? open = null;
         foreach (var block in document)
         {
+            // <details><summary>…</summary> … </details>: 눌러서 펼치는 칸 (맨 위 단계만, MarkdownDetails)
+            if (block is HtmlBlock html)
+            {
+                var raw = LinesText(html);
+                if (open is null && MarkdownDetails.TryOpen(raw, out var summary, out var inner))
+                {
+                    var details = NewDetails(summary);
+                    if (inner is null)
+                    {
+                        open = details;
+                        continue;
+                    }
+
+                    if (inner.Length > 0)
+                    {
+                        details.Add(PlainParagraph(inner));
+                    }
+
+                    yield return details.Block;
+                    continue;
+                }
+
+                if (open is not null && MarkdownDetails.IsClose(raw))
+                {
+                    yield return open.Block;
+                    open = null;
+                    continue;
+                }
+            }
+
             var wpf = RenderBlock(block, tight: false);
-            if (wpf is not null)
+            if (wpf is null)
+            {
+                continue;
+            }
+
+            if (open is not null)
+            {
+                open.Add(wpf);
+            }
+            else
             {
                 yield return wpf;
             }
         }
+
+        if (open is not null)
+        {
+            yield return open.Block; // 닫는 태그를 잊은 문서: 끝까지를 펼치는 칸으로
+        }
+    }
+
+    /// <summary>문서 안의 펼치는 칸 (만든 차례).</summary>
+    public IReadOnlyList<MarkdownDetails> Details => _details;
+
+    /// <summary>펼치는 칸을 펼치거나 접었을 때.</summary>
+    public event EventHandler? DetailsToggled;
+
+    private MarkdownDetails NewDetails(string summary)
+    {
+        var d = new MarkdownDetails(summary.Length > 0 ? summary : "…");
+        d.Toggled += (s, e) => DetailsToggled?.Invoke(s, e);
+        _details.Add(d);
+        return d;
     }
 
     // ───────────────────────────── 블록 ─────────────────────────────
