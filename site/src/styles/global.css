@@ -270,3 +270,18 @@ kbd { font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text
 .gpl li span { color: var(--text-2); font-size: 17px; }
 @media (max-width: 560px) { .gpl { padding: 22px 18px; } }
 @media (max-width: 560px) { .fake { padding: 20px; } .proof > h3, .fake > h3 { font-size: 22px; } }
+
+/* 맨 위 인사말 */
+.thanks { margin: 0 auto 28px; max-width: 640px; padding: 16px 22px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; font-size: 17px; color: var(--text-2); }
+.thanks strong { color: var(--text); }
+.thanks footer { margin-top: 6px; font-size: 15px; text-align: right; }
+
+/* 자세히 보기 (기능 설명·근거·GPL) */
+.more-details { margin-top: 20px; }
+.more-details > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; color: var(--accent-strong); }
+.more-details > summary::-webkit-details-marker { display: none; }
+.more-details > summary::before { content: '▸'; }
+.more-details[open] > summary::before { content: '▾'; }
+.more-details > summary:hover { background: var(--accent-soft); }
+.more-details > .points { margin-top: 18px; }
+.tech-link { margin-top: 40px; }

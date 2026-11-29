@@ -5,10 +5,15 @@ const es: Dictionary = {
   lang: 'es',
   zoom: 'Haz clic para ampliar',
   shotsNote: 'Las capturas muestran la interfaz en coreano. La versión en español está en camino.',
+  // 맨 위 인사말 (사용자 글, 고치지 않는다)
+  thanks: {
+    title: "Gracias.",
+    text: "Llegué hasta aquí gracias al código abierto y a muchas personas que me ayudaron. Con ese agradecimiento, les regalo Foldy. Es gratis para todos: úsenlo con tranquilidad.",
+    by: 'David CHA',
+  },
   meta: {
-    title: 'Foldy · Gestor de archivos rápido e inteligente para Windows, incluso sin conexión',
-    description:
-      'Gestor de archivos de doble panel, gratuito y de código abierto, para Windows 10 y 11. Encuentra lo que sea con Ctrl+Espacio, mira qué llena tu disco y ordena el Escritorio y las Descargas paso a paso. Todo funciona sin internet.',
+    title: "Foldy · Gestor de archivos multifunción para Windows que encuentra archivos rápido",
+    description: "Gestor de archivos gratuito y de código abierto para Windows 10 y 11. Prepara todas las unidades sin configurar nada (tu PC, unidades del trabajo, USB, Google Drive) para que Ctrl+Space encuentre al instante. Análisis de carpetas, limpieza del Escritorio y Descargas y dos paneles, todo sin conexión.",
     keywords: 'gestor de archivos, administrador de archivos, alternativa al Explorador de archivos, doble panel, buscar archivos, analizador de espacio en disco, liberar espacio, ordenar escritorio, organizar descargas, plantillas de carpetas, PARA, gratis, código abierto, Windows 11, Windows 10',
   },
   nav: {
@@ -22,9 +27,9 @@ const es: Dictionary = {
     language: 'Idioma',
   },
   hero: {
-    title: 'Un gestor de archivos rápido e inteligente.\nIncluso sin conexión.',
-    sub: 'Y aún mejor si lo conectas a tu IA',
-    lead: 'Encuentra archivos, libera espacio y pon orden en tu Escritorio. Se ve y se usa como el Explorador de archivos, así que puedes empezar ya. Sin manuales.',
+    title: "Un gestor de archivos multifunción\nque encuentra archivos rápido",
+    sub: "Todas las unidades, solo · sin configurar · sin cargar tu PC",
+    lead: "Tu PC, unidades del trabajo, memorias USB, tarjetas de memoria e incluso Google Drive: lo encuentra mientras escribes. Se usa como el Explorador de archivos, así que empiezas sin manual. Todo funciona sin conexión y, si conectas tu IA, es aún más fácil.",
     download: 'Descargar gratis',
     versionPrefix: 'Versión',
     requirements: 'Windows 10 y 11 (64 bits) · Gratis y de código abierto',
@@ -32,9 +37,9 @@ const es: Dictionary = {
     imageAlt: 'Ventana principal de Foldy: carpetas favoritas y unidades a la izquierda, dos listas de archivos lado a lado.',
   },
   highlights: [
-    { value: '0,003 s', label: 'para encontrar un archivo por nombre entre 2,17 millones', note: 'Medido en un portátil' },
-    { value: '0 €', label: 'Sin anuncios ni planes de pago, con el código fuente', note: 'GPL-3.0' },
-    { value: 'Sin conexión', label: 'Todas las funciones van sin internet', note: 'Todo se queda en tu PC' },
+    { value: "0,003 s", label: "para encontrar un archivo por nombre entre 2,17 millones", note: "Medido en un portátil" },
+    { value: "Todas las unidades", label: "Del trabajo, USB y Google Drive, sin configurar", note: "Se prepara solo" },
+    { value: "0 €", label: "Sin anuncios ni planes de pago, con el código fuente", note: "GPL-3.0" },
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
@@ -54,6 +59,8 @@ const es: Dictionary = {
     eyebrow: 'Las cuatro cosas que más se hacen',
     title: 'Empieza por lo que quieres hacer',
     lead: 'Estas cuatro están siempre arriba en la barra lateral de Foldy. Elige una y Foldy te guía paso a paso.',
+    details: "Ver detalles",
+    techLink: "¿Cómo es tan rápido? La arquitectura y los trucos ocultos están en las notas técnicas (en inglés).",
     items: [
       {
         id: 'find',
@@ -281,6 +288,8 @@ const es: Dictionary = {
   },
   footer: {
     made: 'Hecho por David CHA',
+    guide: "Guía de uso",
+    tech: "Notas técnicas",
     license: 'Código abierto GPL-3.0',
     privacy: 'Privacidad',
     security: "Seguridad",

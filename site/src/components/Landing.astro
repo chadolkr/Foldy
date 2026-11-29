@@ -25,6 +25,9 @@ const t = locale.dict;
 const release = await getLatestRelease();
 const repoUrl = `https://github.com/${REPO}`;
 const lines = (s: string) => s.split('\n');
+// 사용 설명서·기술 자료 (저장소 안 Markdown). 기술 자료는 한국어·영어 두 가지.
+const guideUrl = `${repoUrl}/blob/main/assets/help/index${locale.appLang === 'ko' ? '' : `.${locale.appLang}`}.md`;
+const techUrl = `${repoUrl}/blob/main/docs/TECHNICAL${locale.appLang === 'ko' ? '' : '.en'}.md`;
 
 // "안전한가요?" 근거 링크 (글은 i18n의 safety.proof.items, 주소는 여기 한 곳에만)
 const proofLinks: Record<string, string> = {
@@ -88,6 +91,11 @@ Object.keys(files).forEach(img);
 <main id="main">
   <section class="hero">
     <div class="wrap hero-inner">
+      <!-- 맨 위 인사말: 첫 화면만 보고 닫는 사람도 읽도록 가장 먼저 -->
+      <blockquote class="thanks">
+        <p><strong>{t.thanks.title}</strong> {t.thanks.text}</p>
+        <footer>— {t.thanks.by}</footer>
+      </blockquote>
       <Image class="hero-icon" src={appIcon} alt="" width={88} height={88} loading="eager" />
       <a class="hero-badge" href="#new">{t.news.badge}</a>
       <h1>{lines(t.hero.title).map((l, i) => (i ? <><br />{l}</> : l))}</h1>
@@ -125,26 +133,6 @@ Object.keys(files).forEach(img);
     </div>
   </section>
 
-  <section id="new" class="section section-tint">
-    <div class="wrap">
-      <header class="section-head">
-        <p class="eyebrow">{t.news.eyebrow}</p>
-        <h2>{t.news.title}</h2>
-        <p class="section-lead">{t.news.lead}</p>
-      </header>
-      <ul class="card-grid">
-        {t.news.items.map((m) => (
-          <li class="card">
-            <span class="card-icon"><Icon name={m.icon} /></span>
-            <h3>{m.title}</h3>
-            <p>{m.text}</p>
-          </li>
-        ))}
-      </ul>
-      <p class="center news-link"><a href={release.pageUrl}>{t.news.link} →</a></p>
-    </div>
-  </section>
-
   <section id="features" class="section">
     <div class="wrap">
       <header class="section-head">
@@ -164,15 +152,18 @@ Object.keys(files).forEach(img);
             <p class="kicker"><span class="num">{i + 1}</span>{f.kicker}<kbd>{f.key}</kbd></p>
             <h3>{lines(f.title).map((l, j) => (j ? <><br />{l}</> : l))}</h3>
             <p class="feature-summary">{f.summary}</p>
-            <dl class="points">
-              {f.points.map((p) => (
-                <div>
-                  <dt><Icon name="check" />{p.title}</dt>
-                  <dd>{p.text}</dd>
-                </div>
-              ))}
-            </dl>
             <p class="note"><Icon name="info" />{f.note}</p>
+            <details class="more-details">
+              <summary>{t.features.details}</summary>
+              <dl class="points">
+                {f.points.map((p) => (
+                  <div>
+                    <dt><Icon name="check" />{p.title}</dt>
+                    <dd>{p.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           </div>
           <div class="feature-media">
             <figure class="shot">
@@ -190,6 +181,7 @@ Object.keys(files).forEach(img);
           </div>
         </article>
       ))}
+      <p class="center tech-link"><a class="link" href={techUrl}>{t.features.techLink} →</a></p>
     </div>
   </section>
 
@@ -212,7 +204,27 @@ Object.keys(files).forEach(img);
     </div>
   </section>
 
-  <section id="easy" class="section principles">
+  <section id="new" class="section">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">{t.news.eyebrow}</p>
+        <h2>{t.news.title}</h2>
+        <p class="section-lead">{t.news.lead}</p>
+      </header>
+      <ul class="card-grid">
+        {t.news.items.map((m) => (
+          <li class="card">
+            <span class="card-icon"><Icon name={m.icon} /></span>
+            <h3>{m.title}</h3>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="center news-link"><a href={release.pageUrl}>{t.news.link} →</a></p>
+    </div>
+  </section>
+
+  <section id="easy" class="section section-tint principles">
     <div class="wrap">
       <header class="section-head">
         <p class="eyebrow">{t.principles.eyebrow}</p>
@@ -277,6 +289,8 @@ Object.keys(files).forEach(img);
       <div id="proof" class="proof">
         <h3>{t.safety.proof.title}</h3>
         <p class="muted">{t.safety.proof.lead}</p>
+        <details class="more-details">
+        <summary>{t.features.details}</summary>
         <ul class="proof-list">
           {t.safety.proof.items.map((p) => (
             <li>
@@ -289,6 +303,7 @@ Object.keys(files).forEach(img);
             </li>
           ))}
         </ul>
+        </details>
         <p class="center"><a class="link" href={`${repoUrl}/blob/main/SECURITY.md`}>{t.safety.proof.more} →</a></p>
       </div>
 
@@ -326,11 +341,14 @@ Object.keys(files).forEach(img);
     <div id="gpl" class="wrap narrow gpl">
       <h3>{t.gpl.title}</h3>
       <p class="muted">{t.gpl.lead}</p>
+      <details class="more-details">
+      <summary>{t.features.details}</summary>
       <ul>
         {t.gpl.items.map((g) => (
           <li><strong>{g.title}</strong><span>{g.text}</span></li>
         ))}
       </ul>
+      </details>
       <a class="link" href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener">{t.gpl.link} →</a>
     </div>
   </section>
@@ -404,6 +422,8 @@ Object.keys(files).forEach(img);
       <p class="muted">{t.footer.note}</p>
     </div>
     <nav aria-label="Foldy links">
+      <a href={guideUrl}>{t.footer.guide}</a>
+      <a href={techUrl}>{t.footer.tech}</a>
       <a href={repoUrl}>{t.footer.source}</a>
       <a href={`${localeHref(locale.path)}privacy/`}>{t.footer.privacy}</a>
       <a href={`${repoUrl}/blob/main/SECURITY.md`}>{t.footer.security}</a>
