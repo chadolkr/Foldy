@@ -5,10 +5,15 @@ const en: Dictionary = {
   lang: 'en',
   zoom: 'Click to enlarge',
   shotsNote: 'Screenshots show the Korean interface. An English interface is on the way.',
+  // 맨 위 인사말 (사용자 글, 고치지 않는다)
+  thanks: {
+    title: "Thank you.",
+    text: "I got this far thanks to open source and to many people who helped me along the way. With that gratitude, I'm giving Foldy as a small gift. It's free for everyone, so please enjoy it.",
+    by: 'David CHA',
+  },
   meta: {
-    title: 'Foldy · Fast, smart file manager for Windows, even offline',
-    description:
-      'A free, open-source dual-pane file manager for Windows 10 and 11. Find anything with Ctrl+Space, see what fills your disk, and tidy your Desktop and Downloads step by step. Works fully offline.',
+    title: "Foldy · A multi-purpose Windows file manager that finds files fast",
+    description: "Free, open-source file manager for Windows 10 and 11. It gets every drive ready with no setup (your PC, work drives, USB sticks, Google Drive) so Ctrl+Space finds files instantly. Folder analysis, Desktop and Downloads cleanup and two panes, all offline.",
     keywords: 'file manager, Windows file manager, File Explorer alternative, dual-pane file manager, file search, instant search, disk space analyzer, treemap, desktop cleanup, downloads organizer, folder templates, PARA, SFTP client, Git, MCP server, free, open source, Windows 11, Windows 10',
   },
   nav: {
@@ -22,9 +27,9 @@ const en: Dictionary = {
     language: 'Language',
   },
   hero: {
-    title: 'A fast, smart file manager.\nEven offline.',
-    sub: 'Even better when you connect your AI',
-    lead: 'Find files, free up space, and clean up your Desktop. It looks and feels like File Explorer, so you can start right away. No manual needed.',
+    title: "A multi-purpose file manager\nthat finds files fast",
+    sub: "Every drive, on its own · no setup · no load on your PC",
+    lead: "Your PC, work drives, USB sticks, memory cards, even Google Drive: found as you type. It feels like File Explorer, so you can start without a manual. Everything works offline, and connecting your AI makes it even easier.",
     download: 'Download for free',
     versionPrefix: 'Latest',
     requirements: 'Windows 10 & 11 (64-bit) · Free and open source',
@@ -32,21 +37,21 @@ const en: Dictionary = {
     imageAlt: 'Foldy main window: favorite folders and drives on the left, two file lists side by side.',
   },
   highlights: [
-    { value: '0.003 s', label: 'to find a file by name among 2.17 million', note: 'Measured on a laptop' },
-    { value: '$0', label: 'No ads, no paid tiers, source code included', note: 'GPL-3.0' },
-    { value: 'Offline', label: 'Every feature works without the internet', note: 'Stays on your PC' },
+    { value: "0.003 s", label: "to find a file by name among 2.17 million", note: "Measured on a laptop" },
+    { value: "Every drive", label: "Work drives, USB and Google Drive, with no setup", note: "Ready on its own" },
+    { value: "$0", label: "No ads, no paid tiers, source code included", note: "GPL-3.0" },
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "New in 1.19.0: install without admin rights, and see progress while drives are gathered",
-    eyebrow: 'Foldy 1.19.0',
+    badge: "New in 1.20.0: a rewritten user guide. Open only what you need",
+    eyebrow: 'Foldy 1.20.0',
     title: 'What’s new lately',
     lead: 'Since 1.0 we have kept polishing Foldy through daily use. If you already use it, it updates to the latest version on its own.',
     items: [
+      { icon: 'heart', title: "A new user guide", text: "Rewritten in short, plain words, most-used features first. Press [Show details] only for what interests you. Open it with F1, in all five languages." },
       { icon: 'update', title: 'Install without admin rights', text: 'On a work PC without admin rights, the just-for-me installer puts Foldy in your account only, and updates install without an admin prompt too. While an external drive or USB stick is gathered for the first time, Foldy shows how far along it is, like "About 40% done".' },
       { icon: 'search', title: 'Changes found as soon as it opens', text: 'The Store version now finds files that changed while Foldy was closed as soon as you open it. It reads the change record Windows keeps, without admin rights, and rereads only the folders that changed. While the list is built the first time, Foldy says it happens only once, and what is listed so far is searchable right away.' },
       { icon: 'search', title: 'Put the search window where you like', text: 'Grab the short bar at the top of the Ctrl+Space search window and drag it; it opens in the same spot next time. Opening it also brings up the Foldy window, even if it was minimized or closed.' },
-      { icon: 'panes', title: 'Everyday folders always on the left', text: 'Desktop, Downloads, Documents, Pictures and Videos now always sit at the top of the recent folders in the left menu, each with its own picture. Folders moved to OneDrive open in their real place.' },
     ],
     link: 'See everything that changed',
   },
@@ -54,6 +59,8 @@ const en: Dictionary = {
     eyebrow: 'The four things people do most',
     title: 'Start with what you want to do',
     lead: 'These four sit at the top of Foldy’s sidebar. Pick one and Foldy walks you through it, one step at a time.',
+    details: "Show details",
+    techLink: "How is it so fast? The architecture and the hidden tricks are in the technical notes.",
     items: [
       {
         id: 'find',
@@ -281,6 +288,8 @@ const en: Dictionary = {
   },
   footer: {
     made: 'Made by David CHA',
+    guide: "User guide",
+    tech: "Technical notes",
     license: 'GPL-3.0 open source',
     privacy: 'Privacy',
     security: "Security",

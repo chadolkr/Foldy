@@ -115,6 +115,59 @@ public sealed class MarkdownRenderTests : IDisposable
     });
 
     [Fact]
+    public void Details_render_as_collapsed_section_that_expands() => Sta.Run(() =>
+    {
+        const string md = """
+            앞 글
+
+            <details>
+            <summary>자세히 <b>보기</b> &amp; 더</summary>
+
+            숨은 **글**
+
+            - 하나
+            - 둘
+
+            </details>
+
+            <details><summary>짧게</summary>한 줄</details>
+
+            뒤 글
+            """;
+        var ast = MarkdownParsing.Parse(md);
+        var renderer = new MarkdownFlowRenderer(new MarkdownRenderOptions(), MarkdownOutline.Extract(ast));
+        var toggles = 0;
+        renderer.DetailsToggled += (_, _) => toggles++;
+        var doc = renderer.Render(ast);
+
+        renderer.Details.Should().HaveCount(2);
+        renderer.Details[0].Summary.Should().Be("자세히 보기 & 더");
+        renderer.Details[0].IsExpanded.Should().BeFalse();
+        doc.Blocks.Should().HaveCount(4); // 앞 글, 펼치는 칸 둘, 뒤 글
+        var all = new TextRange(doc.ContentStart, doc.ContentEnd).Text;
+        all.Should().Contain("앞 글").And.Contain("뒤 글").And.Contain("자세히 보기").And.NotContain("숨은").And.NotContain("<details");
+
+        renderer.Details[0].IsExpanded = true;
+        toggles.Should().Be(1);
+        new TextRange(doc.ContentStart, doc.ContentEnd).Text.Should().Contain("숨은 글").And.Contain("둘");
+
+        MarkdownDetails.SetAll(doc, expanded: true).Should().BeTrue();
+        new TextRange(doc.ContentStart, doc.ContentEnd).Text.Should().Contain("한 줄");
+        MarkdownDetails.SetAll(doc, expanded: false).Should().BeTrue();
+        new TextRange(doc.ContentStart, doc.ContentEnd).Text.Should().NotContain("숨은");
+    });
+
+    [Fact]
+    public void Other_raw_html_is_still_shown_as_text() => Sta.Run(() =>
+    {
+        var ast = MarkdownParsing.Parse("</details>\n\n<div>x</div>");
+        var renderer = new MarkdownFlowRenderer(new MarkdownRenderOptions(), []);
+        var doc = renderer.Render(ast);
+        renderer.Details.Should().BeEmpty();
+        new TextRange(doc.ContentStart, doc.ContentEnd).Text.Should().Contain("</details>").And.Contain("<div>x</div>");
+    });
+
+    [Fact]
     public void Remote_images_load_when_allowed_without_blocking() => Sta.Run(() =>
     {
         var ast = MarkdownParsing.Parse("![x](https://example.invalid/a.png)");

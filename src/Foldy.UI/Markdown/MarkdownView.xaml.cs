@@ -258,6 +258,11 @@ public partial class MarkdownView : UserControl
             Dark = ThemeManager.IsDark,
         }, headings);
         _renderer = renderer;
+        renderer.DetailsToggled += (_, _) =>
+        {
+            _findIndex = null;
+            RefreshFind();
+        };
         var document = MarkdownFlowRenderer.CreateDocument(ThemeManager.IsDark);
         var large = text.Length > MarkdownText.LargeFileThreshold;
         var count = 0;
@@ -731,6 +736,9 @@ public partial class MarkdownView : UserControl
     private void ShowFind()
     {
         FindBar.Visibility = Visibility.Visible;
+
+        // 접힌 '자세히 보기' 안의 글도 찾을 수 있게 모두 펼친다 (펼치면 찾기 목록이 다시 만들어진다).
+        MarkdownDetails.SetAll(Viewer.Document, expanded: true);
         if (Viewer.Selection is { IsEmpty: false } sel && sel.Text.Length < 100 && !sel.Text.Contains('\n', StringComparison.Ordinal))
         {
             FindBox.Text = sel.Text;

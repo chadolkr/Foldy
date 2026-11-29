@@ -5,10 +5,15 @@ const zhCN: Dictionary = {
   lang: 'zh-CN',
   zoom: '点击放大',
   shotsNote: '截图为韩语界面。中文界面正在准备中。',
+  // 맨 위 인사말 (사용자 글, 고치지 않는다)
+  thanks: {
+    title: "谢谢大家。",
+    text: "多亏了开源和许多人的帮助，我才能走到今天。怀着这份感谢，我把 Foldy 作为一份小礼物送给大家。任何人都可以免费、放心地使用。",
+    by: 'David CHA',
+  },
   meta: {
-    title: 'Foldy · 快速又聪明的 Windows 文件管理器，离线也能用',
-    description:
-      '免费开源的 Windows 10/11 双栏文件管理器。用 Ctrl+Space 找到任何东西，看清是什么占满了磁盘，像聊天一样一步步整理桌面和下载文件夹。所有功能无需联网。',
+    title: "Foldy · 快速找到文件的 Windows 多功能文件管理器",
+    description: "适用于 Windows 10 和 11 的免费开源文件管理器。电脑、公司网盘、U 盘、Google 云端硬盘，所有驱动器无需设置即可自动准备好，按 Ctrl+Space 立即找到。文件夹分析、桌面和下载整理、双窗格浏览，全部离线可用。",
     keywords: '文件管理器, Windows 文件管理器, 资源管理器替代, 双栏文件管理器, 文件搜索, 快速搜索, 磁盘空间分析, 清理磁盘, 桌面整理, 下载文件夹整理, 文件夹模板, PARA, 免费, 开源, Windows 11, Windows 10',
   },
   nav: {
@@ -22,9 +27,9 @@ const zhCN: Dictionary = {
     language: '语言',
   },
   hero: {
-    title: '快速又聪明的文件管理器，\n离线也能用',
-    sub: '连接 AI，更加方便',
-    lead: '找文件、腾空间、整理桌面，一应俱全。界面和资源管理器一样熟悉，不用看说明书就能上手。',
+    title: "快速找到文件的\n多功能文件管理器",
+    sub: "所有驱动器自动准备 · 无需设置 · 不拖慢电脑",
+    lead: "电脑、公司网盘、U 盘、存储卡，甚至 Google 云端硬盘，边输入边找到。界面和资源管理器一样熟悉，不看说明书也能上手。全部功能离线可用，连接 AI 更加方便。",
     download: '免费下载',
     versionPrefix: '最新',
     requirements: 'Windows 10、11（64 位）· 免费开源',
@@ -32,21 +37,21 @@ const zhCN: Dictionary = {
     imageAlt: 'Foldy 主界面：左侧是常用文件夹和磁盘，右侧并排显示两个文件列表。',
   },
   highlights: [
-    { value: '0.003 秒', label: '在 217 万个文件中按名称查找', note: '笔记本实测' },
-    { value: '0 元', label: '无广告、免费，源代码公开', note: 'GPL-3.0' },
-    { value: '离线', label: '所有功能都无需联网', note: '只在你的电脑里' },
+    { value: "0.003 秒", label: "在 217 万个文件中按名称查找", note: "笔记本实测" },
+    { value: "所有驱动器", label: "公司网盘、U 盘、Google 云端硬盘，无需设置", note: "自动准备" },
+    { value: "0 元", label: "无广告、免费，源代码公开", note: "GPL-3.0" },
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "1.19.0 新功能：无需管理员权限即可安装，收集时显示进度",
-    eyebrow: 'Foldy 1.19.0',
+    badge: "1.20.0 新功能：重写了使用说明，只展开你关心的部分",
+    eyebrow: 'Foldy 1.20.0',
     title: '最近的变化',
     lead: '1.0 正式版之后，我们仍在天天使用、不断打磨。如果你已经在用 Foldy，它会自动更新到最新版本。',
     items: [
+      { icon: 'heart', title: "全新的使用说明", text: "从最常用的功能开始，用简短易懂的话重新写了一遍。只需对感兴趣的功能点［查看详情］展开。按 F1 打开，共有五种语言。" },
       { icon: 'update', title: '无需管理员权限安装', text: '像公司电脑那样没有管理员权限时，也可以用“仅为我安装”的安装包只为当前用户安装，更新同样无需管理员确认。第一次收集外置硬盘或 U 盘时，会显示进度，例如“约完成 40%”。' },
       { icon: 'search', title: '一打开就包含变化', text: '商店版打开后也能马上找到 Foldy 关闭期间变化的文件。它无需管理员权限读取 Windows 的变更记录，只重新读取有变化的文件夹。第一次建立列表时会提示“仅此一次”，已收集的部分可以立即查找。' },
       { icon: 'search', title: '搜索窗口想放哪就放哪', text: '抓住 Ctrl+Space 搜索窗口顶部的短横条拖动即可，下次会在同一位置打开。打开时 Foldy 主窗口也会一起显示，即使它已最小化或关闭。' },
-      { icon: 'panes', title: '常用文件夹总在左边', text: '左侧菜单最近文件夹的最上方总会显示桌面、下载、文档、图片和视频，每个都有自己的图标。移到 OneDrive 的文件夹也会在真实位置打开。' },
     ],
     link: '查看全部变化',
   },
@@ -54,6 +59,8 @@ const zhCN: Dictionary = {
     eyebrow: '最常用的四件事',
     title: '想做什么，马上开始',
     lead: '这四项始终在 Foldy 侧边栏的最上方。选一个，Foldy 就会一步步带你完成。',
+    details: "查看详情",
+    techLink: "为什么这么快？架构图和隐藏的技巧都在技术资料（英文）里。",
     items: [
       {
         id: 'find',
@@ -281,6 +288,8 @@ const zhCN: Dictionary = {
   },
   footer: {
     made: '作者 David CHA',
+    guide: "使用说明",
+    tech: "技术资料",
     license: 'GPL-3.0 开源',
     privacy: '隐私政策',
     security: "安全",
