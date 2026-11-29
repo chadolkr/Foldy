@@ -5,6 +5,10 @@
      -Mode text-draft·text-submit이면 패키지 없이, 마지막으로 공개된 제출을 그대로 복사한 초안을 만든다 (설명 글만 고칠 때).
   3) 5개 언어 등록 정보(설명, 새로운 기능, 제품 기능, 짧은 설명, 검색어, 웹 사이트·지원 주소)를 docs/store-listing 글로 바꾼다.
   4) -Mode submit·text-submit일 때만 인증에 낸다. 앞의 어느 단계든 안 되면 내지 않는다.
+  -Mode status: 아무것도 바꾸지 않고 공개된 버전, 인증 중인 제출의 상태와 오류만 찍는다.
+  -Mode catch-up: Store에 공개된 버전이 -Version보다 낮고 인증 중인 제출이 없을 때만 submit처럼 낸다 (store.yml이 정해진 시각마다 부른다).
+  인증 중인 제출(CommitStarted·PreProcessing·Certification·Release·Publishing)은 지우지 않는다. 지우면 인증이 취소되고
+  처음부터 다시 시작하므로, 릴리스가 잦으면 어느 버전도 공개되지 못한다 (2026-11-29: 1.14.3 뒤 1.14.4~1.20.0이 이어서 나와 공개되지 못함).
 
   인증 값은 환경 변수로만 받는다: STORE_TENANT_ID, STORE_SELLER_ID, STORE_CLIENT_ID, STORE_CLIENT_SECRET.
   -CheckOnly: 1)과 글만 확인하고 끝난다 (네트워크·인증 값 필요 없음). CI가 글 모양을 이걸로 본다.
@@ -12,7 +16,7 @@
 param(
     [string] $Msix,
     [string] $Version,
-    [ValidateSet('draft', 'submit', 'text-draft', 'text-submit')] [string] $Mode = 'draft',
+    [ValidateSet('draft', 'submit', 'text-draft', 'text-submit', 'status', 'catch-up')] [string] $Mode = 'draft',
     [string] $ProductId = '9NS1PWL5QGP6',
     [string] $Identity = 'DavidCHA.FoldyFileManager',
     [string] $ListingDir = (Join-Path $PSScriptRoot '../../docs/store-listing'),
@@ -21,8 +25,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $textOnly = $Mode -like 'text-*'
-$commit = $Mode -in 'submit', 'text-submit'
-if (-not $textOnly -and (-not $Msix -or -not $Version)) { throw "-Mode $Mode 에는 -Msix와 -Version이 필요함" }
+$commit = $Mode -in 'submit', 'text-submit', 'catch-up'
+$statusOnly = $Mode -eq 'status'
+if (-not $textOnly -and -not $statusOnly -and (-not $Msix -or -not $Version)) { throw "-Mode $Mode 에는 -Msix와 -Version이 필요함" }
 
 # Partner Center 언어 → 등록 정보 파일과 소개 페이지 (site/src/i18n/index.ts의 언어별 주소)
 $site = 'https://chadolkr.github.io/Foldy/'
@@ -66,8 +71,8 @@ function Get-Listing([string] $file) {
     return $listing
 }
 
-# 1) 패키지 확인 (글만 고칠 때는 패키지가 없다)
-if (-not $textOnly) {
+# 1) 패키지 확인 (글만 고칠 때·상태만 볼 때는 패키지가 없다)
+if (-not $textOnly -and -not $statusOnly) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $Msix).Path)
     try {
@@ -136,8 +141,9 @@ Write-Host '로그인 확인'
 # 이 앱을 볼 수 있는 권한인지 (읽기만, 아무것도 바꾸지 않는다)
 $answer = Invoke-WebRequest -Uri "https://manage.devcenter.microsoft.com/v1.0/my/applications/$ProductId" -Headers @{ Authorization = "Bearer $token" } -SkipHttpErrorCheck
 if ($answer.StatusCode -ne 200) { throw "앱 $ProductId 을(를) 읽지 못함: HTTP $($answer.StatusCode) (파트너 센터에서 이 앱의 역할이 관리자(Windows)인지)" }
-$pending = ($answer.Content | ConvertFrom-Json).pendingApplicationSubmission
-Write-Host "앱 확인: $ProductId, 열려 있는 초안 $(if ($pending) { '있음 (새로 만들면 지워져요)' } else { '없음' })"
+$appInfo = $answer.Content | ConvertFrom-Json
+$pending = $appInfo.pendingApplicationSubmission
+Write-Host "앱 확인: $ProductId, 열려 있는 제출 $(if ($pending) { '있음' } else { '없음' })"
 
 # 공개 로그에 초안을 바꿀 수 있는 주소(FileUploadUrl의 SAS 서명)가 남지 않게 한다.
 # 초안 JSON(msstore 출력, API 응답)은 절대 그대로 내보내지 않는다
@@ -180,6 +186,51 @@ function Set-Field($target, [string] $name, $value) {
     if ($prop) { $prop.Value = $value; return $true }
     return $false
 }
+
+# 지금 Store에 공개된 버전과 열려 있는 제출의 상태. 인증 중인 제출은 지우지 않는다 (맨 위 설명)
+$inProgress = 'CommitStarted', 'PreProcessing', 'Certification', 'Release', 'PendingPublication', 'Publishing'
+function Get-SubmissionInfo([string] $id) {
+    $s = Invoke-Dev "제출 $id 읽기" Get "/submissions/$id" $null
+    $versions = @($s.applicationPackages | Where-Object { $_.fileStatus -ne 'PendingDelete' } | ForEach-Object { $_.version } | Where-Object { $_ })
+    return [pscustomobject]@{ Id = $id; Status = [string] $s.status; Version = ($versions | Select-Object -First 1); Details = $s.statusDetails }
+}
+function Show-Details($details) {
+    foreach ($kind in 'errors', 'warnings') {
+        foreach ($e in @($details.$kind)) { if ($e) { Write-Host "  $kind : $($e.code) $(Hide-Secret ([string] $e.details))" } }
+    }
+    # 인증 보고서 주소는 서명이 든 주소라 찍지 않고 날짜만
+    foreach ($r in @($details.certificationReports)) { if ($r) { Write-Host "  인증 보고서: $($r.date) (Partner Center에서 보기)" } }
+}
+function ConvertTo-Ver([string] $v) { if ($v -match '^\d+(\.\d+){1,3}$') { return [version] $v }; return $null }
+$published = if ($appInfo.lastPublishedApplicationSubmission) { Get-SubmissionInfo $appInfo.lastPublishedApplicationSubmission.id } else { $null }
+$open = if ($pending) { Get-SubmissionInfo $pending.id } else { $null }
+Write-Host "Store에 공개된 버전: $(if ($published) { "$($published.Version) (제출 $($published.Id))" } else { '없음' })"
+if ($open) {
+    Write-Host "열려 있는 제출: $($open.Id), 상태 $($open.Status), 버전 $($open.Version)"
+    Show-Details $open.Details
+}
+$busy = $open -and ($open.Status -in $inProgress)
+
+function Write-Summary([string] $text) {
+    Write-Host $text
+    if ($env:GITHUB_STEP_SUMMARY) { Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $text -Encoding utf8 }
+}
+if ($statusOnly) {
+    Write-Summary "Store 공개 $(if ($published) { $published.Version } else { '없음' }), 열린 제출 $(if ($open) { "$($open.Version) $($open.Status)" } else { '없음' })"
+    return
+}
+if ($Mode -eq 'catch-up') {
+    $want = ConvertTo-Ver "$Version.0"
+    $have = if ($published) { ConvertTo-Ver $published.Version } else { $null }
+    if ($have -and $want -and $have -ge $want) { Write-Summary "Store에 이미 $($published.Version)가 공개돼 있어요. 낼 것이 없어요."; return }
+    if ($busy) { Write-Summary "인증 중인 $($open.Version) 제출($($open.Status))이 끝나기를 기다려요. 다음 확인 때 $Version 를 내요."; return }
+}
+if ($busy) {
+    # 인증 중인 것을 지우면 인증이 처음부터 다시 시작된다. 이번 것은 건너뛰고 정해진 확인(catch-up)이 나중에 낸다
+    Write-Summary "인증 중인 $($open.Version) 제출($($open.Status))이 있어 지우지 않았어요. 그 인증이 끝나면 정해진 확인 실행이 최신 버전을 Store에 내요."
+    return
+}
+if ($open -and $open.Status -like '*Failed') { Write-Host "열려 있던 제출이 실패 상태($($open.Status))라 새 초안으로 바꿔요" }
 
 # 2) 초안 만들기
 if ($textOnly) {
@@ -246,5 +297,4 @@ else {
     $again = if ($textOnly) { 'text-submit' } else { 'submit' }
     $summary += " 인증에는 내지 않았어요. Partner Center에서 보기만 하고(고치면 API로 제출할 수 없어요), 괜찮으면 mode를 $again 으로 다시 실행해 주세요."
 }
-Write-Host $summary
-if ($env:GITHUB_STEP_SUMMARY) { Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $summary -Encoding utf8 }
+Write-Summary $summary
