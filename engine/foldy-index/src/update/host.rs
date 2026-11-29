@@ -19,6 +19,11 @@ pub trait Host: Send + Sync {
     /// 사용자 세션에 Foldy를 띄운다. 프로세스 ID.
     fn launch_foldy(&self, exe: &Path, session_id: u32) -> io::Result<u32>;
     fn active_console_session(&self) -> u32;
+    /// Windows Installer가 아직 설치·제거 중인가 (`Global\_MSIExecute`가 있나). 업그레이드는 새 판을 깐 뒤
+    /// 예전 판을 지우므로, 서비스가 새로 뜬 뒤에도 몇 초 더 돈다 (그 사이 예전 판 제거가 단축키 도우미를 끝낸다, 1.19.4).
+    fn installer_busy(&self) -> bool {
+        false
+    }
     /// 업데이트 폴더를 만들고 ACL을 정한다 (SYSTEM·Administrators 모두, Users 읽기).
     /// 다른 사용자가 미리 만든 폴더였으면 내용을 비우고 참을 돌려준다.
     fn secure_updates_dir(&self, dir: &Path) -> io::Result<bool>;
@@ -46,6 +51,8 @@ pub struct FakeHost {
     /// end_process로 끝낸 프로세스.
     pub ended: Mutex<Vec<u32>>,
     pub console_session: u32,
+    /// installer_busy가 참을 돌려줄 남은 횟수 (설치가 아직 도는 척).
+    pub busy_polls: Mutex<u32>,
 }
 
 impl FakeHost {
@@ -58,6 +65,7 @@ impl FakeHost {
             mcp: Mutex::default(),
             ended: Mutex::default(),
             console_session: 1,
+            busy_polls: Mutex::new(0),
         }
     }
 
@@ -103,6 +111,17 @@ impl Host for FakeHost {
 
     fn active_console_session(&self) -> u32 {
         self.console_session
+    }
+
+    fn installer_busy(&self) -> bool {
+        let mut n = self.busy_polls.lock().unwrap_or_else(|e| e.into_inner());
+        if *n == 0 {
+            return false;
+        }
+        *n -= 1;
+        drop(n);
+        self.record("installer busy".into());
+        true
     }
 
     fn secure_updates_dir(&self, dir: &Path) -> io::Result<bool> {

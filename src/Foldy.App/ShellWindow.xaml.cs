@@ -3093,19 +3093,67 @@ public partial class ShellWindow : Window, IPaneHost
         {
             Foldy.Platform.SystemInfo.QuickSearchKeyAgent.SetAutostart(exe, on: true);
             Log.Information("단축키 도우미가 {Gesture}를 받습니다 (Foldy가 꺼져 있어도 찾기 창)", gesture);
+            WatchHelper(gesture);
             return;
         }
 
+        _helperKey = null;
         Log.Warning("단축키 도우미가 {Gesture}를 받지 못해 Foldy가 켜져 있는 동안만 받습니다", gesture);
         GlobalHotkey.Register(hwnd, GlobalHotkey.QuickSearchId, gesture);
+    }
+
+    /// <summary>도우미에게 넘긴 키. 도우미가 쥐고 있어야 하는데 없어지면 1분 안에 다시 넘긴다.</summary>
+    private string? _helperKey;
+    private System.Windows.Threading.DispatcherTimer? _helperWatch;
+
+    /// <summary>
+    /// 도우미가 켜져 있는 동안 1분마다 살아 있는지 본다 (1.19.4). 업데이트 때 예전 판 제거가 새로 띄운 도우미를 끝내,
+    /// Foldy를 닫은 뒤 Ctrl+Space가 먹지 않던 일 (2026-11-29). 도우미가 다른 까닭으로 끝나도 Foldy가 켜져 있으면 되살린다.
+    /// </summary>
+    private void WatchHelper(string gesture)
+    {
+        _helperKey = gesture;
+        if (_helperWatch is not null)
+        {
+            return;
+        }
+
+        _helperWatch = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        _helperWatch.Tick += async (_, _) => await ReviveHelperAsync();
+        _helperWatch.Start();
+    }
+
+    private async Task ReviveHelperAsync()
+    {
+        var key = _helperKey;
+        var hwnd = OwnerHandle;
+        if (key is null || _keyFlows > 0 || _hotkeyAsking || hwnd == IntPtr.Zero
+            || Foldy.Platform.SystemInfo.QuickSearchKeyAgent.HoldsKey)
+        {
+            return;
+        }
+
+        Log.Warning("단축키 도우미가 꺼져 있어 다시 띄웁니다 ({Gesture})", key);
+        _keyFlows++;
+        try
+        {
+            await HandOverQuickSearchKeyAsync(hwnd, key);
+        }
+        finally
+        {
+            _keyFlows--;
+        }
+
+        EnsureGatherHelper();
     }
 
     /// <summary>
     /// 도우미가 단축키를 받지 않게 한다: 설정 파일에 off를 적어 로그인 때 떠도 키를 잡지 않게 하고, 사용자 시작 등록을 지운다.
     /// 주기 모으기가 켜져 있으면 키 확인이 끝난 뒤 <see cref="EnsureGatherHelper"/>가 도우미를 (키 없이) 다시 띄우고 시작 등록을 되살린다.
     /// </summary>
-    private static async Task TurnOffQuickSearchAgentAsync()
+    private async Task TurnOffQuickSearchAgentAsync()
     {
+        _helperKey = null;
         Foldy.Platform.SystemInfo.QuickSearchKeyAgent.WriteConfig(QuickSearchKeyConfigPath, Foldy.Platform.SystemInfo.QuickSearchKeyAgent.Off);
         await Foldy.Platform.SystemInfo.QuickSearchKeyAgent.StopAsync();
         Foldy.Platform.SystemInfo.QuickSearchKeyAgent.SetAutostart(QuickSearchKeyExe, on: false);

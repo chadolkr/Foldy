@@ -386,6 +386,27 @@ fn pending(version: &str, msi: PathBuf, relaunch: bool) -> PendingInstall {
     }
 }
 
+/// 업그레이드 MSI가 예전 판을 지우는 중이면(새 서비스는 이미 떠 있다) 그 제거가 끝난 뒤에 Foldy를 띄운다:
+/// 먼저 띄우면 예전 판 제거가 Foldy가 띄운 단축키 도우미를 끝내 Ctrl+Space가 먹지 않았다 (2026-11-29).
+#[test]
+fn restart_waits_for_installer_before_relaunch() {
+    let dir = temp_dir("restart-wait");
+    let srv = Server::start();
+    let upd = dir.join("Updates");
+    std::fs::create_dir_all(&upd).unwrap();
+    let mut st = UpdateState::default();
+    st.record_install(&Version::new(1, 2, 3), Some(&Version::new(1, 0, 0)), None);
+    st.pending = Some(pending("1.2.3", upd.join("Foldy-1.2.3-x64.msi"), true));
+    st.save(&state_path(&upd)).unwrap();
+
+    let host = Arc::new(FakeHost::new(None));
+    *host.busy_polls.lock().unwrap() = 2;
+    let svc = UpdateService::new(config(&srv, &dir, "1.2.3"), host.clone());
+    svc.startup();
+    let relaunch = format!("relaunch {} session=3", dir.join("app").join("Foldy.exe").display());
+    assert_eq!(host.lines(), vec!["installer busy".to_string(), "installer busy".to_string(), relaunch]);
+}
+
 #[test]
 fn restart_after_msi_confirms_success_and_relaunches() {
     let dir = temp_dir("restart-ok");

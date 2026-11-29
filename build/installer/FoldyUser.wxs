@@ -75,7 +75,7 @@
                   ExeCommand="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoP -NonI -C &quot;gcim Win32_Process -F 'Name=''Foldy.exe''' | ? CommandLine -Match '\s--mcp' | icim -M Terminate; gcim Win32_Process -F 'Name=''foldy-hotkey.exe''' | icim -M Terminate&quot;"
                   Execute="immediate" Return="ignore" />
     <InstallExecuteSequence>
-      <Custom Action="EndAiConnectionFoldy" Before="InstallValidate" />
+      <Custom Action="EndAiConnectionFoldy" Before="InstallValidate" Condition="NOT UPGRADINGPRODUCTCODE" />
     </InstallExecuteSequence>
 
     <Feature Id="Main" Title="Foldy" Level="1" AllowAbsent="no">
