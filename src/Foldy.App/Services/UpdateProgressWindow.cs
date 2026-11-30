@@ -68,7 +68,11 @@ internal static class UpdateProgressWindow
     /// 서비스 없이 관리자 확인으로 설치할 때(회사망처럼 Foldy가 직접 받은 업데이트): 읽을 서비스 기록이 없으므로
     /// Foldy가 꺼지면 "설치하고 있어요"로 바꾸고, 새로 뜬 Foldy의 버전을 보고 됐는지 안 됐는지 알린다 (사용자 2026-11-25 "농구하는 화면이 안나온다").
     /// </param>
-    public static void Show(string version, string? animDir = null, bool direct = false)
+    /// <param name="installer">
+    /// 설치 스크립트의 프로세스 ID (직접 설치일 때, 없으면 0). 이것이 끝났는데 새 Foldy가 안 뜨면 진행 창이 Foldy를 직접 열고,
+    /// Foldy.exe가 아예 없으면 다시 설치하는 길을 알린다 (2026-11-30 제보: "Foldy.exe를 찾을 수 없다" 뒤 연주·우진만 계속 뛰던 일).
+    /// </param>
+    public static void Show(string version, string? animDir = null, bool direct = false, int installer = 0)
     {
         // Foldy 테마 색 그대로 (밝게·어둡게·레트로, 강조색). 사용자: "확인 창·진행 창 디자인이 본 프로그램과 다르다"
         string Hex(string key, string fallback) =>
@@ -94,7 +98,7 @@ internal static class UpdateProgressWindow
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
-            foreach (var a in (string[])["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script, "-Direct", direct ? "1" : "0", "-Version", version, "-Log", LogPath, "-Since", since.ToString(System.Globalization.CultureInfo.InvariantCulture), "-OldPid", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), "-Exe", Environment.ProcessPath ?? "", "-Anim", animDir ?? "", .. colors])
+            foreach (var a in (string[])["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script, "-Direct", direct ? "1" : "0", "-Installer", installer.ToString(System.Globalization.CultureInfo.InvariantCulture), "-Version", version, "-Log", LogPath, "-Since", since.ToString(System.Globalization.CultureInfo.InvariantCulture), "-OldPid", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), "-Exe", Environment.ProcessPath ?? "", "-Anim", animDir ?? "", .. colors])
             {
                 psi.ArgumentList.Add(a);
             }
@@ -170,12 +174,14 @@ internal static class UpdateProgressWindow
         ("설치가 끝났어요. Foldy를 다시 여는 중이에요…", "up.installed"), // i18n:skip
         ("다 됐어요! 새 Foldy가 열려요.", "up.doneOpen"), // i18n:skip
         ("생각보다 오래 걸리고 있어요. 다른 Foldy 창이 열려 있으면 닫아 주세요. 끝나면 Foldy를 열어 드릴게요.", "up.slow"), // i18n:skip
+        ("업데이트를 마치지 못했어요. Foldy 프로그램 파일이 보이지 않아요. 보안 프로그램이 막았을 수 있어요. [설치 파일 받기]를 눌러 다시 설치해 주세요.", "up.missing"), // i18n:skip
+        ("설치 파일 받기", "up.getInstaller"), // i18n:skip
     ];
 
     private const string Script = """
         param([string]$Version, [string]$Log, [long]$Since, [int]$OldPid, [string]$Exe = "", [string]$Anim = "",
               [string]$Bg = "#FFFFFF", [string]$Surface = "#F7F7F8", [string]$Fg = "#1C1C1F", [string]$Fg2 = "#6B6B73",
-              [string]$Accent = "#F28C1B", [string]$AccentText = "#FFFFFF", [string]$Border = "#CFCFD4", [string]$Dark = "0", [string]$Direct = "0")
+              [string]$Accent = "#F28C1B", [string]$AccentText = "#FFFFFF", [string]$Border = "#CFCFD4", [string]$Dark = "0", [string]$Direct = "0", [int]$Installer = 0)
         Add-Type -AssemblyName System.Windows.Forms
         Add-Type -AssemblyName System.Drawing
         Add-Type -Namespace FoldyUp -Name Dwm -MemberDefinition '[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);'
@@ -228,7 +234,12 @@ internal static class UpdateProgressWindow
         $close.Text = "닫기"; $close.SetBounds(392, 132 + $picH, 104, 36); $close.Visible = $false
         $close.FlatStyle = "Flat"; $close.BackColor = C $Accent; $close.ForeColor = C $AccentText; $close.FlatAppearance.BorderSize = 0
         $close.Add_Click({ $f.Close() })
-        $f.Controls.AddRange(@($title, $msg, $track, $close))
+        # Foldy 파일이 없을 때: 소개 페이지의 설치 칸을 연다 (거기서 설치 파일을 받아 두 번 클릭)
+        $getIt = New-Object System.Windows.Forms.Button
+        $getIt.Text = "설치 파일 받기"; $getIt.SetBounds(200, 132 + $picH, 184, 36); $getIt.Visible = $false
+        $getIt.FlatStyle = "Flat"; $getIt.BackColor = C $Surface; $getIt.ForeColor = C $Fg; $getIt.FlatAppearance.BorderColor = C $Border
+        $getIt.Add_Click({ Start-Process "https://chadolkr.github.io/Foldy/#install" })
+        $f.Controls.AddRange(@($title, $msg, $track, $close, $getIt))
         $pic = $null
         if ($work.Count -gt 0) {
             $pic = New-Object System.Windows.Forms.PictureBox
@@ -249,13 +260,20 @@ internal static class UpdateProgressWindow
         }
         $start = Get-Date
         $script:installedAt = $null; $script:slow = $false
+        # 한 번 본 기록 줄은 다시 보지 않는다: 매초 같은 줄로 글을 되돌리면 "오래 걸려요" 안내가 바로 지워졌다 (2026-11-30)
+        $script:seen = New-Object 'System.Collections.Generic.HashSet[string]'
+        $script:closed = $false; $script:installerEnded = $null; $script:relaunched = $null
         $timer = New-Object System.Windows.Forms.Timer
         $timer.Interval = 1000
         $timer.Add_Tick({
             $done = $false; $failed = $false
             if ($Direct -eq "1") {
                 # 관리자 확인으로 설치: Foldy가 꺼졌으면 설치하는 중
-                if (-not (Get-Process -Id $OldPid -ErrorAction SilentlyContinue)) { $msg.Text = "설치하고 있어요… 보통 1분 안에 끝나요." }
+                if (-not $script:closed -and -not (Get-Process -Id $OldPid -ErrorAction SilentlyContinue)) { $script:closed = $true; $msg.Text = "설치하고 있어요… 보통 1분 안에 끝나요." }
+                # 설치 스크립트가 끝났나 (ID를 모르면 3분 뒤 끝난 것으로 본다)
+                if ($script:closed -and -not $script:installerEnded) {
+                    if (($Installer -gt 0 -and -not (Get-Process -Id $Installer -ErrorAction SilentlyContinue)) -or ($Installer -le 0 -and ((Get-Date) - $start).TotalMinutes -gt 3)) { $script:installerEnded = Get-Date }
+                }
             }
             elseif (Test-Path $Log) {
                 $lines = Get-Content -Path $Log -Encoding UTF8 -Tail 40 -ErrorAction SilentlyContinue
@@ -263,6 +281,7 @@ internal static class UpdateProgressWindow
                     $ts = 0L
                     $parts = $l.Split(' ', 2)
                     if ($parts.Count -lt 2 -or -not [long]::TryParse($parts[0], [ref]$ts) -or $ts -lt $Since) { continue }
+                    if (-not $script:seen.Add($l)) { continue }
                     $t = $parts[1]
                     if ($t -match '설치 실패|검증 실패|설치 후에도 버전이') { $msg.Text = "업데이트를 설치하지 못했어요. 지금 쓰던 버전은 그대로예요. Foldy를 다시 열고 [업데이트]를 한 번 더 눌러 주세요."; $failed = $true }
                     elseif ($t -match '끝나지 않아 설치를 미룸') { $msg.Text = "열려 있는 다른 Foldy 창이 닫히기를 기다리고 있어요. 다른 Foldy 창을 모두 닫아 주세요." }
@@ -286,6 +305,21 @@ internal static class UpdateProgressWindow
                     }
                 }
             }
+            # 직접 설치가 끝났는데 새 Foldy가 안 뜬다: 15초 뒤 이 창이 직접 열고, Foldy.exe가 없으면 기다리지 않고 다시 설치하는 길을 알린다.
+            # (2026-11-30 제보: 설치 뒤 Foldy.exe가 없어 "찾을 수 없습니다" 창이 뜨고, 이 창은 계속 "설치하고 있어요"였다)
+            if (-not $done -and -not $failed -and $script:installerEnded) {
+                $waited = ((Get-Date) - $script:installerEnded).TotalSeconds
+                $cands = @(@($Exe, (Join-Path $env:ProgramFiles 'Foldy\Foldy.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Foldy\Foldy.exe')) | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
+                if ($cands.Count -eq 0 -and $waited -gt 5) {
+                    $failed = $true; $getIt.Visible = $true
+                    $msg.Text = "업데이트를 마치지 못했어요. Foldy 프로그램 파일이 보이지 않아요. 보안 프로그램이 막았을 수 있어요. [설치 파일 받기]를 눌러 다시 설치해 주세요."
+                }
+                elseif ($cands.Count -gt 0 -and $waited -gt 15 -and -not $script:relaunched) { Start-Process -FilePath $cands[0]; $script:relaunched = Get-Date }
+                elseif ($script:relaunched -and ((Get-Date) - $script:relaunched).TotalSeconds -gt 60) {
+                    $failed = $true
+                    $msg.Text = "업데이트를 설치하지 못했어요. 지금 쓰던 버전은 그대로예요. Foldy를 다시 열고 [업데이트]를 한 번 더 눌러 주세요."
+                }
+            }
             # 설치는 끝났는데 15초가 지나도 Foldy가 안 뜨면 이 창이 직접 연다 (2026-11-21: 서비스가 다시 띄우지 않아 창이 계속 기다린 일)
             if (-not $done -and $script:installedAt -and ((Get-Date) - $script:installedAt).TotalSeconds -gt 15 -and $Exe -and (Test-Path $Exe)) {
                 Start-Process -FilePath $Exe; $done = $true
@@ -295,7 +329,7 @@ internal static class UpdateProgressWindow
                 if ($pic -and $donePics.Count -gt 0) { $script:finishing = $true } else { $f.Close() }  # 3점슛 → 하이파이브 뒤에 닫힘
                 return
             }
-            if ($failed) { $timer.Stop(); $track.Visible = $false; $barTimer.Stop(); $close.Visible = $true; if ($animTimer) { $animTimer.Stop() }; return }
+            if ($failed) { $timer.Stop(); $track.Visible = $false; $barTimer.Stop(); $msg.Height = 72; $close.Visible = $true; if ($animTimer) { $animTimer.Stop() }; return }
             if (-not $script:slow -and ((Get-Date) - $start).TotalMinutes -gt 5) {
                 # 계속 지켜본다: 설치가 끝나면 그래도 Foldy를 연다
                 $script:slow = $true

@@ -2369,7 +2369,7 @@ public partial class ShellWindow : Window, IPaneHost
             if (version is not null)
             {
                 // Foldy가 닫혀 있는 동안 단계를 보여 주는 작은 창 (새 Foldy가 뜨면 닫힘). 애니메이션을 켰으면 연주·우진도 함께
-                UpdateProgressWindow.Show(version, direct ? frames : _settings.Animations ? UpdateProgressWindow.RenderFrames() : null, direct);
+                UpdateProgressWindow.Show(version, direct ? frames : _settings.Animations ? UpdateProgressWindow.RenderFrames() : null, direct, (_updater as LegacyUpdateSource)?.InstallerProcessId ?? 0);
             }
 
             _reallyClose = true; // 업데이트는 Foldy가 정말 꺼져야 설치된다: 숨겨서 모으기를 하지 않는다

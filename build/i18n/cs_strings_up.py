@@ -10,5 +10,7 @@ UP = [
     ("up.installed", "설치가 끝났어요. Foldy를 다시 여는 중이에요…", "Installed. Reopening Foldy…", "Instalado. Volviendo a abrir Foldy…", "インストールが終わりました。Foldy をまた開いています…", "安装完成，正在重新打开 Foldy…"),
     ("up.done", "다 됐어요!", "All done!", "¡Listo!", "完了しました!", "完成了！"),
     ("up.doneOpen", "다 됐어요! 새 Foldy가 열려요.", "All done! The new Foldy is opening.", "¡Listo! Se abre el nuevo Foldy.", "完了しました! 新しい Foldy が開きます。", "完成了！新的 Foldy 正在打开。"),
+    ("up.missing", "업데이트를 마치지 못했어요. Foldy 프로그램 파일이 보이지 않아요. 보안 프로그램이 막았을 수 있어요. [설치 파일 받기]를 눌러 다시 설치해 주세요.", "The update couldn't finish: Foldy's program file is missing. Security software may have blocked it. Press [Get installer] to install Foldy again.", "No se pudo terminar la actualización: falta el archivo del programa Foldy. Puede que un programa de seguridad lo haya bloqueado. Pulsa [Obtener instalador] para instalar Foldy de nuevo.", "更新を完了できませんでした。Foldy のプログラムファイルが見つかりません。セキュリティソフトが止めた可能性があります。[インストーラーを入手] を押してもう一度インストールしてください。", "无法完成更新：找不到 Foldy 的程序文件，可能被安全软件拦截了。请按 [获取安装文件] 重新安装 Foldy。"),
+    ("up.getInstaller", "설치 파일 받기", "Get installer", "Obtener instalador", "インストーラーを入手", "获取安装文件"),
     ("up.slow", "생각보다 오래 걸리고 있어요. 다른 Foldy 창이 열려 있으면 닫아 주세요. 끝나면 Foldy를 열어 드릴게요.", "This is taking longer than expected. If another Foldy window is open, please close it. I'll open Foldy when it's done.", "Está tardando más de lo previsto. Si hay otra ventana de Foldy abierta, ciérrala. Abriré Foldy al terminar.", "思ったより時間がかかっています。ほかの Foldy の画面が開いていたら閉じてください。終わったら Foldy を開きます。", "耗时比预期长。如果有其他 Foldy 窗口打开，请关闭。完成后会为你打开 Foldy。"),
 ]
