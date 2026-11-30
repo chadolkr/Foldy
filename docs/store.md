@@ -9,7 +9,7 @@
 
 ### 지금 상태
 - 구현: `build/store/make-msix.ps1`, `AppxManifest.template.xml`, release.yml의 "Store MSIX" 단계(첫 실제 빌드로 검증될 때까지 실패해도 릴리스는 계속), 앱의 Store 판 분기.
-- Store 제품 (2026-11-21 예약): 이름 **Foldy File Manager** ("Foldy"는 선점됨), Store ID `9NS1PWL5QGP6`, Identity `DavidCHA.FoldyFileManager`, Publisher `CN=2AAA454A-54B0-4C55-B5E3-99DD3024FB14`, 표시 이름 `David CHA`, PFN `DavidCHA.FoldyFileManager_2mprgqxmdw8d8`. make-msix.ps1의 기본값이다. 시작 메뉴·Store에는 "Foldy File Manager", 앱 안에서는 Foldy.
+- Store 제품 (2026-11-21 예약): 이름 **Foldy File Manager** ("Foldy"는 선점됨), Store ID `9NS1PWL5QGP6`, Identity `DavidCHA.FoldyFileManager`, Publisher `CN=2AAA454A-54B0-4C55-B5E3-99DD3024FB14`, 표시 이름 `CHA SEONG HYUN`(2026-11-30 Partner Center에서 David CHA에서 변경), PFN `DavidCHA.FoldyFileManager_2mprgqxmdw8d8`. make-msix.ps1의 기본값이다. 시작 메뉴·Store에는 "Foldy File Manager", 앱 안에서는 Foldy.
 - 로컬 시험: `./build/setup/make-setup.ps1` 다음 `./build/store/make-msix.ps1 -Version x.y.z -TestCert`.
 
 ## Store 판의 찾기 (1.15.0, 사용자 2026-11-26 "꼭 있어야")
@@ -93,7 +93,7 @@
 3. 프로필 입력 후 Partner Center에서 **앱 이름 "Foldy" 예약**.
 4. (B안만) Certum 인증서 구매·본인 확인.
 
-주의: 개인 계정은 나중에 회사 계정으로 바꿀 수 없다. 공개되는 게시자 이름은 개인 이름(David CHA)이다.
+주의: 개인 계정은 나중에 회사 계정으로 바꿀 수 없다. 공개되는 게시자 이름은 개인 이름(CHA SEONG HYUN)이다.
 
 ## 자동화할 것
 

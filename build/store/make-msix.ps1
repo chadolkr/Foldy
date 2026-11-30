@@ -17,7 +17,7 @@ param(
     [string] $OutDir = 'artifacts/store',
     [string] $IdentityName = $(if ($env:FOLDY_STORE_IDENTITY_NAME) { $env:FOLDY_STORE_IDENTITY_NAME } else { 'DavidCHA.FoldyFileManager' }),
     [string] $Publisher = $(if ($env:FOLDY_STORE_PUBLISHER) { $env:FOLDY_STORE_PUBLISHER } else { 'CN=2AAA454A-54B0-4C55-B5E3-99DD3024FB14' }),
-    [string] $PublisherDisplayName = $(if ($env:FOLDY_STORE_PUBLISHER_DISPLAY_NAME) { $env:FOLDY_STORE_PUBLISHER_DISPLAY_NAME } else { 'David CHA' }),
+    [string] $PublisherDisplayName = $(if ($env:FOLDY_STORE_PUBLISHER_DISPLAY_NAME) { $env:FOLDY_STORE_PUBLISHER_DISPLAY_NAME } else { 'CHA SEONG HYUN' }),
     [switch] $TestCert,
     # CI 검사용: 다른 payload 폴더로 만든다 (build/store/check-msix.ps1이 가짜 exe로 매니페스트·패키지 모양만 확인)
     [string] $Payload,
