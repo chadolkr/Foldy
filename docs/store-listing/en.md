@@ -9,7 +9,7 @@ Foldy File Manager
 
 ## Description
 
-Thank you. I got this far thanks to open source and to many people who helped me along the way. With that gratitude, I'm giving Foldy as a small gift. It's free for everyone, so please enjoy it. (David CHA)
+Thank you. I got this far thanks to open source and to many people who helped me along the way. With that gratitude, I'm giving Foldy as a small gift. It's free for everyone, so please enjoy it. (CHA SEONG HYUN)
 
 Foldy is a multi-purpose file manager that finds files fast.
 It gets every drive ready on its own, with no setup: your PC, work drives, USB sticks, memory cards and Google Drive. And it never suddenly slows your PC down.
@@ -159,7 +159,7 @@ folder organizer
 
 ## Copyright and trademark info
 
-© 2026 David CHA. Licensed under GPL-3.0.
+© 2026 CHA SEONG HYUN. Licensed under GPL-3.0.
 
 ## Additional license terms
 
@@ -167,4 +167,4 @@ GNU General Public License v3.0: https://github.com/chadolkr/Foldy/blob/main/LIC
 
 ## Developed by
 
-David CHA
+CHA SEONG HYUN

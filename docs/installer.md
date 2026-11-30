@@ -7,10 +7,10 @@
 | 항목 | 내용 |
 |---|---|
 | 설치 위치 | `C:\Program Files\Foldy` (설치 화면에서 변경 가능) |
-| 제조사 / ARP | Manufacturer `David CHA`, 도움말·정보 링크 `https://github.com/chadolkr/Foldy`, 아이콘 `assets/icons/foldy.ico` |
+| 제조사 / ARP | Manufacturer `CHA SEONG HYUN`, 도움말·정보 링크 `https://github.com/chadolkr/Foldy`, 아이콘 `assets/icons/foldy.ico` |
 | UI | WixUI_InstallDir: 환영(SYSTEM 색인 서비스 안내) → 라이선스(LICENSE를 RTF로 변환) → 설치 경로 → 설치 |
 | 바로가기 | 시작 메뉴(모든 사용자) `Foldy` |
-| 색인 서비스 | `FoldyIndexer`: `foldy-index.exe --service`, LocalSystem, 자동(1.17.1까지는 지연된 시작), 설명 `Foldy Indexer by David CHA`, 실패 시 60초 뒤 재시작(2회, 24시간 후 초기화). 설치 시 시작, 제거·업그레이드 시 정지 |
+| 색인 서비스 | `FoldyIndexer`: `foldy-index.exe --service`, LocalSystem, 자동(1.17.1까지는 지연된 시작), 설명 `Foldy Indexer by CHA SEONG HYUN`, 실패 시 60초 뒤 재시작(2회, 24시간 후 초기화). 설치 시 시작, 제거·업그레이드 시 정지 |
 | 업그레이드 | MajorUpgrade(UpgradeCode 고정, `AllowDowngrades`). 같은 숫자 버전도 교체한다. 낮은 버전 설치는 `Launch` 조건으로 차단하고, 자동 업데이트의 되돌리기(`FOLDY_ROLLBACK=1`)만 허용 (docs/auto-update.md) |
 | 파일 | `dist/Foldy-Setup/payload`(make-setup.ps1 산출물)를 `<Files>`로 통째로 수집. `Foldy.exe`, `foldy-index.exe`만 별도 컴포넌트 |
 

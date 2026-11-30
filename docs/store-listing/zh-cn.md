@@ -9,7 +9,7 @@ Foldy File Manager
 
 ## 说明
 
-谢谢大家。多亏了开源和许多人的帮助，我才能走到今天。怀着这份感谢，我把 Foldy 作为一份小礼物送给大家。任何人都可以免费、放心地使用。（David CHA）
+谢谢大家。多亏了开源和许多人的帮助，我才能走到今天。怀着这份感谢，我把 Foldy 作为一份小礼物送给大家。任何人都可以免费、放心地使用。（CHA SEONG HYUN）
 
 Foldy 是一款能快速找到文件的多功能文件管理器。
 电脑、公司网盘、U 盘、存储卡，甚至 Google 云端硬盘，所有驱动器都无需设置、自动准备好，也不会让电脑突然变慢。
@@ -159,7 +159,7 @@ Foldy 是一款免费的开源文件管理器，让查找文件、腾出空间�
 
 ## 版权和商标信息
 
-© 2026 David CHA。GPL-3.0 许可证。
+© 2026 CHA SEONG HYUN。GPL-3.0 许可证。
 
 ## 其他许可条款
 
@@ -167,4 +167,4 @@ GNU General Public License v3.0: https://github.com/chadolkr/Foldy/blob/main/LIC
 
 ## 开发者
 
-David CHA
+CHA SEONG HYUN

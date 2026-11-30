@@ -79,7 +79,7 @@ public static class IndexerService
         var bin = $"\\\"{exePath}\\\" --service";
         var script = string.Join("; ",
             $"sc.exe create {Name} binPath= \"{bin}\" start= auto DisplayName= \"Foldy Indexer\"",
-            $"sc.exe description {Name} \"Foldy Indexer by David CHA - 파일 이름 즉시 검색을 위한 디스크 색인\"",
+            $"sc.exe description {Name} \"Foldy Indexer by CHA SEONG HYUN - 파일 이름 즉시 검색을 위한 디스크 색인\"",
             $"sc.exe failure {Name} reset= 86400 actions= restart/60000/restart/60000//",
             $"sc.exe start {Name}");
         return Elevated(script);

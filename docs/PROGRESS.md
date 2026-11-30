@@ -282,7 +282,7 @@ main에 들어간 것 (642개 시험 통과, 아직 릴리스 전):
   - 처음에 "항상 자동으로 보내기 / 이번만 / 보내지 않기"를 묻는다.
   - 경로와 사용자 이름은 지운다.
   - Cloudflare Worker 릴레이가 GitHub 이슈로 올린다.
-- **개발자 표기**: "David CHA", https://github.com/chadolkr/Foldy, GPL-3.0-or-later. 도움말 첫머리와 Foldy 정보 창에 넣는다.
+- **개발자 표기**: "CHA SEONG HYUN", https://github.com/chadolkr/Foldy, GPL-3.0-or-later. 도움말 첫머리와 Foldy 정보 창에 넣는다.
 - **도움말** `assets/help/index.md`: 기능을 추가할 때마다 같이 고친다.
 - **x64만** 빌드한다.
 - 사용자는 모바일에서 조작할 때가 많다. UAC를 누를 수 없을 수 있다.

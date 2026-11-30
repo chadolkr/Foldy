@@ -5,7 +5,7 @@
 > **Thank you.**
 > Open source and the help of many people brought me this far. With that gratitude, I'm giving Foldy as a small gift. Anyone can use it, free and easy.
 >
-> — David CHA
+> — CHA SEONG HYUN
 
 [한국어](README.md) · **English**
 
@@ -189,10 +189,10 @@ Download `Foldy-<version>-x64.msi` from the [latest release](https://github.com/
 
 > Open source is how I got this far. Foldy is my small way of saying thank you. I hope everyone, without discrimination, finds happiness.
 >
-> — David CHA
+> — CHA SEONG HYUN
 
 That is why Foldy is released under GPL-3.0. If something bugs you or you have an idea, [open an issue](https://github.com/chadolkr/Foldy/issues) or send a pull request.
 
 ## License
 
-[GPL-3.0-or-later](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · Developer David CHA
+[GPL-3.0-or-later](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · Developer CHA SEONG HYUN

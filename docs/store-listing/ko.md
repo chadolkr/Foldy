@@ -9,7 +9,7 @@ Foldy File Manager
 
 ## 설명
 
-고맙습니다. 오픈소스와 많은 분들의 도움 덕분에 여기까지 왔습니다. 그 고마움을 담아 Foldy를 작은 선물로 드립니다. 누구나 무료로, 편하게 쓰세요. (David CHA)
+고맙습니다. 오픈소스와 많은 분들의 도움 덕분에 여기까지 왔습니다. 그 고마움을 담아 Foldy를 작은 선물로 드립니다. 누구나 무료로, 편하게 쓰세요. (CHA SEONG HYUN)
 
 Foldy는 파일을 빠르게 찾는 다기능 파일 관리자예요.
 내 PC, 회사 드라이브, USB, 메모리 카드, Google Drive까지 모든 드라이브를 설정 없이 알아서 준비하고, 컴퓨터를 갑자기 느리게 만들지 않아요.
@@ -159,7 +159,7 @@ Claude 같은 AI 앱에 Foldy를 연결하면 "작년 견적서 찾아 줘"처�
 
 ## 저작권 및 상표 정보
 
-© 2026 David CHA. GPL-3.0 라이선스.
+© 2026 CHA SEONG HYUN. GPL-3.0 라이선스.
 
 ## 추가 라이선스 조항
 
@@ -167,4 +167,4 @@ GNU General Public License v3.0: https://github.com/chadolkr/Foldy/blob/main/LIC
 
 ## 개발자
 
-David CHA
+CHA SEONG HYUN

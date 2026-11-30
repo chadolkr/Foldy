@@ -9,7 +9,7 @@ const en: Dictionary = {
   thanks: {
     title: "Thank you.",
     text: "I got this far thanks to open source and to many people who helped me along the way. With that gratitude, I'm giving Foldy as a small gift. It's free for everyone, so please enjoy it.",
-    by: 'David CHA',
+    by: 'CHA SEONG HYUN',
   },
   meta: {
     title: "Foldy · A multi-purpose Windows file manager that finds files fast",
@@ -216,7 +216,7 @@ const en: Dictionary = {
       title: "Watch out for fake Foldy",
       lead: "Fake sites sometimes copy popular free programs to spread malware. Only download Foldy from the two addresses below.",
       officialTitle: "These are the only official addresses",
-      store: "On the Microsoft Store: \"Foldy File Manager\" by David CHA",
+      store: "On the Microsoft Store: \"Foldy File Manager\" by CHA SEONG HYUN",
       points: [
         "Foldy is free. Anything asking for payment, sign-up or a \"license key\" is fake.",
         "Foldy updates itself. An e-mail or window asking you to download an \"update file\" is fake.",
@@ -235,7 +235,7 @@ const en: Dictionary = {
   why: {
     eyebrow: 'Why open source?',
     quote: 'Open source is how I got this far. Foldy is my small way of saying thank you.\nI hope everyone, without discrimination, finds happiness.',
-    by: 'David CHA, creator of Foldy',
+    by: 'CHA SEONG HYUN, creator of Foldy',
     text: 'That is why Foldy is released under GPL-3.0. If something bugs you or you have an idea, come join in.',
     link: 'Get involved on GitHub',
   },
@@ -287,7 +287,7 @@ const en: Dictionary = {
     text: 'Free on Windows 10 and 11.',
   },
   footer: {
-    made: 'Made by David CHA',
+    made: 'Made by CHA SEONG HYUN',
     guide: "User guide",
     tech: "Technical notes",
     license: 'GPL-3.0 open source',

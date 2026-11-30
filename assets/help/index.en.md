@@ -3,7 +3,7 @@
 > **Thank you.**
 > I got this far thanks to open source and to many people who helped me along the way. With that gratitude, I'm giving Foldy as a small gift. It's free for everyone, so please enjoy it.
 >
-> — David CHA
+> — CHA SEONG HYUN
 
 **Foldy is a multi-purpose file manager that finds files fast.** It gets every drive ready by itself — work drives, USB sticks, memory cards, even Google Drive — and finds things as you type. There's nothing to set up, and it never suddenly slows your PC down.
 
@@ -12,7 +12,7 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 | | |
 | --- | --- |
 | Version | {{version}} |
-| Made by | David CHA |
+| Made by | CHA SEONG HYUN |
 | Repository | https://github.com/chadolkr/Foldy |
 | License | GPL-3.0-or-later (free for everyone) |
 

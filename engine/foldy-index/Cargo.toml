@@ -1,6 +1,6 @@
 [package]
 name = "foldy-index"
-description = "Foldy Indexer by David CHA - 디스크 색인 서비스 (MFT 색인, 즉시 검색, 폴더 크기)"
+description = "Foldy Indexer by CHA SEONG HYUN - 디스크 색인 서비스 (MFT 색인, 즉시 검색, 폴더 크기)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true

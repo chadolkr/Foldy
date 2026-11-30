@@ -9,7 +9,7 @@ const zhCN: Dictionary = {
   thanks: {
     title: "谢谢大家。",
     text: "多亏了开源和许多人的帮助，我才能走到今天。怀着这份感谢，我把 Foldy 作为一份小礼物送给大家。任何人都可以免费、放心地使用。",
-    by: 'David CHA',
+    by: 'CHA SEONG HYUN',
   },
   meta: {
     title: "Foldy · 快速找到文件的 Windows 多功能文件管理器",
@@ -216,7 +216,7 @@ const zhCN: Dictionary = {
       title: "小心假冒的 Foldy",
       lead: "有些假网站会冒充有名的免费软件来传播恶意程序。请只从下面两个地址下载 Foldy。",
       officialTitle: "官方地址只有这些",
-      store: "在 Microsoft Store 上是“Foldy File Manager”（发布者 David CHA）",
+      store: "在 Microsoft Store 上是“Foldy File Manager”（发布者 CHA SEONG HYUN）",
       points: [
         "Foldy 是免费的。要求付款、注册或“正版密钥”的都是假的。",
         "Foldy 会自己更新。要你下载“更新文件”的邮件或窗口都是假的。",
@@ -235,7 +235,7 @@ const zhCN: Dictionary = {
   why: {
     eyebrow: '为什么开源？',
     quote: '我能走到今天，多亏了开源。Foldy 是我回报这份感激的一点小小心意。\n愿每个人都能不受歧视，幸福快乐。',
-    by: 'David CHA，Foldy 作者',
+    by: 'CHA SEONG HYUN，Foldy 作者',
     text: '所以 Foldy 以 GPL-3.0 公开。有不方便的地方或好点子，随时欢迎参与。',
     link: '在 GitHub 上参与',
   },
@@ -287,7 +287,7 @@ const zhCN: Dictionary = {
     text: '在 Windows 10、11 上免费使用。',
   },
   footer: {
-    made: '作者 David CHA',
+    made: '作者 CHA SEONG HYUN',
     guide: "使用说明",
     tech: "技术资料",
     license: 'GPL-3.0 开源',

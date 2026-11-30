@@ -8,7 +8,7 @@
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
 
   <Package Name="Foldy"
-           Manufacturer="David CHA"
+           Manufacturer="CHA SEONG HYUN"
            Version="$(Version)"
            UpgradeCode="6B1E4F0A-5C3D-4E8B-9A27-F01D1D7A4C21"
            Scope="perMachine"
@@ -96,7 +96,7 @@
           <ServiceInstall Id="FoldyIndexerInstall"
                           Name="FoldyIndexer"
                           DisplayName="Foldy Indexer"
-                          Description="Foldy Indexer by David CHA"
+                          Description="Foldy Indexer by CHA SEONG HYUN"
                           Type="ownProcess"
                           Start="auto"
                           Account="LocalSystem"

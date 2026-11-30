@@ -31,7 +31,7 @@
 - 공식 주소는 SECURITY.md·README·사이트에 고정해 적는다: github.com/chadolkr/Foldy, chadolkr.github.io/Foldy, Store "Foldy File Manager".
 - 앱의 업데이트는 `DEFAULT_REPO = chadolkr/Foldy`(engine/foldy-update/src/lib.rs)에서만, Ed25519 서명(update.json.sig)과 크기·SHA-256이 맞을 때만 설치한다. 가짜 사이트는 이미 설치된 Foldy에 끼어들 수 없다.
 - 가짜를 찾으면: 이슈로 받고, Google Safe Browsing·Microsoft에 신고하고, GitHub 저장소라면 GitHub에 사칭 신고(https://support.github.com/contact/report-abuse).
-- 코드 서명(Certum)이 생기면 SECURITY.md "아직 없는 것"을 지우고 "게시자: David CHA(Open Source Developer)" 확인법을 넣는다.
+- 코드 서명(Certum)이 생기면 SECURITY.md "아직 없는 것"을 지우고 "게시자: CHA SEONG HYUN(Open Source Developer)" 확인법을 넣는다.
 
 ## 하지 않은 것
 

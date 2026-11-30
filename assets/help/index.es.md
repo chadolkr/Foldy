@@ -3,7 +3,7 @@
 > **Gracias.**
 > Llegué hasta aquí gracias al código abierto y a muchas personas que me ayudaron. Con ese agradecimiento, les regalo Foldy. Es gratis para todos: úsenlo con tranquilidad.
 >
-> — David CHA
+> — CHA SEONG HYUN
 
 **Foldy es un gestor de archivos multifunción que encuentra archivos rápido.** Prepara por sí solo todas las unidades —unidades del trabajo, memorias USB, tarjetas de memoria e incluso Google Drive— y encuentra mientras escribe. No hay nada que configurar y nunca vuelve lento el PC de repente.
 
@@ -12,7 +12,7 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 | | |
 | --- | --- |
 | Versión | {{version}} |
-| Autor | David CHA |
+| Autor | CHA SEONG HYUN |
 | Repositorio | https://github.com/chadolkr/Foldy |
 | Licencia | GPL-3.0-or-later (gratis para todos) |
 

@@ -10,7 +10,7 @@ const ko = {
   thanks: {
     title: "고맙습니다.",
     text: "오픈소스와 많은 분들의 도움 덕분에 여기까지 왔습니다. 그 고마움을 담아 Foldy를 작은 선물로 드립니다. 누구나 무료로, 편하게 쓰세요.",
-    by: 'David CHA',
+    by: 'CHA SEONG HYUN',
   },
   meta: {
     title: "Foldy · 파일을 빠르게 찾는 Windows 다기능 파일 관리자",
@@ -218,7 +218,7 @@ const ko = {
       title: "가짜 Foldy를 조심하세요",
       lead: "유명한 무료 프로그램을 흉내 낸 가짜 사이트가 나쁜 프로그램을 퍼뜨리는 일이 있어요. Foldy는 아래 두 곳에서만 받으세요.",
       officialTitle: "공식 주소는 이곳뿐이에요",
-      store: "Microsoft Store에서는 \"Foldy File Manager\" (게시자 David CHA)",
+      store: "Microsoft Store에서는 \"Foldy File Manager\" (게시자 CHA SEONG HYUN)",
       points: [
         "Foldy는 돈을 받지 않아요. 결제, 회원 가입, \"정품 키\"를 달라고 하면 가짜예요.",
         "업데이트는 Foldy가 알아서 받아요. \"업데이트 파일을 받으세요\"라는 메일이나 창은 가짜예요.",
@@ -237,7 +237,7 @@ const ko = {
   why: {
     eyebrow: '왜 오픈소스인가요',
     quote: '저는 오픈소스 덕분에 여기까지 올 수 있었습니다. Foldy는 그 고마움을 갚는 저의 작은 방법입니다.\n누구나 차별 없이, 행복해지기를 바랍니다.',
-    by: 'David CHA, Foldy를 만든 사람',
+    by: 'CHA SEONG HYUN, Foldy를 만든 사람',
     text: '그래서 Foldy는 GPL-3.0으로 공개해요. 불편한 점이나 아이디어가 있으면 언제든 함께해 주세요.',
     link: 'GitHub에서 함께하기',
   },
@@ -289,7 +289,7 @@ const ko = {
     text: 'Windows 10·11에서 무료로 쓸 수 있어요.',
   },
   footer: {
-    made: '만든 사람 David CHA',
+    made: '만든 사람 CHA SEONG HYUN',
     guide: "사용 설명서",
     tech: "기술 자료",
     license: 'GPL-3.0 오픈소스',

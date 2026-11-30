@@ -118,7 +118,7 @@ Step '색인 서비스 등록 (FoldyIndexer, SYSTEM, 자동 시작)'
 $indexer = Join-Path $target 'foldy-index.exe'
 $bin = "`"$indexer`" --service"
 # Windows PowerShell 5.1은 네이티브 명령 인수 안의 따옴표를 지워 버리므로 sc.exe create 대신 New-Service / CIM을 쓴다
-$desc = 'Foldy Indexer by David CHA - 파일 이름 즉시 검색을 위한 디스크 색인'
+$desc = 'Foldy Indexer by CHA SEONG HYUN - 파일 이름 즉시 검색을 위한 디스크 색인'
 $existing = Get-CimInstance Win32_Service -Filter "Name='$service'" -ErrorAction SilentlyContinue
 if ($existing) {
     $r = Invoke-CimMethod -InputObject $existing -MethodName Change -Arguments @{ PathName = $bin }
@@ -140,7 +140,7 @@ $ver = (Get-Item $exe).VersionInfo.ProductVersion -replace '\+.*$', ''
 New-Item -Path $uninstallKey -Force | Out-Null
 Set-ItemProperty $uninstallKey -Name DisplayName -Value 'Foldy'
 Set-ItemProperty $uninstallKey -Name DisplayVersion -Value $ver
-Set-ItemProperty $uninstallKey -Name Publisher -Value 'David CHA'
+Set-ItemProperty $uninstallKey -Name Publisher -Value 'CHA SEONG HYUN'
 Set-ItemProperty $uninstallKey -Name URLInfoAbout -Value 'https://github.com/chadolkr/Foldy'
 Set-ItemProperty $uninstallKey -Name HelpLink -Value 'https://github.com/chadolkr/Foldy/issues'
 Set-ItemProperty $uninstallKey -Name DisplayIcon -Value "$exe,0"

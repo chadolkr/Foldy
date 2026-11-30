@@ -5,7 +5,7 @@
 > **고맙습니다.**
 > 오픈소스와 많은 분들의 도움 덕분에 여기까지 왔습니다. 그 고마움을 담아 Foldy를 작은 선물로 드립니다. 누구나 무료로, 편하게 쓰세요.
 >
-> — David CHA
+> — CHA SEONG HYUN
 
 **한국어** · [English](README.en.md)
 
@@ -227,8 +227,8 @@ Microsoft Store 판은 지금 고치는 문제가 있어 잠시 안내하지 않
 
 Team roles / 역할:
 
-- Committers and reviewers / 커미터·리뷰어: [David CHA](https://github.com/chadolkr)
-- Approvers / 승인자: [David CHA](https://github.com/chadolkr)
+- Committers and reviewers / 커미터·리뷰어: [CHA SEONG HYUN](https://github.com/chadolkr)
+- Approvers / 승인자: [CHA SEONG HYUN](https://github.com/chadolkr)
 
 Privacy policy / 개인정보 정책: [PRIVACY.md](PRIVACY.md). 이 프로그램은 사용자가 켜거나 직접 실행한 기능(업데이트 확인, 동의한 오류 보고, SFTP·Git 연결 등)을 빼고는 어떤 정보도 다른 네트워크 시스템으로 보내지 않습니다.
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
@@ -237,11 +237,11 @@ This program will not transfer any information to other networked systems unless
 
 > 저는 오픈소스 덕분에 여기까지 올 수 있었습니다. Foldy는 그 고마움을 갚는 저의 작은 방법입니다. 누구나 차별 없이, 행복해지기를 바랍니다.
 >
-> — David CHA
+> — CHA SEONG HYUN
 
 그래서 Foldy는 GPL-3.0으로 공개합니다.
 쓰다가 불편한 점이나 아이디어가 있으면 언제든 [이슈](https://github.com/chadolkr/Foldy/issues)와 PR로 함께해 주세요.
 
 ## 라이선스
 
-[GPL-3.0-or-later](LICENSE) · [오픈소스 고지](THIRD-PARTY-NOTICES.md) · 개발자 David CHA · <https://github.com/chadolkr/Foldy>
+[GPL-3.0-or-later](LICENSE) · [오픈소스 고지](THIRD-PARTY-NOTICES.md) · 개발자 CHA SEONG HYUN · <https://github.com/chadolkr/Foldy>

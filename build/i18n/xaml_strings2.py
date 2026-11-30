@@ -3,7 +3,7 @@
 
 XAML2 = [
     # 정보 창
-    ("about.developer", "개발자: David CHA", "Developer: David CHA", "Desarrollador: David CHA", "開発者: David CHA", "开发者：David CHA"),
+    ("about.developer", "개발자: CHA SEONG HYUN", "Developer: CHA SEONG HYUN", "Desarrollador: CHA SEONG HYUN", "開発者: CHA SEONG HYUN", "开发者：CHA SEONG HYUN"),
     ("about.site", "소개 페이지: ", "Website: ", "Sitio web: ", "紹介ページ: ", "介绍页面："),
     ("about.site.name", "Foldy 소개 페이지 열기", "Open the Foldy website", "Abrir el sitio web de Foldy", "Foldy の紹介ページを開く", "打开 Foldy 介绍页面"),
     ("about.project", "프로젝트: ", "Project: ", "Proyecto: ", "プロジェクト: ", "项目："),

@@ -11,7 +11,7 @@ Foldy가 나쁜 일을 하지 않는다는 것을 "믿어 주세요"라고 말�
 | --- | --- |
 | 소스 코드·내려받기 | **https://github.com/chadolkr/Foldy** (내려받기는 [Releases](https://github.com/chadolkr/Foldy/releases)에서만) |
 | 소개 사이트 | **https://chadolkr.github.io/Foldy/** |
-| Microsoft Store | **Foldy File Manager** (게시자 David CHA, 출시 예정) |
+| Microsoft Store | **Foldy File Manager** (게시자 CHA SEONG HYUN, 출시 예정) |
 
 - 다른 곳(다른 사이트, 메일·메신저로 받은 파일, 광고, "무료 정품" 블로그)에서 받은 Foldy는 **가짜일 수 있습니다.** 지우고 위 주소에서 다시 받으세요.
 - Foldy는 **돈을 받지 않습니다.** 결제, 회원 가입, "라이선스 키"를 요구하면 가짜입니다.
@@ -104,7 +104,7 @@ Instead of asking you to trust us, Foldy publishes **evidence anyone can check**
 
 - Source and downloads: **https://github.com/chadolkr/Foldy** (downloads only from [Releases](https://github.com/chadolkr/Foldy/releases))
 - Website: **https://chadolkr.github.io/Foldy/**
-- Microsoft Store: **Foldy File Manager** by David CHA (coming soon)
+- Microsoft Store: **Foldy File Manager** by CHA SEONG HYUN (coming soon)
 
 Foldy is free. Anything asking for payment, sign-up or a "license key" is fake. Foldy updates itself from GitHub; an e-mail or pop-up asking you to download a "Foldy update" is fake.
 

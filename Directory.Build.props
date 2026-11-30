@@ -2,9 +2,9 @@
   <!-- 개발자·저장소 메타데이터는 여기 한 곳에서만 관리합니다 (설계서 10.4). -->
   <PropertyGroup>
     <Product>Foldy</Product>
-    <Authors>David CHA</Authors>
-    <Company>David CHA</Company>
-    <Copyright>© 2026 David CHA</Copyright>
+    <Authors>CHA SEONG HYUN</Authors>
+    <Company>CHA SEONG HYUN</Company>
+    <Copyright>© 2026 CHA SEONG HYUN</Copyright>
     <RepositoryUrl>https://github.com/chadolkr/Foldy</RepositoryUrl>
     <PackageProjectUrl>https://github.com/chadolkr/Foldy</PackageProjectUrl>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>

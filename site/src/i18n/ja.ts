@@ -9,7 +9,7 @@ const ja: Dictionary = {
   thanks: {
     title: "ありがとうございます。",
     text: "オープンソースと、たくさんの方々の助けのおかげでここまで来られました。その感謝を込めて、Foldy を小さな贈り物としてお届けします。どなたでも無料で、気軽にお使いください。",
-    by: 'David CHA',
+    by: 'CHA SEONG HYUN',
   },
   meta: {
     title: "Foldy · ファイルをすばやく見つける Windows 多機能ファイルマネージャー",
@@ -216,7 +216,7 @@ const ja: Dictionary = {
       title: "偽の Foldy に気をつけて",
       lead: "有名な無料ソフトをまねた偽サイトが、悪いプログラムを配ることがあります。Foldy は次の 2 か所だけから入手してください。",
       officialTitle: "公式の場所はここだけです",
-      store: "Microsoft Store では「Foldy File Manager」（発行元 David CHA）",
+      store: "Microsoft Store では「Foldy File Manager」（発行元 CHA SEONG HYUN）",
       points: [
         "Foldy は無料です。支払い・会員登録・「ライセンスキー」を求めるものは偽物です。",
         "更新は Foldy が自動で受け取ります。「更新ファイルをダウンロードして」というメールや画面は偽物です。",
@@ -235,7 +235,7 @@ const ja: Dictionary = {
   why: {
     eyebrow: 'なぜオープンソース？',
     quote: '私はオープンソースのおかげでここまで来られました。Foldy は、その感謝を返す私の小さな方法です。\n誰もが分け隔てなく、幸せになれますように。',
-    by: 'David CHA、Foldy の作者',
+    by: 'CHA SEONG HYUN、Foldy の作者',
     text: 'だから Foldy は GPL-3.0 で公開しています。不便な点やアイデアがあれば、いつでも参加してください。',
     link: 'GitHub で参加する',
   },
@@ -287,7 +287,7 @@ const ja: Dictionary = {
     text: 'Windows 10・11 で無料で使えます。',
   },
   footer: {
-    made: '作者 David CHA',
+    made: '作者 CHA SEONG HYUN',
     guide: "使い方ガイド",
     tech: "技術資料",
     license: 'GPL-3.0 オープンソース',
