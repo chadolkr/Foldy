@@ -46,7 +46,7 @@
 
 **남은 일**
 - Store 인증 결과 확인, 통과하면 사이트·README에 Store 링크.
-- winget PR 검토 결과 확인, 병합되면 README·사이트에 `winget install DavidCHA.Foldy` 안내.
+- winget: 패키지 ID를 `ChaSeongHyun.Foldy`로 바꿔 1.20.2로 다시 제출(2026-11-30 결정). 병합되면 README·사이트에 `winget install ChaSeongHyun.Foldy` 안내.
 - 홍보 (계획은 개인 노트로 옮김).
 
 ## 세션 정리 (2026-11-21 09:30 KST, 노트북 끄기 전)
