@@ -939,3 +939,12 @@
 - **사용자 말**: "store 버전은 1.14.3 이 최신버전이다." 그런데 1.14.4부터 1.20.0까지 릴리스마다 Store 제출은 "성공(CommitStarted)"으로 끝났다.
 - **확인한 것**: Partner Center의 "처리 완료" 메일은 2026-11-26 04:54 UTC(1.14.3)가 마지막이고 실패 메일은 없다. 그 뒤 모든 Store 실행 기록이 "열려 있는 초안 있음"으로 시작해 msstore가 그것을 지우고 새로 냈다. 1.14.4는 9분 뒤 1.15.0에, 1.17.2~1.20.0은 1~27시간 간격으로 다음 것에 지워졌다. 1.15.0부터는 제한 기능(packagedServices·localSystemServices) 때문에 사람 심사로 며칠 걸릴 수 있어, 인증이 끝나기 전에 매번 취소된 것으로 본다. `status` 실행으로 지금 제출의 상태를 확인한다.
 - **결정**: 인증 중(CommitStarted·PreProcessing·Certification·Release·Publishing)인 제출은 지우지 않는다. 그동안 나온 릴리스는 건너뛰고, 3시간마다 도는 `catch-up`이 Store가 뒤처졌고 인증 중인 것이 없을 때 최신 릴리스를 낸다. Store는 최신보다 한 번의 인증만큼 늦을 수 있지만 늘 공개까지 간다. 실패한 제출은 오류 코드를 찍고 새 것으로 바꾼다.
+
+## 2026-12-01 · Certum 인증서로 CI에서 자동 서명
+
+- Certum 오픈소스 코드 서명(SimplySign 클라우드) 인증서가 활성화됐다. release.yml에서 SimplySign Desktop을 설치·자동 로그인해 payload의 Foldy exe·dll과 두 MSI를 서명한다.
+- 로그인은 검증된 공개 액션(dismine/windows-app-signing-setup-action, SHA 고정)을 쓴다. 직접 짜면 SimplySign 로그인 창 자동화를 따로 유지해야 해서다.
+- 시크릿 세 개(CERTUM_USERNAME·CERTUM_OTP_URI·CERTUM_KEY_ID)가 다 있을 때만 서명한다. 없으면 예전처럼 서명 없이 나간다(릴리스가 멈추지 않게).
+- SignPath 단계는 재신청 가능성 때문에 그대로 둔다(시크릿이 없으면 돌지 않음).
+- 서명된 MSI가 생기면 Store에도 MSI로 등록할 수 있다(project-files store/msi-store-plan.md).
+- 자세한 것: docs/certum-signing.md

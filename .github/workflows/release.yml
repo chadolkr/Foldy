@@ -17,6 +17,9 @@ env:
   SIGNPATH_ENABLED: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && secrets.SIGNPATH_API_TOKEN != '' }}
   SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Foldy' }}
   SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+  # Certum 오픈소스 코드 서명(SimplySign 클라우드, docs/code-signing.md). 시크릿 CERTUM_USERNAME·CERTUM_OTP_URI와
+  # 인증서 지문 CERTUM_KEY_ID(시크릿 또는 변수)가 다 있을 때만 서명한다. 없으면 지금처럼 서명 없이 릴리스한다.
+  CERTUM_ENABLED: ${{ secrets.CERTUM_USERNAME != '' && secrets.CERTUM_OTP_URI != '' && (secrets.CERTUM_KEY_ID != '' || vars.CERTUM_KEY_ID != '') }}
   VT_ENABLED: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
 
 concurrency:
@@ -85,6 +88,29 @@ jobs:
           $v = '${{ steps.ver.outputs.version }}'
           ./build/setup/make-setup.ps1 -SkipRust -Version $v -ZipDir artifacts/release
           if ($LASTEXITCODE -ne 0) { throw 'setup 실패' }
+
+      # ── Certum 서명 준비: SimplySign Desktop 설치 + 휴대폰 앱과 같은 일회용 코드(TOTP)로 자동 로그인 ──
+      # 외부 액션은 커밋 SHA로 고정한다 (dismine/windows-app-signing-setup-action v1.2.5, MIT, 코드 검토함: 외부 전송 없음).
+      - name: Certum SimplySign login
+        if: env.CERTUM_ENABLED == 'true'
+        uses: dismine/windows-app-signing-setup-action@89ae3b032d4bc7a5b98d1a42a34e61ecb6faad64 # v1.2.5
+        with:
+          certum-username: ${{ secrets.CERTUM_USERNAME }}
+          certum-otp-uri: ${{ secrets.CERTUM_OTP_URI }}
+          certum-key-id: ${{ secrets.CERTUM_KEY_ID || vars.CERTUM_KEY_ID }}
+
+      # payload의 우리 파일(Foldy*, foldy*)만 서명한다. .NET 런타임 등 이미 서명된 파일은 건너뛴다.
+      # 서명한 payload로 setup zip을 다시 만들고, 아래 MSI·MSIX도 서명된 파일을 담는다.
+      - name: Certum sign payload
+        if: env.CERTUM_ENABLED == 'true'
+        shell: pwsh
+        env:
+          CERTUM_KEY_ID: ${{ secrets.CERTUM_KEY_ID || vars.CERTUM_KEY_ID }}
+        run: |
+          ./build/sign/certum-sign.ps1 -Thumbprint $env:CERTUM_KEY_ID -Path (Get-ChildItem dist/Foldy-Setup/payload -Recurse -File -Include 'foldy*.exe','foldy*.dll' | ForEach-Object FullName)
+          $zip = Get-ChildItem artifacts/release -Filter '*-setup.zip' | Select-Object -First 1
+          Remove-Item $zip.FullName
+          Compress-Archive -Path dist/Foldy-Setup/* -DestinationPath $zip.FullName
 
       # ── 코드 서명 1: payload의 exe·dll (MSI와 zip이 서명된 파일을 담도록 MSI보다 먼저) ──
       - name: Upload payload for signing
@@ -190,6 +216,14 @@ jobs:
             $sig = Get-AuthenticodeSignature $_.FullName
             if ($sig.Status -ne 'Valid') { throw "$($_.Name) 서명 상태: $($sig.Status)" }
           }
+
+      - name: Certum sign MSI
+        if: env.CERTUM_ENABLED == 'true'
+        shell: pwsh
+        env:
+          CERTUM_KEY_ID: ${{ secrets.CERTUM_KEY_ID || vars.CERTUM_KEY_ID }}
+        run: |
+          ./build/sign/certum-sign.ps1 -Thumbprint $env:CERTUM_KEY_ID -Path (Get-ChildItem artifacts/release -Filter *.msi | ForEach-Object FullName)
 
       # update.json의 해시는 서명이 끝난 최종 파일로 계산한다.
       - name: update.json + Ed25519 signature
