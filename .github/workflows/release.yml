@@ -47,17 +47,33 @@ jobs:
           rustup toolchain install stable --profile minimal --component clippy
           rustup default stable
 
+      # 태그 이름은 환경 변수로만 넘긴다 (스크립트에 끼워 넣지 않음, 보안 리뷰 V7)
       - name: Version from tag
         id: ver
         shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          $tag = '${{ github.ref_name }}'
+          $tag = $env:TAG
           if ($tag -notmatch '^v(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$') { throw "태그 형식이 v1.2.3이 아님: $tag" }
           $v = $tag.Substring(1)
           $pre = if ($v.Contains('-')) { 'true' } else { 'false' }
           "version=$v" >> $env:GITHUB_OUTPUT
           "prerelease=$pre" >> $env:GITHUB_OUTPUT
           "channel=$(if ($pre -eq 'true') { 'beta' } else { 'stable' })" >> $env:GITHUB_OUTPUT
+
+      # 서명은 main에 들어간 커밋만 (2026-12-01 정기 점검). 쓰기 권한이 있는 누구든 아무 브랜치의 커밋에 v 태그를 붙이면
+      # 그 코드가 서명된 업데이트로 모든 PC에 깔릴 수 있었다. 태그의 커밋이 main 안에 있는지 GitHub에 물어 본다.
+      - name: Tagged commit is on main
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          $status = gh api "repos/$env:GITHUB_REPOSITORY/compare/main...$env:SHA" --jq .status
+          if ($LASTEXITCODE -ne 0) { throw 'main과 비교하지 못함' }
+          if ($status -notin 'identical', 'behind') { throw "태그의 커밋($env:SHA)이 main에 없습니다 ($status). main에 병합된 커밋에만 릴리스 태그를 붙여 주세요" }
+          Write-Host "태그의 커밋이 main 안에 있음 ($status)"
 
       - name: Build and test
         shell: pwsh
@@ -265,8 +281,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VT_RAN: ${{ steps.vt.outcome == 'success' }}
+          TAG: ${{ github.ref_name }}
         run: |
-          $tag = '${{ github.ref_name }}'
+          $tag = $env:TAG
           $files = Get-ChildItem artifacts/release -File | Where-Object Extension -ne '.wixpdb' | ForEach-Object FullName
           $repo = '${{ github.repository }}'
           $run = '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
@@ -336,4 +353,5 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run store.yml --ref main -f tag='${{ github.ref_name }}' -f mode=submit
+          TAG: ${{ github.ref_name }}
+        run: gh workflow run store.yml --ref main -f "tag=$env:TAG" -f mode=submit
