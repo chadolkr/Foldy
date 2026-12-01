@@ -28,6 +28,7 @@ public static class FileOperations
     private const uint FOF_ALLOWUNDO = 0x0040;
     private const uint FOF_NOERRORUI = 0x0400;
     private const uint FOF_NOCONFIRMMKDIR = 0x0200;
+    private const uint FOF_WANTNUKEWARNING = 0x4000;
     private const uint FOFX_SHOWELEVATIONPROMPT = 0x00040000;
     private const uint FOFX_RECYCLEONDELETE = 0x00080000;
     private const uint FOFX_ADDUNDORECORD = 0x20000000;
@@ -78,7 +79,9 @@ public static class FileOperations
             flags |= req.Kind switch
             {
                 // 지우기는 Windows 오류 창("폴더 액세스가 거부됨" 등) 대신 Foldy가 쉬운 말로 알린다. UAC 창은 FOFX_SHOWELEVATIONPROMPT로 그대로 뜬다
-                FileOpKind.Recycle => FOF_ALLOWUNDO | FOFX_RECYCLEONDELETE | FOF_NOERRORUI,
+                // 휴지통에 못 넣는 항목(네트워크 드라이브·너무 큰 파일)은 영구 삭제 전에 꼭 묻는다 (FOF_WANTNUKEWARNING, 2026-12-01 정기 점검):
+                // FOF_NOERRORUI가 그 경고까지 숨기지 않게 분명히 해 둔다
+                FileOpKind.Recycle => FOF_ALLOWUNDO | FOFX_RECYCLEONDELETE | FOF_NOERRORUI | FOF_WANTNUKEWARNING,
                 FileOpKind.Delete => FOF_NOERRORUI,
                 FileOpKind.NewFolder => FOF_RENAMEONCOLLISION | FOF_ALLOWUNDO,
                 _ => FOF_ALLOWUNDO,

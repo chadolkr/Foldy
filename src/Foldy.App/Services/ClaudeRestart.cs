@@ -100,8 +100,16 @@ internal static class ClaudeRestart
     private static List<(Process Process, string Path)> Running()
     {
         var found = new List<(Process, string)>();
+        // 이 로그인 세션의 Claude만 (관리자 권한으로 도는 Foldy가 같은 PC의 다른 사람 Claude까지 끄지 않게, 2026-12-01 정기 점검)
+        var session = Process.GetCurrentProcess().SessionId;
         foreach (var p in Process.GetProcessesByName("claude"))
         {
+            if (p.SessionId != session)
+            {
+                p.Dispose();
+                continue;
+            }
+
             string? path = null;
             try
             {
