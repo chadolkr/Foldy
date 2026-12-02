@@ -52,17 +52,6 @@ Remote drives answer slowly, so reading several folders in parallel is faster. H
 - While gathering, every 10 seconds save each folder's time and list position (append-only) and the folders still to read, so it resumes where it left off after closing, updating, or the drive dropping.
 - Plug in a different external disk and it can get the same E:. So name each list `drive letter#volume serial`. The volume GUID was not used because it differs per PC even for the same disk.
 
-## Bonus: tuning copy and move speed on its own
-
-The same idea (measure, then choose) is used for copying. The parallel copy engine, like `robocopy /MT`, is written in Rust.
-
-- **Start from the path, then measure.** SSD→SSD starts at 4 threads up to 16, 1–2 if an HDD is involved, network starts at 8 up to 32. SSD vs HDD is detected with `IncursSeekPenalty`, network with UNC paths or `DRIVE_REMOTE`.
-- **Score every 2 seconds.** Score = bytes/s + files/s × 64 KB (so many small files count fairly). More than 5% better: add 2 threads; otherwise roll back and rest for 5 windows. Paused windows are ignored.
-- **Remember what worked.** The best count is saved per drive pair (e.g. `ssd:C:\|hdd:D:\`) and the next copy starts there.
-- **Large files get their own lane.** Files of 256 MB or more go through 1–2 unbuffered lanes (`COPY_FILE_NO_BUFFERING`), largest first.
-- **Check before writing.** Free space and the FAT32 4 GB limit are checked before a single byte is written, and each target folder is listed once to find name clashes up front. A move on the same volume is a rename; across volumes it's copy → verify → delete the original.
-- Measured (inside one NVMe SSD, Defender real-time scan on, median of 3, Foldy with size+time verification on): one 1 GB file 2.96 s (346 MB/s) vs `robocopy /MT:8` 4.97 s and 4.57 s under the same conditions. 10,000 × 4 KB files: 9.73 s, on par with robocopy (the ~2.5 ms per-file cost dominates, so it stops improving around 8 threads).
-
 ## Where I implemented this
 
 These methods are in Foldy File Manager, an open-source Windows file manager I'm building (Rust: $MFT parsing and the index service; C#: gathering other drives). Code and more detail are in [the technical notes on GitHub](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md). If you know a better way or spot a mistake, please tell me.
