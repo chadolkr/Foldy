@@ -1,5 +1,14 @@
 Fast file-name search on Windows needs a list (an index) built ahead of time. But each kind of drive allows different methods: NTFS on this PC, a PC without admin rights, USB sticks and memory cards, company and network drives, and cloud drives. Here is how to build that list on each of them quickly, without putting sudden load on the PC or the server.
 
+## 0) First, the structure: split C# and Rust by role
+
+The rule set in the original design was "a file explorer's bottleneck is I/O and drawing, not the language". So the languages were split by job, not by speed.
+
+- **C# .NET 10 + WPF (the app)**: windows, cleanup, previews, and gathering non-NTFS drives. Runs only with normal user rights. Since drawing is the bottleneck, the file list is drawn by hand (FastFileList): a folder of 100,000 items opens in 0.03 s.
+- **Rust (privileged and whole-disk work)**: the $MFT index service (SYSTEM, talks to the app over a named pipe), the parallel copy engine (a C ABI DLL via csbindgen), and the hotkey helper (Win32 only, about 1 MB of memory).
+- **Why separate processes**: only the work that needs admin rights (reading $MFT) runs in the service, so the app never shows a UAC prompt. If one side hangs or crashes, the other stays up. The flip side: a SYSTEM service can't see the signed-in user's network or cloud drives, so the C# side gathers those itself.
+- **Keep the boundary small**: work that ends up as the same Win32 call anyway (deleting folders is DeleteFileW) stayed in C# instead of moving to Rust. Every extra FFI boundary is more to test and more places to break.
+
 ## 1) NTFS: read $MFT instead of opening folders
 
 NTFS keeps a table of every file ($MFT). Instead of opening each folder, read that table sequentially in 4–16 MB chunks and you get name, parent, size and timestamps in one pass: about 12 seconds for 1.8 million files. After that, follow the USN journal (the record of creates, deletes and renames).
