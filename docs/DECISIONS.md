@@ -948,3 +948,4 @@
 - SignPath 단계는 재신청 가능성 때문에 그대로 둔다(시크릿이 없으면 돌지 않음).
 - 서명된 MSI가 생기면 Store에도 MSI로 등록할 수 있다(project-files store/msi-store-plan.md).
 - 자세한 것: docs/certum-signing.md
+- 2026-12-02: 사용자가 release 환경에 시크릿 세 개를 넣었다. 첫 서명판은 1.20.3(기능은 1.20.2와 같음)으로 낸다. 사이트의 "아직 코드 서명이 없어서" 안내는 서명이 실제로 확인된 뒤 고친다.

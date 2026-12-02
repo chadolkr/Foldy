@@ -219,10 +219,10 @@ Claude, Codex, Gemini, Cursor, VS Code, Antigravity를 단추 하나로 연결�
 
 ## Code signing policy
 
-지금 GitHub Releases의 실행 파일과 MSI는 **Authenticode 서명이 없습니다** (그래서 Windows가 "PC 보호" 경고를 띄울 수 있어요). 무료 오픈소스 서명(SignPath Foundation)은 2026-11에 "아직 인지도가 부족하다"는 이유로 보류됐고, 프로젝트가 알려지면 다시 신청합니다.
-Microsoft Store 판은 지금 고치는 문제가 있어 잠시 안내하지 않아요 ([docs/store.md](docs/store.md)).
+1.20.3부터 GitHub Releases의 실행 파일(`Foldy.exe`, `Foldy.*.dll`, `foldy-*.exe`)과 MSI는 **Certum 오픈소스 코드 서명 인증서**(게시자 CHA SEONG HYUN)로 Authenticode 서명합니다 ([docs/certum-signing.md](docs/certum-signing.md)). 새 인증서라 평판이 쌓이기 전에는 Windows가 "PC 보호" 창을 띄울 수 있어요.
+Microsoft Store 판은 Microsoft가 서명합니다 ([docs/store.md](docs/store.md)).
 
-서명을 하게 되면 실행 파일(`Foldy.exe`, `Foldy.*.dll`, `foldy-index.exe`, `foldy-update.exe`)과 MSI는 이 저장소의 소스에서 GitHub Actions([release.yml](.github/workflows/release.yml))로만 빌드하고, 릴리스마다 승인자가 직접 승인한 뒤에 서명합니다.
+서명되는 파일은 이 저장소의 소스에서 GitHub Actions([release.yml](.github/workflows/release.yml))로만 빌드하고, 서명 키는 Certum 클라우드에만 있습니다. 서명 단계는 태그 릴리스(Environment `release`)에서만 돕니다.
 업데이트 정보(`update.json`)는 지금도 Ed25519로 서명됩니다 ([docs/release-signing.md](docs/release-signing.md)).
 
 Team roles / 역할:
