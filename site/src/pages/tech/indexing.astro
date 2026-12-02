@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import TechArticle from '../../components/TechArticle.astro';
+import { Content } from '../../articles/indexing.ko.md';
+import { locales } from '../../i18n';
+
+const locale = locales.find((l) => l.path === 'ko')!;
+const title = '설정 없이 모든 드라이브에서 파일을 빠르게 찾기: 드라이브 종류마다 다른 6가지 방법';
+const description = 'C# WPF와 Rust를 역할로 나눈 구조, NTFS $MFT 읽기, 관리자 권한 없는 USN 읽기, 폴더 시각, 백그라운드 I/O, 같이 읽는 수 재기, 이어서 모으기. 실측 숫자와 함께.';
+const langs = ['ko', 'en'] as const;
+---
+<Base locale={locale} page={{ title, description, sub: 'tech/indexing', langs }}>
+  <TechArticle locale={locale} title={title} date="2026-12-02" sub="tech/indexing" langs={langs} back="Foldy 첫 화면으로">
+    <Content />
+  </TechArticle>
+</Base>
