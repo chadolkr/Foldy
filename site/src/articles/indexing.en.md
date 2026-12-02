@@ -54,11 +54,15 @@ Remote drives answer slowly, so reading several folders in parallel is faster. H
 
 ## What went wrong, and the fixes
 
+- **No folders showed up on a work drive.** It was a cloud-style drive managed by a security product, with 29 GB in use, yet the result was "done, 0 files" and disk analysis said "0 files" too. The user's guess, "is it because the folder is hidden?", was right: the top folder was hidden and the folders inside were cloud-file folders (reparse points), and both were being skipped. The fixes:
+  - Hidden folders are entered. Only Windows folders (Recycle Bin, System Volume Information and so on) and hidden+system files are skipped.
+  - A reparse point that isn't a link (no target) is entered; only junctions and symbolic links are skipped.
+  - If the top was read to the end, nothing was found, and the drive uses more than 64 MB, it reports "couldn't read this drive" instead of "done". Failing loudly beats being quietly wrong.
+  - Disk analysis stops trusting the gathered list when its total size is under a quarter of the used space, and reads the drive directly.
 - **A memory card took 353 s.** At first it slept 10 ms per folder, but the Windows timer ticks in about 16 ms, so it slept longer and that added up per folder. "Work 50 ms, sleep 50 ms" was also slow (28–30 s alone) and still didn't step aside when another program used the disk. Dropping sleeps for background mode got it to 4.5 s.
 - **Then it nearly stalled when the PC was busy.** Background mode also sends CPU priority to the back, so in testing a busy PC took 0.2 s per folder. After entering the mode, CPU and memory priority are set back (without restoring memory priority, a re-gather took 12 s).
 - **Saving time checks made it re-read everything.** To ask for fewer folder times, it recorded the subfolder times from the parent's listing. NTFS updates those late, so the next comparison re-read almost every folder (confirmed in CI). It keeps asking each folder for its own time.
 - **Parallel, but still slow.** On remote drives it read 4 folders at once but waited for all 4 before starting the next batch, so one slow folder left the other slots idle. Speed was also judged per request, so a few big folders threw it off (in a simulation: 1.2–1.4 in parallel on average, 32% of the time spent sleeping). Now it starts a folder as soon as a slot frees up and judges over 48 folders or one second of work.
-- **One drive showed 0 files.** Its top folder was hidden and the folders inside were cloud-file folders (reparse points), and both were being skipped. Now only junctions and symbolic links are skipped, and if the result is still 0 it says "couldn't gather", not "done".
 - **Lists from two disks got mixed.** An interrupted pass on one external disk was resumed on another disk that came up as the same E:. So lists and resume records are keyed by `drive letter#volume serial`, not the letter.
 
 ## Where I implemented this
