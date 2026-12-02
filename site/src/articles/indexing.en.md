@@ -52,6 +52,15 @@ Remote drives answer slowly, so reading several folders in parallel is faster. H
 - While gathering, every 10 seconds save each folder's time and list position (append-only) and the folders still to read, so it resumes where it left off after closing, updating, or the drive dropping.
 - Plug in a different external disk and it can get the same E:. So name each list `drive letter#volume serial`. The volume GUID was not used because it differs per PC even for the same disk.
 
+## What went wrong, and the fixes
+
+- **A memory card took 353 s.** At first it slept 10 ms per folder, but the Windows timer ticks in about 16 ms, so it slept longer and that added up per folder. "Work 50 ms, sleep 50 ms" was also slow (28–30 s alone) and still didn't step aside when another program used the disk. Dropping sleeps for background mode got it to 4.5 s.
+- **Then it nearly stalled when the PC was busy.** Background mode also sends CPU priority to the back, so in testing a busy PC took 0.2 s per folder. After entering the mode, CPU and memory priority are set back (without restoring memory priority, a re-gather took 12 s).
+- **Saving time checks made it re-read everything.** To ask for fewer folder times, it recorded the subfolder times from the parent's listing. NTFS updates those late, so the next comparison re-read almost every folder (confirmed in CI). It keeps asking each folder for its own time.
+- **Parallel, but still slow.** On remote drives it read 4 folders at once but waited for all 4 before starting the next batch, so one slow folder left the other slots idle. Speed was also judged per request, so a few big folders threw it off (in a simulation: 1.2–1.4 in parallel on average, 32% of the time spent sleeping). Now it starts a folder as soon as a slot frees up and judges over 48 folders or one second of work.
+- **One drive showed 0 files.** Its top folder was hidden and the folders inside were cloud-file folders (reparse points), and both were being skipped. Now only junctions and symbolic links are skipped, and if the result is still 0 it says "couldn't gather", not "done".
+- **Lists from two disks got mixed.** An interrupted pass on one external disk was resumed on another disk that came up as the same E:. So lists and resume records are keyed by `drive letter#volume serial`, not the letter.
+
 ## Where I implemented this
 
 These methods are in Foldy File Manager, an open-source Windows file manager I'm building (Rust: $MFT parsing and the index service; C#: gathering other drives). Code and more detail are in [the technical notes on GitHub](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md). If you know a better way or spot a mistake, please tell me.
