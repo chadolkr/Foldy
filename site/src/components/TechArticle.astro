@@ -1,0 +1,44 @@
+---
+// 기술 글 한 편 (한국어·영어만). 글은 src/articles/<이름>.<언어>.md, 숫자는 docs/TECHNICAL.md의 실측값만.
+import { locales, localeHref, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  date: string;
+  sub: string;
+  langs: readonly string[];
+  back: string;
+}
+const { locale, title, date, sub, langs, back } = Astro.props;
+---
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href={localeHref(locale.path)}>Foldy</a>
+    <nav aria-label={locale.dict.nav.language}>
+      {locales.filter((l) => langs.includes(l.path)).map((l) => (
+        <a href={`${localeHref(l.path)}${sub}/`} lang={l.htmlLang} aria-current={l.path === locale.path ? 'page' : undefined}>{l.name}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+<main class="wrap narrow article">
+  <h1>{title}</h1>
+  <p class="muted"><time datetime={date}>{date}</time> · CHA SEONG HYUN</p>
+  <div class="body"><slot /></div>
+  <p class="back"><a class="link" href={localeHref(locale.path)}>← {back}</a></p>
+</main>
+
+<style>
+  .article { padding: 48px 24px 80px; }
+  .article h1 { font-size: clamp(26px, 4.2vw, 38px); font-weight: 800; line-height: 1.3; }
+  .article .body { margin-top: 28px; }
+  .article .body :global(h2) { font-size: 21px; font-weight: 700; margin: 36px 0 10px; }
+  .article .body :global(p + p) { margin-top: 10px; }
+  .article .body :global(ul) { margin: 10px 0 0; padding-left: 1.2em; }
+  .article .body :global(li + li) { margin-top: 6px; }
+  .article .body :global(code) { font-size: 0.92em; overflow-wrap: anywhere; }
+  .article .body :global(a) { color: var(--accent, inherit); text-decoration: underline; }
+  .article .back { margin-top: 48px; }
+  .top nav { flex-wrap: wrap; }
+</style>

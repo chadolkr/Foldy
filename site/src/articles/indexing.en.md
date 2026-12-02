@@ -1,0 +1,48 @@
+Fast file-name search on Windows needs a list (an index) built ahead of time. But each kind of drive allows different methods: NTFS on this PC, a PC without admin rights, USB sticks and memory cards, company and network drives, and cloud drives. Here is how to build that list on each of them quickly, without putting sudden load on the PC or the server.
+
+## 1) NTFS: read $MFT instead of opening folders
+
+NTFS keeps a table of every file ($MFT). Instead of opening each folder, read that table sequentially in 4–16 MB chunks and you get name, parent, size and timestamps in one pass: about 12 seconds for 1.8 million files. After that, follow the USN journal (the record of creates, deletes and renames).
+
+- Store each node in about 40 bytes (parent id, name offset, size, time, subtree size) in flat arrays: about 40 MB per million entries.
+- Save the list to a file and a restart restores it in about 0.1 seconds. It is only used when the trailing 64-bit hash, the volume serial, the journal ID, and the saved position (still inside the journal range) all match. If anything looks off, rebuild.
+- Write to a `.tmp` file, sync it to disk, then rename. A power cut leaves the old file in place.
+
+## 2) Without admin rights: read the USN journal as a normal user
+
+Only administrators can read $MFT. But a normal user can call `FSCTL_READ_UNPRIVILEGED_USN_JOURNAL` on a handle to `C:\`. So re-read **only folders whose contents changed** since the last full pass and keep the previous list for the rest. A C: re-check went from 23 to 9 seconds (7 of 250,000 folders re-read).
+
+- If the journal was recreated, more than 20,000 folders changed, or the volume is ReFS (128-bit file ids), don't trust it and read everything.
+- For search, keep only the names in memory as one block of upper-case UTF-8: 0.94 s → 2–11 ms (69 MB for C:).
+
+## 3) Read less using folder times, and test whether the times can be trusted
+
+A folder's modified time changes only when something **directly inside** it changes. So for leaf folders (no subfolders), ask only for the time and reuse the previous list if it is unchanged.
+
+- Don't use the subfolder times listed in the parent's directory listing. NTFS updates those late, so you miss changes (confirmed with a CI test).
+- Whether folder times can be trusted differs per drive (on Google Drive the folder times did not change). If 3 or more folders, and more than 10%, have the same time but a different listing, read that drive fully every time. Halve that record every 2,000 checks so the drive gets another chance.
+
+## 4) USB sticks and memory cards: step aside instead of sleeping
+
+For directly attached drives, read one folder at a time on a thread in Windows background mode (`THREAD_MODE_BACKGROUND_BEGIN`). Its disk priority goes to the back of the queue, so it yields automatically when another program uses the disk.
+
+- Measured: first pass on a memory card (exFAT) 353 s → 4.5 s, while another program's read latency stayed at 3.8 ms.
+- Catch: this mode also lowers CPU priority, so the thread nearly stalls when the CPU is busy. Restore the CPU priority.
+
+## 5) Network and company drives: measure how many to read at once
+
+Remote drives answer slowly, so reading several folders in parallel is faster. How many depends on the server. So **try 4, 8 and 16 in turn** and pick **the smallest count** whose actual time per folder is within 125% of the best (re-measure every 300 decisions).
+
+- Judge speed over 48 folders or one second of work, and halve only after two slowdowns in a row.
+- Start with a pause of 20% of read time and increase it only when replies are more than 3× slower than usual. Batch pauses shorter than 15 ms into one (the Windows timer ticks in about 16 ms).
+- Start the next folder as soon as a slot frees up, so one slow folder doesn't leave the other slots idle.
+- Measured: a company security drive went from 2,000 to 7,600–12,800 entries per minute. Google Drive first pass 61 s → 7.5 s.
+
+## 6) Resume after interruptions, and recognize a swapped disk
+
+- While gathering, every 10 seconds save each folder's time and list position (append-only) and the folders still to read, so it resumes where it left off after closing, updating, or the drive dropping.
+- Plug in a different external disk and it can get the same E:. So name each list `drive letter#volume serial`. The volume GUID was not used because it differs per PC even for the same disk.
+
+## Where I implemented this
+
+These methods are in Foldy File Manager, an open-source Windows file manager I'm building (Rust: $MFT parsing and the index service; C#: gathering other drives). Code and more detail are in [the technical notes on GitHub](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md). If you know a better way or spot a mistake, please tell me.
