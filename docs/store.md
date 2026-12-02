@@ -108,3 +108,10 @@
 - [MSI/EXE 제출](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msi/create-app-submission), [Win32 앱 Store 배포](https://learn.microsoft.com/en-us/windows/apps/distribute-through-store/how-to-distribute-your-win32-app-through-microsoft-store), [배포 경로 고르기](https://learn.microsoft.com/en-us/WINDOWS/APPS/package-and-deploy/choose-distribution-path)
 - [코드 서명 선택지](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options)
 - [앱 기능 선언 (제한 기능 승인)](https://learn.microsoft.com/et-ee/windows/apps/package-and-deploy/app-capability-declarations), [desktop6:Service](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-desktop6-service)
+
+## Store MSI 판 (Foldy Desktop, 2026-12-02)
+
+Store의 "MSI 또는 EXE 앱" 제품 **Foldy Desktop**은 서명된 모든 사용자용 MSI를 쓴다(Certum 서명, docs/certum-signing.md).
+Store는 다른 곳으로 넘기지 않는 버전 고정 주소를 요구해서, pages.yml이 최근 3개 릴리스의 MSI를 사이트에 함께 올린다:
+`https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi`. 설치 매개 변수 `/quiet /norestart`.
+새 버전이 나오면 Partner Center에서 패키지 URL을 새 주소로 바꿔 제출한다(업데이트 자체는 앱이 update.json으로 한다).

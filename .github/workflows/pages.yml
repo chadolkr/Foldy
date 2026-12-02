@@ -44,6 +44,28 @@ jobs:
           # 검색 사이트 소유 확인 값 (저장소 Settings → Variables). 없으면 넣지 않는다.
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           PUBLIC_BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
+      # Store "MSI 또는 EXE 앱" 제품(Foldy Desktop)은 다른 곳으로 넘기지 않는 고정 주소에서 MSI를 받는다.
+      # GitHub 릴리스 다운로드는 넘기는 주소라 쓸 수 없어서, 최근 3개 릴리스의 서명된 MSI를 사이트에 함께 올린다.
+      # 주소: https://chadolkr.github.io/Foldy/download/v1.2.3/Foldy-1.2.3-x64.msi (docs/store.md)
+      - name: Signed MSI for Microsoft Store
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for tag in $(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=3" --jq '.[] | select(.draft | not) | .tag_name'); do
+            ver="${tag#v}"
+            name="Foldy-${ver}-x64.msi"
+            dir="dist/download/${tag}"
+            mkdir -p "$dir"
+            if gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$name" -p SHA256SUMS.txt -D "$dir"; then
+              (cd "$dir" && grep " \*\?${name}\$" SHA256SUMS.txt | sha256sum -c - && rm SHA256SUMS.txt)
+            else
+              echo "::warning::$tag 에 $name 없음"
+              rm -rf "$dir"
+            fi
+          done
+          ls -lR dist/download || true
+
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site/dist
