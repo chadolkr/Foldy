@@ -261,7 +261,7 @@ const es: Dictionary = {
       { title: 'Ajústalo a tu gusto', text: 'La primera vez, elige el tamaño del texto y el modo claro u oscuro viéndolo en directo. Luego una introducción de 30 segundos te enseña lo básico.' },
     ],
     warning:
-      'Foldy aún no tiene firma de código, así que Windows puede mostrar «Windows protegió su PC». Haz clic en [Más información] y luego en [Ejecutar de todas formas].',
+      'Foldy tiene firma de código (editor CHA SEONG HYUN). El certificado es nuevo, así que Windows aún puede mostrar «Windows protegió su PC». Haz clic en [Más información], comprueba el editor y luego en [Ejecutar de todas formas].',
     uninstall: 'Para quitarlo: Configuración de Windows → Aplicaciones → Aplicaciones instaladas → Foldy → Desinstalar. El servicio de índice también se quita.',
     userNote: '¿No tienes permisos de administrador (por ejemplo, en un PC del trabajo)? Descarga el instalador solo para mí. Se instala solo para tu cuenta sin pedir administrador y se actualiza solo. La primera lista de archivos tarda un poco, solo esa vez.',
     userLink: 'Solo para mí (sin administrador)',

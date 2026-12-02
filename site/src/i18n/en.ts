@@ -261,7 +261,7 @@ const en: Dictionary = {
       { title: 'Make it comfortable', text: 'On first launch, pick a text size and light or dark mode while seeing the real thing. Then a 30-second intro shows you around.' },
     ],
     warning:
-      'Foldy is not code-signed yet, so Windows may show a “Windows protected your PC” screen. Click [More info], then [Run anyway].',
+      'Foldy is code-signed (publisher CHA SEONG HYUN). The certificate is new, so Windows may still show a “Windows protected your PC” screen. Click [More info], check the publisher, then [Run anyway].',
     uninstall: 'To remove it: Windows Settings → Apps → Installed apps → Foldy → Uninstall. The index service is removed too.',
     userNote: 'No admin rights (a work PC, for example)? Get the just-for-me installer. It installs for your account only without an admin prompt and still updates itself. The first file list takes a little while to build, only once.',
     userLink: 'Just for me (no admin rights)',

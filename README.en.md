@@ -171,7 +171,7 @@ Download `Foldy-<version>-x64.msi` from the [latest release](https://github.com/
 
 - **All users (default)**: adds a background service (FoldyIndexer) for instant search, removed on uninstall. Results only show your own folders and shared folders.
 - **Just for me**: no administrator rights needed; every drive is still searchable without the service.
-- If Windows SmartScreen says "Windows protected your PC", click **More info → Run anyway** (not code-signed yet).
+- The installers are code-signed (publisher CHA SEONG HYUN). The certificate is new, so if SmartScreen says "Windows protected your PC", check the publisher and click **More info → Run anyway**.
 - Updates install only after the signature and hash check out, and wait for running copies to finish.
 - Offline PCs: carry the MSI over on a USB stick.
 
