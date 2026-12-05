@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Foldy.Git;
@@ -17,7 +16,8 @@ public sealed partial class GitTabViewModel : TabBase
     /// <summary>한 번에 읽는 커밋 수.</summary>
     public const int PageSize = 1000;
 
-    private enum RefreshScope { None, Status, All }
+    /// <summary>Light = 상태·브랜치·Stash 를 읽고, 커밋 기록은 HEAD·브랜치가 바뀌었을 때만 다시 읽는다 (탭 전환 때).</summary>
+    private enum RefreshScope { None, Status, Light, All }
 
     private readonly IGitService _git;
     private readonly ICommitFileSource _commitFiles;
@@ -29,6 +29,12 @@ public sealed partial class GitTabViewModel : TabBase
     private bool _opActive;
     private IReadOnlyList<GitChangeItem> _selectedUnstaged = [];
     private IReadOnlyList<GitChangeItem> _selectedStaged = [];
+    // 마지막으로 화면에 반영한 상태·브랜치 모양. 같으면 목록을 다시 만들지 않는다 (탭 전환·창 포커스 때 깜빡임과 멈춤 방지).
+    private string? _statusKey;
+    private string? _branchesKey;
+    private string? _stashesKey;
+    // 기록을 읽을 때의 HEAD·브랜치 끝 모양. 탭으로 돌아왔을 때 이것이 같으면 커밋 기록을 다시 읽지 않는다.
+    private string? _historyKey;
 
     public GitTabViewModel(IGitService git, string repoRoot, ICommitFileSource? commitFiles = null)
     {
@@ -95,9 +101,9 @@ public sealed partial class GitTabViewModel : TabBase
 
     // ───────────── Local Changes ─────────────
 
-    public ObservableCollection<GitChangeItem> Unstaged { get; } = [];
+    public BulkObservableCollection<GitChangeItem> Unstaged { get; } = [];
 
-    public ObservableCollection<GitChangeItem> Staged { get; } = [];
+    public BulkObservableCollection<GitChangeItem> Staged { get; } = [];
 
     /// <summary>사이드바 Local Changes 옆 숫자 (무시 파일 제외, 파일 기준).</summary>
     [ObservableProperty]
@@ -131,11 +137,11 @@ public sealed partial class GitTabViewModel : TabBase
 
     // ───────────── 브랜치 / Stash ─────────────
 
-    public ObservableCollection<GitBranchItem> LocalBranches { get; } = [];
+    public BulkObservableCollection<GitBranchItem> LocalBranches { get; } = [];
 
-    public ObservableCollection<GitBranchItem> RemoteBranches { get; } = [];
+    public BulkObservableCollection<GitBranchItem> RemoteBranches { get; } = [];
 
-    public ObservableCollection<GitStashItem> Stashes { get; } = [];
+    public BulkObservableCollection<GitStashItem> Stashes { get; } = [];
 
     [ObservableProperty]
     private GitStashItem? _selectedStash;
@@ -169,7 +175,7 @@ public sealed partial class GitTabViewModel : TabBase
     [ObservableProperty]
     private GitCommitRow? _selectedCommit;
 
-    public ObservableCollection<GitCommitFile> CommitFiles { get; } = [];
+    public BulkObservableCollection<GitCommitFile> CommitFiles { get; } = [];
 
     /// <summary>마지막으로 시작한 변경 파일 읽기 작업 (테스트가 기다릴 수 있게).</summary>
     public Task CommitFilesLoading { get; private set; } = Task.CompletedTask;
@@ -217,10 +223,11 @@ public sealed partial class GitTabViewModel : TabBase
         try
         {
             var status = await RefreshStatusAsync(ct);
-            if (scope == RefreshScope.All && status)
+            if (scope is RefreshScope.All or RefreshScope.Light && status)
             {
                 await Task.WhenAll(RefreshBranchesAsync(ct), RefreshStashesAsync(ct));
-                await LoadHistoryAsync(reset: true);
+                if (scope == RefreshScope.All || _historyKey is null || _historyKey != CurrentHistoryKey())
+                    await LoadHistoryAsync(reset: true);
             }
         }
         catch (OperationCanceledException)
@@ -233,6 +240,7 @@ public sealed partial class GitTabViewModel : TabBase
         var st = await _git.GetStatusAsync(RepoRoot, false, ct);
         if (!st.Success || st.Value is null)
         {
+            _statusKey = null;
             Report(st.Result);
             return false;
         }
@@ -242,6 +250,10 @@ public sealed partial class GitTabViewModel : TabBase
 
     private void ApplyStatus(RepoStatus s)
     {
+        // 바뀐 것이 없으면 목록을 그대로 둔다 (고른 파일·스크롤·열린 diff 유지, 수천 줄 다시 그리기 방지)
+        var key = StatusKey(s);
+        if (key == _statusKey && HasLoadedStatus && !NeedsInit) return;
+        _statusKey = key;
         BranchName = s.IsDetached ? "(detached " + (s.HeadOid is { Length: > 7 } o ? o[..7] : s.HeadOid) + ")" : s.BranchName;
         IsDetached = s.IsDetached;
         Upstream = s.Upstream;
@@ -249,24 +261,43 @@ public sealed partial class GitTabViewModel : TabBase
         Behind = s.Behind;
         ChangeCount = s.ChangeCount;
         NeedsInit = false;
+        _statusHead = s.HeadOid;
 
-        Unstaged.Clear();
-        Staged.Clear();
+        var unstaged = new List<GitChangeItem>();
+        var staged = new List<GitChangeItem>();
         foreach (var f in s.Files)
         {
             if (f.IsIgnored) continue;
             if (f.IsConflicted)
             {
-                Unstaged.Add(new GitChangeItem(f.Path, f.OrigPath, GitChange.Conflicted, false));
+                unstaged.Add(new GitChangeItem(f.Path, f.OrigPath, GitChange.Conflicted, false));
                 continue;
             }
-            if (f.Staged != GitChange.None) Staged.Add(new GitChangeItem(f.Path, f.OrigPath, f.Staged, true));
-            if (f.Unstaged != GitChange.None) Unstaged.Add(new GitChangeItem(f.Path, f.OrigPath, f.Unstaged, false));
+            if (f.Staged != GitChange.None) staged.Add(new GitChangeItem(f.Path, f.OrigPath, f.Staged, true));
+            if (f.Unstaged != GitChange.None) unstaged.Add(new GitChangeItem(f.Path, f.OrigPath, f.Unstaged, false));
         }
+        Unstaged.ReplaceAll(unstaged);
+        Staged.ReplaceAll(staged);
         _selectedUnstaged = [];
         _selectedStaged = [];
         RebuildChangeRows();
     }
+
+    private static string StatusKey(RepoStatus s)
+    {
+        var sb = new System.Text.StringBuilder(64 + s.Files.Count * 24);
+        sb.Append(s.BranchName).Append('\u001f').Append(s.HeadOid).Append('\u001f').Append(s.IsDetached)
+          .Append('\u001f').Append(s.Upstream).Append('\u001f').Append(s.Ahead).Append('\u001f').Append(s.Behind);
+        foreach (var f in s.Files)
+            sb.Append('\u001e').Append(f.Path).Append('\u001f').Append(f.OrigPath).Append('\u001f')
+              .Append((int)f.Staged).Append('\u001f').Append((int)f.Unstaged).Append('\u001f').Append(f.IsIgnored).Append(f.IsConflicted);
+        return sb.ToString();
+    }
+
+    /// <summary>커밋 기록 모양을 정하는 것: HEAD 와 모든 브랜치 끝.</summary>
+    private string CurrentHistoryKey() => _statusHead + "\u001e" + _branchesKey;
+
+    private string? _statusHead;
 
     private async Task RefreshBranchesAsync(CancellationToken ct)
     {
@@ -276,13 +307,12 @@ public sealed partial class GitTabViewModel : TabBase
             if (!HasError) Report(r.Result);
             return;
         }
-        LocalBranches.Clear();
-        RemoteBranches.Clear();
-        foreach (var b in r.Value)
-        {
-            var item = new GitBranchItem(b.Name, b.IsCurrent, b.IsRemote, b.Ahead, b.Behind);
-            (b.IsRemote ? RemoteBranches : LocalBranches).Add(item);
-        }
+        var key = string.Join('\u001e', r.Value.Select(b => $"{b.Name}\u001f{b.IsCurrent}\u001f{b.IsRemote}\u001f{b.Ahead}\u001f{b.Behind}\u001f{b.Oid}"));
+        if (key == _branchesKey) return;
+        _branchesKey = key;
+        var items = r.Value.Select(b => (b.IsRemote, Item: new GitBranchItem(b.Name, b.IsCurrent, b.IsRemote, b.Ahead, b.Behind))).ToList();
+        LocalBranches.ReplaceAll(items.Where(x => !x.IsRemote).Select(x => x.Item));
+        RemoteBranches.ReplaceAll(items.Where(x => x.IsRemote).Select(x => x.Item));
     }
 
     private async Task RefreshStashesAsync(CancellationToken ct)
@@ -293,8 +323,10 @@ public sealed partial class GitTabViewModel : TabBase
             if (!HasError) Report(r.Result);
             return;
         }
-        Stashes.Clear();
-        foreach (var s in r.Value) Stashes.Add(new GitStashItem(s.Name, s.Message, s.Date));
+        var key = string.Join('\u001e', r.Value.Select(s => s.Name + "\u001f" + s.Hash));
+        if (key == _stashesKey) return;
+        _stashesKey = key;
+        Stashes.ReplaceAll(r.Value.Select(s => new GitStashItem(s.Name, s.Message, s.Date)));
         SelectedStash = null;
     }
 
@@ -315,6 +347,7 @@ public sealed partial class GitTabViewModel : TabBase
             entered = true;
             if (reset)
             {
+                _historyKey = CurrentHistoryKey();
                 _allCommits.Clear();
                 _lanes = new GraphLaneCalculator();
                 MaxLaneCount = 1;
@@ -387,7 +420,7 @@ public sealed partial class GitTabViewModel : TabBase
                 Report(r.Result);
                 return;
             }
-            foreach (var f in r.Value) CommitFiles.Add(f);
+            CommitFiles.ReplaceAll(r.Value);
         }
         catch (OperationCanceledException)
         {
@@ -624,7 +657,15 @@ public sealed partial class GitTabViewModel : TabBase
         }
     }
 
-    public override void OnActivated() => _ = RefreshAsync();
+    /// <summary>
+    /// 탭으로 돌아올 때: 상태·브랜치는 다시 읽지만, 커밋 기록은 HEAD·브랜치가 바뀌었을 때만 다시 읽는다.
+    /// (예전에는 탭을 누를 때마다 커밋 1,000개를 처음부터 다시 읽어 느렸고 고른 커밋도 풀렸다.)
+    /// </summary>
+    public override void OnActivated() => _ = ActivateRefreshAsync();
+
+    /// <summary><see cref="OnActivated"/> 가 하는 갱신 (테스트가 기다릴 수 있게 Task 로).</summary>
+    public Task ActivateRefreshAsync() =>
+        _opActive ? Task.CompletedTask : RefreshCoreAsync(_historyKey is null ? RefreshScope.All : RefreshScope.Light);
 
     public override void Close()
     {

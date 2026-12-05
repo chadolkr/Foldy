@@ -30,14 +30,14 @@ public sealed class GitService : IGitService
     {
         var args = new List<string> { "status", "--porcelain=v2", "-z", "--branch" };
         args.Add(includeIgnored ? "--ignored=traditional" : "--ignored=no");
-        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct);
+        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct).ConfigureAwait(false);
         return new GitResult<RepoStatus>(r, r.Success ? GitStatusParser.Parse(r.Output) : null);
     }
 
     public async IAsyncEnumerable<CommitNode> GetLogAsync(string repo, LogFilter filter,
         [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var r = await _cli.RunAsync(repo, GitLogParser.BuildArgs(filter), ReadOpts, null, ct);
+        var r = await _cli.RunAsync(repo, GitLogParser.BuildArgs(filter), ReadOpts, null, ct).ConfigureAwait(false);
         if (!r.Success) yield break;
         foreach (var c in GitLogParser.Parse(r.Output))
         {
@@ -54,7 +54,7 @@ public sealed class GitService : IGitService
             "--format=%(refname)%1f%(HEAD)%1f%(upstream:short)%1f%(upstream:track,nobracket)%1f%(objectname)",
             "refs/heads", "refs/remotes",
         ];
-        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct);
+        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct).ConfigureAwait(false);
         return new GitResult<IReadOnlyList<GitBranch>>(r, r.Success ? ParseBranches(r.Output) : null);
     }
 
@@ -93,7 +93,7 @@ public sealed class GitService : IGitService
     public async Task<GitResult<IReadOnlyList<GitStash>>> GetStashesAsync(string repo, CancellationToken ct = default)
     {
         string[] args = ["stash", "list", "-z", "--format=%gd%x1f%H%x1f%at%x1f%gs"];
-        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct);
+        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct).ConfigureAwait(false);
         return new GitResult<IReadOnlyList<GitStash>>(r, r.Success ? ParseStashes(r.Output) : null);
     }
 
@@ -115,12 +115,12 @@ public sealed class GitService : IGitService
 
     public async Task<GitResult<FileDiff>> GetDiffAsync(string repo, GitDiffTarget target, int maxLines = GitDiffParser.DefaultMaxLines, CancellationToken ct = default)
     {
-        var r = await _cli.RunAsync(repo, BuildDiffArgs(target), ReadOpts, null, ct);
+        var r = await _cli.RunAsync(repo, BuildDiffArgs(target), ReadOpts, null, ct).ConfigureAwait(false);
         // --no-index 는 차이가 있으면 종료 코드 1 이다. 출력이 있으면 성공으로 본다.
         if (!r.Success && target.Untracked && r.ExitCode == 1 && r.Output.Length > 0) r = GitResult.Ok(r.Output);
         if (!r.Success) return new GitResult<FileDiff>(r, null);
         var output = r.Output;
-        var diff = output.Length < 4096 ? GitDiffParser.Parse(output, maxLines) : await Task.Run(() => GitDiffParser.Parse(output, maxLines), ct);
+        var diff = output.Length < 4096 ? GitDiffParser.Parse(output, maxLines) : await Task.Run(() => GitDiffParser.Parse(output, maxLines), ct).ConfigureAwait(false);
         return new GitResult<FileDiff>(r, diff);
     }
 
@@ -154,10 +154,10 @@ public sealed class GitService : IGitService
         if (!string.IsNullOrEmpty(revision)) args.Add(revision);
         args.Add("--");
         args.Add(path);
-        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct);
+        var r = await _cli.RunAsync(repo, args, ReadOpts, null, ct).ConfigureAwait(false);
         if (!r.Success) return new GitResult<IReadOnlyList<BlameLine>>(r, null);
         var output = r.Output;
-        var lines = await Task.Run(() => GitBlameParser.Parse(output), ct);
+        var lines = await Task.Run(() => GitBlameParser.Parse(output), ct).ConfigureAwait(false);
         return new GitResult<IReadOnlyList<BlameLine>>(r, lines);
     }
 
@@ -241,9 +241,9 @@ public sealed class GitService : IGitService
     {
         var norm = path.Replace('\\', '/').TrimEnd('/');
         var cwd = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var list = await cli.RunAsync(cwd, ["config", "--global", "--get-all", "safe.directory"], null, null, ct);
+        var list = await cli.RunAsync(cwd, ["config", "--global", "--get-all", "safe.directory"], null, null, ct).ConfigureAwait(false);
         if (list.Success && list.Output.Split('\n').Any(l => string.Equals(l.Trim(), norm, StringComparison.OrdinalIgnoreCase)))
             return GitResult.Ok("이미 신뢰한 저장소입니다.");
-        return await cli.RunAsync(cwd, ["config", "--global", "--add", "safe.directory", norm], new GitRunOptions { Write = true }, null, ct);
+        return await cli.RunAsync(cwd, ["config", "--global", "--add", "safe.directory", norm], new GitRunOptions { Write = true }, null, ct).ConfigureAwait(false);
     }
 }

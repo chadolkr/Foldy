@@ -232,10 +232,22 @@ public partial class ShellWindow : Window, IPaneHost
     public FrameworkElement? CreateTabView(TabBase tab, PaneViewModel pane) => tab switch
     {
         MarkdownTabViewModel md => CreateDocumentView(md, pane),
-        Foldy.Presentation.Git.GitTabViewModel git => new Foldy.UI.Git.GitView { DataContext = git },
+        Foldy.Presentation.Git.GitTabViewModel git => GetGitView(git),
         Foldy.Presentation.Analysis.AnalysisTabViewModel an => new Foldy.UI.Analysis.AnalysisView { DataContext = an },
         _ => null,
     };
+
+    // Git 화면은 XAML 이 커서 만들 때마다 눈에 띄게 걸린다. 탭마다 한 번만 만들어 두고 다시 쓴다
+    // (탭을 오갈 때 스크롤·고른 커밋·열린 diff 도 그대로 남는다). 탭이 닫혀 VM 이 사라지면 함께 사라진다.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<Foldy.Presentation.Git.GitTabViewModel, Foldy.UI.Git.GitView> _gitViews = new();
+
+    private Foldy.UI.Git.GitView GetGitView(Foldy.Presentation.Git.GitTabViewModel git)
+    {
+        var view = _gitViews.GetValue(git, static vm => new Foldy.UI.Git.GitView { DataContext = vm });
+        // 다른 칸(pane)에 아직 붙어 있으면 떼어 낸다 (한 요소는 부모를 하나만 가질 수 있다)
+        if (view.Parent is System.Windows.Controls.ContentControl owner) owner.Content = null;
+        return view;
+    }
 
     public void OpenGit(PaneViewModel pane, string repoRoot) => OpenGitTab(pane, repoRoot, activate: true);
 
