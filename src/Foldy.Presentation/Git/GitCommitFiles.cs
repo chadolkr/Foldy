@@ -43,7 +43,7 @@ public sealed class GitCliCommitFiles(GitCli cli) : ICommitFileSource
     {
         // 병합 커밋은 첫 부모 기준 차이를 보여 준다 (-m --first-parent). 첫 커밋은 --root 로 전부 추가로 나온다.
         string[] args = ["show", "--name-status", "-z", "--format=", "-M", "-m", "--first-parent", "--root", hash];
-        var r = await cli.RunAsync(repo, args, new GitRunOptions { NoOptionalLocks = true }, null, ct);
+        var r = await cli.RunAsync(repo, args, new GitRunOptions { NoOptionalLocks = true }, null, ct).ConfigureAwait(false);
         return new GitResult<IReadOnlyList<GitCommitFile>>(r, r.Success ? ParseNameStatus(r.Output) : null);
     }
 

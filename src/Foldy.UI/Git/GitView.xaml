@@ -140,10 +140,14 @@
       <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
       <Setter Property="ItemContainerStyle" Value="{StaticResource Git.Item}" />
       <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+      <!-- 보이는 줄만 만든다: 변경 파일·커밋 파일이 수천 개여도 화면이 멈추지 않게 (CanContentScroll 이 꺼져 있으면 가상화가 꺼진다) -->
+      <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+      <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBox">
-            <ScrollViewer Focusable="False" Padding="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer Focusable="False" Padding="0" CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
               <ItemsPresenter />
             </ScrollViewer>
           </ControlTemplate>

@@ -73,12 +73,16 @@ public sealed partial class GitCli
         options ??= new GitRunOptions();
         if (GitPath is null) return GitResult.Fail(GitFailure.GitNotFound, "git.exe 를 찾을 수 없습니다.");
 
-        if (!options.Write) return await RunCoreAsync(GitPath, workDir, args, options, progress, ct);
+        var gitPath = GitPath;
+        // 프로세스 시작(CreateProcess, 백신 검사)과 출력 읽기를 모두 스레드 풀에서 한다.
+        // 부른 쪽이 UI 스레드여도 git 이 도는 동안 화면이 멈추지 않는다 (진행 알림은 Progress<T> 가 UI 로 돌려준다).
+        if (!options.Write)
+            return await Task.Run(() => RunCoreAsync(gitPath, workDir, args, options, progress, ct), CancellationToken.None).ConfigureAwait(false);
 
         var gate = WriteLocks.GetOrAdd(Path.GetFullPath(workDir).TrimEnd('\\', '/'), _ => new SemaphoreSlim(1, 1));
-        try { await gate.WaitAsync(ct); }
+        try { await gate.WaitAsync(ct).ConfigureAwait(false); }
         catch (OperationCanceledException) { return GitResult.Fail(GitFailure.Cancelled, "취소됨"); }
-        try { return await RunCoreAsync(GitPath, workDir, args, options, progress, ct); }
+        try { return await Task.Run(() => RunCoreAsync(gitPath, workDir, args, options, progress, ct), CancellationToken.None).ConfigureAwait(false); }
         finally { gate.Release(); }
     }
 
@@ -128,15 +132,15 @@ public sealed partial class GitCli
         var stderrTask = ReadStderrAsync(proc.StandardError, stderrBuf, progress);
         try
         {
-            if (options.StdIn is not null) await proc.StandardInput.WriteAsync(options.StdIn);
+            if (options.StdIn is not null) await proc.StandardInput.WriteAsync(options.StdIn).ConfigureAwait(false);
             proc.StandardInput.Close();
         }
         catch (IOException) { /* 프로세스가 입력을 안 읽고 종료 */ }
 
-        await proc.WaitForExitAsync(CancellationToken.None);
+        await proc.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
         // git 이 띄운 백그라운드 자식(gc --auto, fsmonitor 데몬 등)이 파이프 핸들을 물고 있으면
         // EOF 가 오지 않으므로, 종료 후에는 짧게만 기다리고 지금까지 읽은 내용으로 진행한다.
-        await Task.WhenAny(Task.WhenAll(stdoutTask, stderrTask), Task.Delay(PipeDrainGrace, CancellationToken.None));
+        await Task.WhenAny(Task.WhenAll(stdoutTask, stderrTask), Task.Delay(PipeDrainGrace, CancellationToken.None)).ConfigureAwait(false);
         string stdout, stderr;
         lock (stdoutBuf) stdout = stdoutBuf.ToString();
         lock (stderrBuf) stderr = stderrBuf.ToString();
@@ -150,7 +154,7 @@ public sealed partial class GitCli
     {
         var buf = new char[8192];
         int n;
-        while ((n = await reader.ReadAsync(buf)) > 0)
+        while ((n = await reader.ReadAsync(buf).ConfigureAwait(false)) > 0)
             lock (sink) sink.Append(buf, 0, n);
     }
 
@@ -159,7 +163,7 @@ public sealed partial class GitCli
         var line = new StringBuilder();
         var buf = new char[1024];
         int n;
-        while ((n = await reader.ReadAsync(buf)) > 0)
+        while ((n = await reader.ReadAsync(buf).ConfigureAwait(false)) > 0)
         {
             for (var i = 0; i < n; i++)
             {
