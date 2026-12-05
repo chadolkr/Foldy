@@ -2,11 +2,12 @@ name: tmp-update-timing
 on:
   push:
     branches: [claude/project-thread-cocv5e]
-    paths: ['.github/workflows/tmp-update-timing.yml']
+    paths: ['.github/workflows/tmp-update-timing.yml', 'tests/Foldy.Mascot.Tests/TmpUpdateAnimTiming.cs']
 permissions:
   contents: read
 jobs:
   timing:
+    if: false
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -56,3 +57,18 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with: { name: msi-logs, path: 'C:\t\*.log' }
+  anim:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Time frames
+        shell: pwsh
+        run: |
+          dotnet test --project tests/Foldy.Mascot.Tests -c Release -- --filter-class Foldy.Mascot.Tests.TmpUpdateAnimTiming
+          Get-Content (Join-Path $env:TEMP 'anim-timing.txt')
+          dotnet test --project tests/Foldy.Mascot.Tests -c Release --no-build -- --filter-class Foldy.Mascot.Tests.TmpUpdateAnimTiming
+          Get-Content (Join-Path $env:TEMP 'anim-timing.txt')
