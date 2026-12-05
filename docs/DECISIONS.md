@@ -989,3 +989,8 @@
 - **결정**: 그림은 새 버전이 준비되면 낮은 우선순위 STA 스레드에서 미리 그리고(테마·언어·앱 버전마다 한 번, `%TEMP%\Foldy\update-anim-<키>`), 누를 때는 기다리지 않는다(덜 그려졌으면 글자만). 닫힘 확인 0.25초, 다시 띄우기 전 쉼 1초, 마지막 확인이 10분 안이면 설치 직전 확인을 건너뛴다. 두 MSI에 `MSIFASTINSTALL=3`(복원 지점 없음 + 파일 비용 계산만). 설치할 파일·서비스 동작은 그대로.
 - **남긴 것**: 큰 압축(CompressionLevel high)과 업그레이드 순서(afterInstallExecute, 작업 표시줄 고정 유지)는 그대로 둔다.
 
+## 2026-12-05 · AI 연결용 Foldy 끄기를 PowerShell 없이 (1.21.3)
+- **배경**: 사용자 PC 기록에서 MSI의 `EndAiConnectionFoldy`(PowerShell + WMI `gcim` 두 번)가 업데이트마다 약 4초. 서비스 업데이트에서 이 단계를 건너뛰자는 안은 **사용자가 거절**: 건너뛰면 AI 앱에 연결돼 있을 때 업데이트가 안 되던 일이 있었다(서비스가 끈 뒤 AI 앱이 다시 띄울 수 있다).
+- **결정(사용자 선택 "다음 버전에서 바꾸기")**: 단계는 그대로 두고 방법만 바꾼다. `foldy-hotkey.exe --end-ai-connections`가 프로세스를 직접 훑어(K32EnumProcesses, 명령줄은 NtQueryInformationProcess) `Foldy.exe … --mcp`와 `foldy-hotkey.exe`를 끝낸다. 판단 규칙은 foldy-index의 `is_mcp_command_line`과 같다. 설치 앞(InstallValidate 전)이라 새 파일이 아직 없으므로 MSI Binary에서 꺼내 실행한다. 두 MSI 모두, 실패해도 설치를 막지 않는다(Return ignore, 전과 같다).
+- **시험**: 규칙 단위 시험 + Windows에서 cmd.exe 복사본을 `Foldy.exe`로 띄워 `--mcp`만 끝나고 나머지는 남는지, 3초 안에 끝나는지(foldy-hotkey/tests/end_ai.rs).
+

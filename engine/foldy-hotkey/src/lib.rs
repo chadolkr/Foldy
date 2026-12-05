@@ -132,8 +132,46 @@ pub fn encode_args(args: &[&str]) -> Vec<u8> {
     out
 }
 
+/// 설치 프로그램이 쓰는 인자: AI 연결용 Foldy(`Foldy.exe … --mcp`)와 단축키 도우미를 끝내고 바로 끝난다 (1.21.3).
+/// 전에는 MSI가 PowerShell을 띄워 WMI로 프로세스를 두 번 읽었다: 업데이트마다 약 4초 (2026-12-05 실제 PC 기록).
+/// 하는 일은 같다. 끝내지 않으면 AI 앱이 쥐고 있는 Foldy 때문에 업데이트가 안 되던 일이 있었다 (사용자 2026-11-22·12-05).
+pub const END_AI_CONNECTIONS_ARG: &str = "--end-ai-connections";
+
+/// 명령줄에 `--mcp` 인자가 있나 (첫 토큰인 실행 파일 경로는 빼고 본다). foldy-index의 같은 규칙과 같다.
+pub fn is_mcp_command_line(cmd: &str) -> bool {
+    let rest = if let Some(r) = cmd.trim_start().strip_prefix('"') {
+        r.split_once('"').map_or("", |(_, after)| after)
+    } else {
+        cmd.trim_start().split_once(char::is_whitespace).map_or("", |(_, after)| after)
+    };
+    rest.split_whitespace().any(|a| a.trim_matches('"').eq_ignore_ascii_case("--mcp"))
+}
+
+/// 끝낼 프로세스인가: 이름이 Foldy.exe이고 AI 연결용이거나, 단축키 도우미.
+pub fn should_end(image_path: &str, command_line: Option<&str>) -> bool {
+    let name = image_path.rsplit(['\\', '/']).next().unwrap_or("").to_ascii_lowercase();
+    match name.as_str() {
+        "foldy-hotkey.exe" => true,
+        "foldy.exe" => command_line.is_some_and(is_mcp_command_line),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn ends_only_ai_connection_foldy_and_the_key_helper() {
+        assert!(super::should_end(r"C:\Program Files\Foldy\foldy-hotkey.exe", None));
+        assert!(super::should_end(r"C:\Program Files\Foldy\Foldy.exe", Some(r#""C:\Program Files\Foldy\Foldy.exe" --mcp"#)));
+        assert!(super::should_end(r"C:\Users\a\AppData\Local\Programs\Foldy\Foldy.exe", Some(r"C:\x\Foldy.exe --MCP --x")));
+        // 창이 있는 Foldy는 건드리지 않는다 (복사·이동 중일 수 있다)
+        assert!(!super::should_end(r"C:\Program Files\Foldy\Foldy.exe", Some(r#""C:\Program Files\Foldy\Foldy.exe""#)));
+        assert!(!super::should_end(r"C:\Program Files\Foldy\Foldy.exe", Some(r#""C:\a --mcp\Foldy.exe" --quick-search"#)));
+        assert!(!super::should_end(r"C:\Program Files\Foldy\Foldy.exe", None));
+        assert!(!super::should_end(r"C:\Windows\notepad.exe", Some("notepad --mcp")));
+        assert!(!super::should_end(r"C:\Program Files\Foldy\foldy-index.exe", Some("foldy-index --mcp")));
+    }
+
     use super::*;
 
     #[test]
