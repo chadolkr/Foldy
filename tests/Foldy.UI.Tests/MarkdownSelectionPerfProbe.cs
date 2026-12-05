@@ -80,18 +80,64 @@ public sealed class MarkdownSelectionPerfProbe
         return ed?.GetType().GetProperty("TextView", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(ed);
     }
 
-    private static async Task<string> Measure(string name, int repeat, Action<FlowDocumentScrollViewer, FlowDocument>? tweak = null)
+    private static int _moves;
+
+    private static async Task<double> MoveAndWait(int x, int y)
     {
-        var ast = MarkdownParsing.Parse(Doc(repeat));
-        var renderer = new MarkdownFlowRenderer(new MarkdownRenderOptions { BaseFolder = Path.GetTempPath() }, MarkdownOutline.Extract(ast));
-        var doc = renderer.Render(ast);
-        var viewer = new FlowDocumentScrollViewer { IsToolBarVisible = false, IsSelectionEnabled = true, IsInactiveSelectionHighlightEnabled = true, HorizontalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto, Document = doc };
-        tweak?.Invoke(viewer, doc);
-        var window = new Window { Width = 1000, Height = 800, Left = 40, Top = 40, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Content = viewer, Topmost = true };
+        var sw = Stopwatch.StartNew();
+        var before = _moves;
+        SetCursorPos(x, y);
+        while (_moves == before && sw.ElapsedMilliseconds < 1000)
+        {
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        }
+
+        await Idle();
+        return sw.Elapsed.TotalMilliseconds;
+    }
+
+    private static async Task<string> Measure(string name, int repeat, bool full, double scale = 1, Action<FlowDocumentScrollViewer>? tweak = null)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"probe-{Guid.NewGuid():N}.md");
+        File.WriteAllText(path, Doc(repeat));
+        FlowDocumentScrollViewer viewer;
+        FrameworkElement content;
+        MarkdownView? view = null;
+        if (full)
+        {
+            view = new MarkdownView();
+            content = view;
+            viewer = (FlowDocumentScrollViewer)view.FindName("Viewer");
+        }
+        else
+        {
+            var ast = MarkdownParsing.Parse(Doc(repeat));
+            var renderer = new MarkdownFlowRenderer(new MarkdownRenderOptions { BaseFolder = Path.GetTempPath() }, MarkdownOutline.Extract(ast));
+            viewer = new FlowDocumentScrollViewer { IsToolBarVisible = false, IsSelectionEnabled = true, IsInactiveSelectionHighlightEnabled = true, HorizontalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto, Document = renderer.Render(ast) };
+            content = viewer;
+        }
+
+        if (scale != 1)
+        {
+            content.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        }
+
+        tweak?.Invoke(viewer);
+        var window = new Window { Width = 1000, Height = 800, Left = 40, Top = 40, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Content = content, Topmost = true };
+        Foldy.UI.Theming.ThemeManager.Attach(window);
+        viewer.PreviewMouseMove += (_, _) => _moves++;
         var sb = new StringBuilder();
         try
         {
             window.Show();
+            if (view is not null)
+            {
+                var loaded = new TaskCompletionSource();
+                view.DocumentLoaded += (_, _) => loaded.TrySetResult();
+                view.DataContext = new Foldy.Presentation.Tabs.MarkdownTabViewModel(path);
+                await Task.WhenAny(loaded.Task, Task.Delay(10000));
+            }
+
             window.Activate();
             viewer.Focus();
             await Idle();
@@ -99,83 +145,50 @@ public sealed class MarkdownSelectionPerfProbe
             await Idle();
 
             var origin = viewer.PointToScreen(new Point(0, 0));
-            var x0 = (int)origin.X + 40;
-            var y0 = (int)origin.Y + 30;
-            SetCursorPos(x0, y0);
-            await Idle();
+            var x0 = (int)origin.X + 60;
+            var y0 = (int)origin.Y + 40;
+            await MoveAndWait(x0, y0);
             mouse_event(LeftDown, 0, 0, 0, IntPtr.Zero);
+            await Task.Delay(50);
             await Idle();
 
             var inView = new List<double>();
-            var sw = new Stopwatch();
-            for (var y = y0; y < origin.Y + 760; y += 9)
+            var bottom = (int)viewer.PointToScreen(new Point(0, viewer.ActualHeight)).Y;
+            var i = 0;
+            for (var y = y0 + 6; y < bottom - 10; y += 9)
             {
-                sw.Restart();
-                SetCursorPos(x0 + 500, y);
-                await Idle();
-                inView.Add(sw.Elapsed.TotalMilliseconds);
+                inView.Add(await MoveAndWait(x0 + 400 + (i++ % 2) * 3, y));
             }
 
             var scroll = new List<double>();
-            for (var k = 0; k < 25; k++)
+            for (var k = 0; k < 30; k++)
             {
-                sw.Restart();
-                SetCursorPos(x0 + 500, (int)origin.Y + 800 + 20);
-                await Idle();
-                scroll.Add(sw.Elapsed.TotalMilliseconds);
-                SetCursorPos(x0 + 500, (int)origin.Y + 800 + 25);
-                await Idle();
+                scroll.Add(await MoveAndWait(x0 + 400 + (k % 2) * 3, bottom + 20 + (k % 2) * 4));
             }
 
             mouse_event(LeftUp, 0, 0, 0, IntPtr.Zero);
             await Idle();
             var selLen = viewer.Selection.Text.Length;
 
-            // 쪼개 보기: 선택 모양 계산만
+            var sw = new Stopwatch();
             var geo = new List<double>();
             var tv = TextViewOf(viewer);
-            var iface = tv?.GetType().GetInterfaces().FirstOrDefault(i => i.Name == "ITextView");
+            var iface = tv?.GetType().GetInterfaces().FirstOrDefault(t => t.Name == "ITextView");
             var mGeo = iface?.GetMethod("GetTightBoundingGeometryFromTextPositions");
-            var mHit = iface?.GetMethod("GetTextPositionFromPoint");
-            var hit = new List<double>();
-            if (mGeo is not null)
+            if (mGeo is not null && selLen > 0)
             {
                 for (var k = 0; k < 10; k++)
                 {
                     sw.Restart();
                     mGeo.Invoke(tv, [viewer.Selection.Start, viewer.Selection.End]);
                     geo.Add(sw.Elapsed.TotalMilliseconds);
-                    sw.Restart();
-                    var scrollViewer = FindScroll(viewer);
-                    mHit!.Invoke(tv, [new Point(300, (scrollViewer?.VerticalOffset ?? 0) + 400), true]);
-                    hit.Add(sw.Elapsed.TotalMilliseconds);
                 }
             }
 
-            // 코드로 고르기 (마우스 없이) 한 줄씩 늘리기
-            var prog = new List<double>();
-            viewer.Selection.Select(doc.ContentStart, doc.ContentStart);
-            await Idle();
-            var sv = FindScroll(viewer);
-            sv?.ScrollToVerticalOffset(0);
-            await Idle();
-            var end = doc.ContentStart;
-            for (var k = 0; k < 40; k++)
-            {
-                var next = end.GetLineStartPosition(1) ?? end;
-                end = next;
-                sw.Restart();
-                viewer.Selection.Select(doc.ContentStart, end);
-                await Idle();
-                prog.Add(sw.Elapsed.TotalMilliseconds);
-            }
-
-            sb.AppendLine($"### {name} (repeat={repeat}, blocks={doc.Blocks.Count}, selected chars={selLen})");
+            sb.AppendLine($"### {name} (repeat={repeat}, selected chars={selLen}, moves seen={_moves})");
             sb.AppendLine($"- drag in view: {Stats(inView)}");
             sb.AppendLine($"- drag autoscroll: {Stats(scroll)}");
             sb.AppendLine($"- geometry only: {Stats(geo)}");
-            sb.AppendLine($"- hit test only: {Stats(hit)}");
-            sb.AppendLine($"- Select() line by line: {Stats(prog)}");
         }
         catch (Exception e)
         {
@@ -185,6 +198,7 @@ public sealed class MarkdownSelectionPerfProbe
         {
             mouse_event(LeftUp, 0, 0, 0, IntPtr.Zero);
             window.Close();
+            _moves = 0;
         }
 
         return sb.ToString();
@@ -218,12 +232,14 @@ public sealed class MarkdownSelectionPerfProbe
             return;
         }
 
+        var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        Foldy.UI.Theming.ThemeManager.Initialize(app, Foldy.UI.Theming.FoldyTheme.Light);
         var sb = new StringBuilder();
-        sb.AppendLine(await Measure("small", 3));
-        sb.AppendLine(await Measure("large", 60));
-        sb.AppendLine(await Measure("large, opacity 0", 60, (v, _) => v.SelectionOpacity = 0));
-        sb.AppendLine(await Measure("large, ideal text mode", 60, (v, d) => System.Windows.Media.TextOptions.SetTextFormattingMode(v, System.Windows.Media.TextFormattingMode.Ideal)));
-        sb.AppendLine(await Measure("large, optimal paragraph off + no hyphen", 60, (v, d) => d.IsOptimalParagraphEnabled = false));
+        sb.AppendLine(await Measure("plain viewer, small", 3, full: false));
+        sb.AppendLine(await Measure("plain viewer, large", 60, full: false));
+        sb.AppendLine(await Measure("MarkdownView, small", 3, full: true));
+        sb.AppendLine(await Measure("MarkdownView, large", 60, full: true));
+        sb.AppendLine(await Measure("MarkdownView, large, scale 1.25", 60, full: true, scale: 1.25));
         File.WriteAllText(outPath, sb.ToString());
     });
 }
