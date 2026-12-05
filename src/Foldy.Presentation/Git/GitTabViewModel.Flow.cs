@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Foldy.Git;
@@ -14,7 +13,7 @@ public sealed partial class GitTabViewModel
     private bool _rebuildingRows;
 
     /// <summary>그룹(스테이지됨 / 변경됨 / 새 파일) 머리글과 파일이 섞인 한 줄 목록.</summary>
-    public ObservableCollection<GitChangeRow> ChangeRows { get; } = [];
+    public BulkObservableCollection<GitChangeRow> ChangeRows { get; } = [];
 
     [ObservableProperty]
     private GitChangeRow? _selectedChange;
@@ -125,13 +124,14 @@ public sealed partial class GitTabViewModel
         _rebuildingRows = true;
         try
         {
-            ChangeRows.Clear();
+            var rows = new List<GitChangeRow>(Staged.Count + Unstaged.Count + 3);
             var staged = Staged.ToList();
             var changed = Unstaged.Where(i => i.Change != GitChange.Untracked).ToList();
             var fresh = Unstaged.Where(i => i.Change == GitChange.Untracked).ToList();
             AddGroup(Foldy.Core.Localization.Loc.T("git.staged"), staged);
             AddGroup(Foldy.Core.Localization.Loc.T("git.changed"), changed);
             AddGroup(Foldy.Core.Localization.Loc.T("pane.git.untracked"), fresh);
+            ChangeRows.ReplaceAll(rows);
             HasLoadedStatus = true;
         }
         finally
@@ -150,8 +150,8 @@ public sealed partial class GitTabViewModel
         void AddGroup(string title, List<GitChangeItem> items)
         {
             if (items.Count == 0) return;
-            ChangeRows.Add(GitChangeRow.Header(title, items.Count));
-            foreach (var i in items) ChangeRows.Add(GitChangeRow.File(i));
+            rows.Add(GitChangeRow.Header(title, items.Count));
+            foreach (var i in items) rows.Add(GitChangeRow.File(i));
         }
     }
 

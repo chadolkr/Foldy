@@ -15,6 +15,7 @@ internal sealed class FakeGit : IGitService
     public string? Upstream { get; set; } = "origin/main";
     public int Ahead { get; set; }
     public int Behind { get; set; }
+    public string HeadOid { get; set; } = "abcdef0123";
     public GitResult? FailStatus { get; set; }
     public GitResult? FailNext { get; set; }
     public GitResult? FailPush { get; set; }
@@ -33,7 +34,7 @@ internal sealed class FakeGit : IGitService
     {
         if (FailStatus is { } f) return Task.FromResult(new GitResult<RepoStatus>(f, null));
         return Task.FromResult(new GitResult<RepoStatus>(GitResult.Ok(),
-            new RepoStatus(Branch, "abcdef0123", false, Upstream, Ahead, Behind, [.. Files])));
+            new RepoStatus(Branch, HeadOid, false, Upstream, Ahead, Behind, [.. Files])));
     }
 
     public async IAsyncEnumerable<CommitNode> GetLogAsync(string repo, LogFilter filter, [EnumeratorCancellation] CancellationToken ct = default)
@@ -526,5 +527,76 @@ public class GitTabViewModelTests
             new GitCommitFile("R", "new name.txt", "old name.txt"),
             new GitCommitFile("A", "b.md"),
             new GitCommitFile("D", "c.md"));
+    }
+
+    // ───────────── 속도: 바뀐 것이 없으면 다시 읽거나 다시 그리지 않는다 ─────────────
+
+    [Fact]
+    public async Task Returning_to_tab_does_not_reload_history_when_nothing_changed()
+    {
+        var (vm, git) = Make(g => g.Log = Linear(5));
+        await vm.ActivateRefreshAsync();
+        git.Calls.Count(c => c.StartsWith("log:", StringComparison.Ordinal)).Should().Be(1);
+        vm.SelectedCommit = vm.Commits[2];
+
+        await vm.ActivateRefreshAsync();
+        await vm.ActivateRefreshAsync();
+
+        git.Calls.Count(c => c.StartsWith("log:", StringComparison.Ordinal)).Should().Be(1, "HEAD·브랜치가 그대로면 기록을 다시 읽지 않는다");
+        vm.SelectedCommit.Should().BeSameAs(vm.Commits[2], "고른 커밋이 풀리지 않는다");
+    }
+
+    [Fact]
+    public async Task Returning_to_tab_reloads_history_when_head_moved()
+    {
+        var (vm, git) = Make(g => g.Log = Linear(5));
+        await vm.ActivateRefreshAsync();
+        git.HeadOid = "1234567890";
+        git.Log = Linear(6);
+
+        await vm.ActivateRefreshAsync();
+
+        git.Calls.Count(c => c.StartsWith("log:", StringComparison.Ordinal)).Should().Be(2);
+        vm.Commits.Should().HaveCount(6);
+    }
+
+    [Fact]
+    public async Task Refresh_button_always_reloads_history()
+    {
+        var (vm, git) = Make(g => g.Log = Linear(3));
+        await vm.RefreshAsync();
+        await vm.RefreshAsync();
+        git.Calls.Count(c => c.StartsWith("log:", StringComparison.Ordinal)).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Same_status_does_not_rebuild_change_list()
+    {
+        var (vm, git) = Make(g => g.Files = [Mod("a.txt"), Mod("b.txt")]);
+        await vm.RefreshStatusOnlyAsync();
+        vm.SelectedChange = vm.ChangeRows.First(r => r.Item?.Path == "b.txt");
+        var events = 0;
+        vm.ChangeRows.CollectionChanged += (_, _) => events++;
+
+        await vm.RefreshStatusOnlyAsync();
+        events.Should().Be(0);
+        vm.SelectedChange!.Item!.Path.Should().Be("b.txt");
+
+        git.Files = [Mod("a.txt"), Mod("b.txt"), Mod("c.txt")];
+        await vm.RefreshStatusOnlyAsync();
+        events.Should().Be(1, "목록은 한 번에 바꾼다 (줄마다 알리지 않는다)");
+        vm.ChangeRows.Count(r => r.Item is not null).Should().Be(3);
+        vm.SelectedChange!.Item!.Path.Should().Be("b.txt");
+    }
+
+    [Fact]
+    public void ReplaceAll_raises_one_reset()
+    {
+        var c = new BulkObservableCollection<int> { 1, 2 };
+        var actions = new List<System.Collections.Specialized.NotifyCollectionChangedAction>();
+        c.CollectionChanged += (_, e) => actions.Add(e.Action);
+        c.ReplaceAll(Enumerable.Range(0, 5000));
+        c.Should().HaveCount(5000);
+        actions.Should().Equal(System.Collections.Specialized.NotifyCollectionChangedAction.Reset);
     }
 }

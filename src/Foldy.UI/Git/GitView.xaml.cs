@@ -102,7 +102,9 @@ public partial class GitView : UserControl
     {
         if (sender is CheckBox { DataContext: GitChangeRow { Item: { } item } } cb && Vm is { } vm)
         {
-            cb.IsChecked = item.IsStaged;   // 결과가 나올 때까지 원래 모양 유지
+            // 결과가 나올 때까지 원래 모양 유지. SetCurrentValue 라야 바인딩이 살아 있어
+            // 줄을 재사용(가상화)하거나 git 결과가 와도 체크 표시가 맞게 바뀐다.
+            cb.SetCurrentValue(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, item.IsStaged);
             _ = vm.ToggleStageAsync(item);
         }
         e.Handled = true;
