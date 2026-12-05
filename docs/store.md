@@ -1,5 +1,17 @@
 # Microsoft Store 출시 계획
 
+> **2026-12-05 바뀜: Store 판은 "Foldy Desktop"(서명된 MSI) 하나다.** Store ID `XP8M2DSPH17Z14`, Partner Center ID `37758fb8-570f-4c1f-921c-b16fa570ef12`,
+> 주소 https://apps.microsoft.com/detail/XP8M2DSPH17Z14 . 2026-12-05 심사 통과·공개.
+> 예전 MSIX 제품 **Foldy File Manager**(`9NS1PWL5QGP6`)는 같은 날 사용자 결정으로 진행 중이던 1.20.2 심사를 취소하고 Store에서 내렸다
+> (공개된 앱은 Microsoft가 지우게 해 주지 않아 "사용할 수 없게"가 끝이다. 이미 설치한 사람은 1.14.3을 계속 쓸 수 있지만 업데이트는 없다).
+> MSIX 빌드·제출 스크립트(`make-msix.ps1`, `submit.ps1` 등)는 지웠다. 아래 MSIX 이야기는 기록으로 남긴다. 앱의 Store 판 분기(`AppPackage.IsPackaged`)는 이미 설치된 MSIX를 위해 그대로 둔다.
+>
+> **새 버전 내기(자동)**: release.yml 끝 → `store.yml` mode `submit` → `build/store/submit-desktop.ps1`이 Store 제출 API(MSI/EXE용)로
+> 패키지 주소만 `https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi`로 바꾸고, 5개 언어 "새로운 기능"(`docs/store-listing` 셋째 칸)을 넣어 인증에 낸다.
+> 사이트에 그 MSI가 올라올 때까지(pages.yml) 최대 30분 기다린다. 진행 중인 제출이 있으면 건드리지 않고, 3시간마다 도는 `catch-up`이 나중에 최신을 낸다.
+> 상태만 보기: Actions → Store → mode `status`. 멈추기: 저장소 변수 `STORE_AUTO_SUBMIT=false`. 인증 값은 MSIX 때와 같은 `store` 환경 시크릿 4개.
+> 설명·스크린샷 같은 다른 글은 Partner Center에서 손으로 고친다(원본은 노트북 `store-upload\foldy-desktop\`).
+
 ## 결정 (2026-11-21): 같은 소스에서 두 가지를 만든다
 
 - **Store 판 (MSIX)**: 개인 사용자용. Microsoft가 서명하고 Store가 업데이트한다. 1.15.0부터 설치판과 같은 색인 서비스를 패키지 서비스로 넣는다(아래 "Store 판의 찾기"). 서비스가 없으면 Foldy가 사용자 권한으로 모든 드라이브의 목록을 직접 모은다(1.15.0).
@@ -114,4 +126,4 @@
 Store의 "MSI 또는 EXE 앱" 제품 **Foldy Desktop**은 서명된 모든 사용자용 MSI를 쓴다(Certum 서명, docs/certum-signing.md).
 Store는 다른 곳으로 넘기지 않는 버전 고정 주소를 요구해서, pages.yml이 최근 3개 릴리스의 MSI를 사이트에 함께 올린다:
 `https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi`. 설치 매개 변수 `/quiet /norestart`.
-새 버전이 나오면 Partner Center에서 패키지 URL을 새 주소로 바꿔 제출한다(업데이트 자체는 앱이 update.json으로 한다).
+새 버전이 나오면 store.yml이 패키지 URL을 새 주소로 바꿔 제출한다(2026-12-05부터 자동, 위 맨 앞 글). 설치된 Foldy의 업데이트 자체는 앱이 update.json으로 한다.

@@ -1,7 +1,6 @@
 # Microsoft Store listing: English (en-US)
 
-Uploaded as is by GitHub → Actions → Store, mode `text-draft` / `text-submit` (and with every package submission). Keep the order of the first six "## " sections (build/store/submit.ps1).
-The Store edition (MSIX) has no index service and no self-update (docs/store.md), so no search speed numbers here.
+On every release the third section ("What's new") is uploaded to Foldy Desktop on the Store (build/store/submit-desktop.ps1). Keep the order of the "## " sections. The other sections are edited by hand in Partner Center.
 
 ## Product name
 

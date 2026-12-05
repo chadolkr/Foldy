@@ -1,3 +1,5 @@
+> **2026-12-05**: 이 글의 MSIX 제품(Foldy File Manager, `9NS1PWL5QGP6`)은 Store에서 내렸다. 지금 Store 판은 Foldy Desktop(`XP8M2DSPH17Z14`)이고, 릴리스 때 각 언어 파일의 셋째 칸 "새로운 기능"만 자동으로 올라간다 ([../store.md](../store.md)).
+
 # Microsoft Store 첫 제출 안내 (Partner Center)
 
 Foldy File Manager(Store ID `9NS1PWL5QGP6`)를 Partner Center에 처음 제출할 때 칸마다 무엇을 넣는지 적었다.

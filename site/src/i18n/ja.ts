@@ -214,9 +214,9 @@ const ja: Dictionary = {
     },
     fake: {
       title: "偽の Foldy に気をつけて",
-      lead: "有名な無料ソフトをまねた偽サイトが、悪いプログラムを配ることがあります。Foldy は次の 2 か所だけから入手してください。",
+      lead: "有名な無料ソフトをまねた偽サイトが、悪いプログラムを配ることがあります。Foldy は次の 2 か所と Microsoft Store だけから入手してください。",
       officialTitle: "公式の場所はここだけです",
-      store: "Microsoft Store では「Foldy File Manager」（発行元 CHA SEONG HYUN）",
+      store: "Microsoft Store では「Foldy Desktop」（発行元 CHA SEONG HYUN）",
       points: [
         "Foldy は無料です。支払い・会員登録・「ライセンスキー」を求めるものは偽物です。",
         "更新は Foldy が自動で受け取ります。「更新ファイルをダウンロードして」というメールや画面は偽物です。",
@@ -267,7 +267,7 @@ const ja: Dictionary = {
     userLink: '自分だけにインストール (管理者権限なし)',
     allReleases: '以前のバージョンと変更内容',
     store: 'Microsoft Store から入手',
-    storeNote: 'Store 版は Microsoft Store が更新し、機能はインストーラー (MSI) 版と同じです。高速検索ヘルパーも入っているので、インストール時に Windows が管理者の許可を一度求めることがあります。許可できない PC でも Foldy がすべてのドライブのファイル一覧を自分で作って同じように探せ、最初の一回だけ少し時間がかかります (C: の 200 万ファイルで約 20 秒)。会社などで Microsoft Store を使えない場合は、上のインストーラー (MSI) か、管理者権限なしで入る自分だけ用のインストーラーをお使いください。',
+    storeNote: 'Store からでも上と同じ署名付きインストーラー (MSI) が入り、更新も Foldy が自動で行います。会社などで Microsoft Store を使えない場合は、上のインストーラー (MSI) か、管理者権限なしで入る自分だけ用のインストーラーをお使いください。',
   },
   faq: {
     title: 'よくある質問',

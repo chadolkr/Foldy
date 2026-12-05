@@ -1,7 +1,6 @@
 # Microsoft Store 商店信息：简体中文 (zh-CN)
 
-Uploaded as is by GitHub → Actions → Store, mode `text-draft` / `text-submit` (and with every package submission). Keep the order of the first six "## " sections (build/store/submit.ps1).
-Store 版 (MSIX) 没有索引服务和自动更新功能 (docs/store.md)，所以不写搜索速度数字。
+On every release the third section ("What's new") is uploaded to Foldy Desktop on the Store (build/store/submit-desktop.ps1). Keep the order of the "## " sections. The other sections are edited by hand in Partner Center.
 
 ## 产品名称
 

@@ -1,7 +1,6 @@
 # Microsoft Store 掲載情報: 日本語 (ja-JP)
 
-Uploaded as is by GitHub → Actions → Store, mode `text-draft` / `text-submit` (and with every package submission). Keep the order of the first six "## " sections (build/store/submit.ps1).
-Store 版 (MSIX) にはインデックス サービスと自動更新機能がない (docs/store.md) ため、検索速度の数字は書かない。
+On every release the third section ("What's new") is uploaded to Foldy Desktop on the Store (build/store/submit-desktop.ps1). Keep the order of the "## " sections. The other sections are edited by hand in Partner Center.
 
 ## 製品名
 

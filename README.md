@@ -17,7 +17,7 @@
 - **설정할 것이 없어요.** 설치하면 끝이에요.
 - **컴퓨터를 갑자기 느리게 만들지 않아요.** 다른 프로그램이 바쁘면 살짝 비켜 줘요.
 
-**[⬇ 최신 버전 내려받기 (MSI)](https://github.com/chadolkr/Foldy/releases/latest)** · Windows 10/11 x64 · 무료 오픈소스 (GPL-3.0) · [소개 사이트](https://chadolkr.github.io/Foldy/) · [사용 설명서](assets/help/index.md)
+**[⬇ 최신 버전 내려받기 (MSI)](https://github.com/chadolkr/Foldy/releases/latest)** · [Microsoft Store](https://apps.microsoft.com/detail/XP8M2DSPH17Z14) · Windows 10/11 x64 · 무료 오픈소스 (GPL-3.0) · [소개 사이트](https://chadolkr.github.io/Foldy/) · [사용 설명서](assets/help/index.md)
 
 > **English:** Foldy is a free, open-source file manager for Windows that finds files fast on every drive, with no setup. → [Read in English](README.en.md)
 
@@ -174,9 +174,9 @@ Claude, Codex, Gemini, Cursor, VS Code, Antigravity를 단추 하나로 연결�
 
 ## 설치
 
-[최신 버전](https://github.com/chadolkr/Foldy/releases/latest)에서 `Foldy-<버전>-x64.msi`를 받아 더블클릭해요. 업데이트는 저절로 돼요.
+[최신 버전](https://github.com/chadolkr/Foldy/releases/latest)에서 `Foldy-<버전>-x64.msi`를 받아 더블클릭해요. 업데이트는 저절로 돼요. [Microsoft Store(Foldy Desktop)](https://apps.microsoft.com/detail/XP8M2DSPH17Z14)에서 받아도 같은 서명된 MSI가 깔려요.
 
-> **공식 주소는 https://github.com/chadolkr/Foldy 와 https://chadolkr.github.io/Foldy/ 두 곳뿐이에요.** 받은 파일이 진짜인지 확인하는 방법(SHA-256, 빌드 출처 증명)과 Foldy가 인터넷에 연결하는 경우는 [SECURITY.md](SECURITY.md)에 있어요.
+> **공식 주소는 https://github.com/chadolkr/Foldy 와 https://chadolkr.github.io/Foldy/ 두 곳과 [Microsoft Store의 Foldy Desktop](https://apps.microsoft.com/detail/XP8M2DSPH17Z14)뿐이에요.** 받은 파일이 진짜인지 확인하는 방법(SHA-256, 빌드 출처 증명)과 Foldy가 인터넷에 연결하는 경우는 [SECURITY.md](SECURITY.md)에 있어요.
 
 <details>
 <summary>자세히 보기</summary>
@@ -220,7 +220,7 @@ Claude, Codex, Gemini, Cursor, VS Code, Antigravity를 단추 하나로 연결�
 ## Code signing policy
 
 1.20.3부터 GitHub Releases의 실행 파일(`Foldy.exe`, `Foldy.*.dll`, `foldy-*.exe`)과 MSI는 **Certum 오픈소스 코드 서명 인증서**(게시자 CHA SEONG HYUN)로 Authenticode 서명합니다 ([docs/certum-signing.md](docs/certum-signing.md)). 새 인증서라 평판이 쌓이기 전에는 Windows가 "PC 보호" 창을 띄울 수 있어요.
-Microsoft Store 판은 Microsoft가 서명합니다 ([docs/store.md](docs/store.md)).
+[Microsoft Store 판(Foldy Desktop)](https://apps.microsoft.com/detail/XP8M2DSPH17Z14)은 이 서명된 MSI를 그대로 설치합니다 ([docs/store.md](docs/store.md)).
 
 서명되는 파일은 이 저장소의 소스에서 GitHub Actions([release.yml](.github/workflows/release.yml))로만 빌드하고, 서명 키는 Certum 클라우드에만 있습니다. 서명 단계는 태그 릴리스(Environment `release`)에서만 돕니다.
 업데이트 정보(`update.json`)는 지금도 Ed25519로 서명됩니다 ([docs/release-signing.md](docs/release-signing.md)).

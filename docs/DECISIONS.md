@@ -970,3 +970,10 @@
 - **안내**: 무엇을 복사했는지 눈길이 머무는 곳(포인터·대상 아래)에 잠깐 보여 주고 저절로 사라진다(디자인 원칙 11, 확인 창 없음).
 - **말**: 쉬운 말 사전대로 "위치"를 쓰되, 개발자도 바로 알아보게 메뉴에는 "(전체 경로)"를 붙였다. 다른 언어는 각 Windows 탐색기 말(Copy path·Copiar ruta·パスをコピー·复制路径). 무엇이든 찾기에서 "경로 복사", "full path"로도 찾힌다(`qi.file.copyPath`).
 
+## 2026-12-05 · Store 판을 Foldy Desktop(서명 MSI) 하나로
+- **확인한 것**: Store의 MSI 제품 "Foldy Desktop"(Store ID XP8M2DSPH17Z14)이 심사를 통과해 공개됐다. MSIX 제품 "Foldy File Manager"(9NS1PWL5QGP6)는 1.20.2가 11/30부터 5일째 인증 중이었고 공개 판은 1.14.3이었다.
+- **사용자 결정**: "기존 MSIX 는 삭제하자". 1.20.2 심사를 취소하고 Store에서 내리기로 골랐다. 공개된 앱은 Partner Center에서 지울 수 없어 "사용할 수 없게"가 끝이다. 이미 설치한 사람은 업데이트가 끊기므로 Foldy Desktop을 새로 깔아야 한다.
+- **까닭**: MSI 판은 설치판과 똑같은 서명된 파일이라 색인 서비스·자체 업데이트가 그대로 있고, MSIX처럼 제한 기능 심사(packagedServices·localSystemServices)로 오래 묶이지 않는다. 두 Store 제품을 같이 두면 글·심사·지원이 두 배다.
+- **바꾼 것**: release.yml의 MSIX 빌드, CI의 MSIX 검사·설치 시험, MSIX 스크립트를 뺐다. store.yml은 `build/store/submit-desktop.ps1`로 Foldy Desktop의 패키지 주소를 새 버전으로 바꿔 내게 했다(Microsoft Store submission API for MSI or EXE app, 같은 시크릿). 진행 중인 제출은 건드리지 않는 규칙과 3시간마다 `catch-up`은 그대로다. 사이트·README의 Store 단추·공식 주소를 Foldy Desktop으로 다시 넣었다(11/26에 MSIX 문제로 뺐던 것).
+- **남긴 것**: 앱의 Store 판 분기(`AppPackage.IsPackaged`)는 이미 깔린 MSIX를 위해 둔다. `docs/store-listing`은 이제 Foldy Desktop의 "새로운 기능"(셋째 칸)에만 자동으로 쓰이고, 나머지 칸은 Partner Center에서 손으로 고친다.
+
