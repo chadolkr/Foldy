@@ -34,8 +34,6 @@ use machine::{Checked, InstallRequest, Machine, Ready, StartWatch, WatchEvent, c
 
 /// 설치 기록이 이보다 오래되면 결과를 알 수 없음으로 보고 Foldy를 다시 띄우지 않는다.
 const PENDING_MAX_AGE_SECS: u64 = 2 * 60 * 60;
-/// 서비스가 하는 설치라는 표시 (Foldy.wxs가 AI 연결용 Foldy 찾기를 건너뛴다).
-const SERVICE_UPDATE_PROPERTY: &str = "FOLDY_SERVICE_UPDATE=1";
 /// [업데이트]를 누른 뒤 Foldy가 닫혔는지 보는 간격.
 const EXIT_POLL: Duration = Duration::from_millis(250);
 /// 마지막 확인이 이보다 최근이면 설치 직전 확인(네트워크)을 건너뛴다: 방금 받은 것이 최신이다.
@@ -659,11 +657,7 @@ impl UpdateService {
         };
         let opts = InstallOptions { rollback: false, log: Some(dir.join(format!("install-{}.log", ready.version))) };
         let cmd = match install_command_with(dir, &ready.path, &opts) {
-            Ok(mut c) => {
-                // 서비스가 AI 연결용 Foldy를 이미 끝냈다: MSI가 PowerShell로 다시 찾지 않게 (설치 4초 단축, Foldy.wxs)
-                c.arg(SERVICE_UPDATE_PROPERTY);
-                c
-            }
+            Ok(c) => c,
             Err(e) => {
                 let why = e.to_string();
                 self.log(&why);

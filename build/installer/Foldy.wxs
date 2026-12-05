@@ -140,11 +140,8 @@
                   Execute="deferred" Impersonate="no" Return="ignore" />
     <!-- 업그레이드로 예전 판을 지울 때(UPGRADINGPRODUCTCODE)는 끝내지 않는다 (1.19.4): 새 판이 이미 설치 앞에서 끝냈고,
          그 사이 새 Foldy가 다시 띄운 도우미·AI 연결을 예전 판 제거가 다시 끝내 Ctrl+Space가 먹지 않던 일 (2026-11-29). -->
-    <!-- 색인 서비스가 하는 자동 업데이트(FOLDY_SERVICE_UPDATE=1)는 서비스가 AI 연결용 Foldy를 이미 끝내고 설치한다:
-         PowerShell·WMI로 다시 찾는 데 4초가 들었다 (2026-12-05 실제 PC 기록). 단축키 도우미는 EndQuickSearchKey가 끝낸다. -->
-    <Property Id="FOLDY_SERVICE_UPDATE" Secure="yes" />
     <InstallExecuteSequence>
-      <Custom Action="EndAiConnectionFoldy" Before="InstallValidate" Condition="NOT UPGRADINGPRODUCTCODE AND NOT FOLDY_SERVICE_UPDATE" />
+      <Custom Action="EndAiConnectionFoldy" Before="InstallValidate" Condition="NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="EndQuickSearchKey" Before="RemoveFiles" Condition="NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="SetIndexerAutoStart" After="InstallServices" Condition="NOT REMOVE" />
     </InstallExecuteSequence>
