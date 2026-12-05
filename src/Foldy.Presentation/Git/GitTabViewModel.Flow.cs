@@ -121,10 +121,10 @@ public sealed partial class GitTabViewModel
     private void RebuildChangeRows()
     {
         var key = SelectedChange?.Item;
+        var rows = new List<GitChangeRow>(Staged.Count + Unstaged.Count + 3);
         _rebuildingRows = true;
         try
         {
-            var rows = new List<GitChangeRow>(Staged.Count + Unstaged.Count + 3);
             var staged = Staged.ToList();
             var changed = Unstaged.Where(i => i.Change != GitChange.Untracked).ToList();
             var fresh = Unstaged.Where(i => i.Change == GitChange.Untracked).ToList();
