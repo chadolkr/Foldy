@@ -247,6 +247,7 @@ public sealed class KeyMap
         new("tab.prev", Foldy.Core.Localization.Loc.T("cmd.prevTab"), "Ctrl+Shift+Tab"),
         new("search.focus", Foldy.Core.Localization.Loc.T("cmd.search"), "Ctrl+F"),
         new("nav.path", Foldy.Core.Localization.Loc.T("cmd.path"), "Ctrl+L"),
+        new("file.copyPath", Foldy.Core.Localization.Loc.T("cmd.copyPath"), "Ctrl+Shift+C"),
         new("nav.refresh", Foldy.Core.Localization.Loc.T("cmd.refresh"), "Ctrl+R"),
         new("nav.back", Foldy.Core.Localization.Loc.T("cmd.back"), "Alt+Left"),
         new("nav.forward", Foldy.Core.Localization.Loc.T("cmd.forward"), "Alt+Right"),

@@ -77,6 +77,13 @@ public partial class PaneView : UserControl
         List.DragRequested += OnDragRequested;
         List.KeyDown += OnListKeyDown;
         Crumbs.NavigateRequested += p => _ = _tab?.NavigateAsync(p);
+        Crumbs.CopyRequested += () =>
+        {
+            if (CopyPathsToClipboard([Crumbs.Path]))
+            {
+                Crumbs.ShowCopied();
+            }
+        };
         PreviewMouseDown += OnPreviewMouseDown;
         GotKeyboardFocus += (_, _) => Activate();
         _busyTimer.Tick += (_, _) => UpdateBusy();
@@ -126,6 +133,50 @@ public partial class PaneView : UserControl
     }
 
     public void BeginPathEdit() => Crumbs.BeginEdit();
+
+    /// <summary>
+    /// 위치 복사 (Ctrl+Shift+C, 탐색기와 같은 단축키): 고른 파일·폴더의 전체 위치, 고른 것이 없으면 지금 폴더 위치.
+    /// </summary>
+    public void CopyPaths()
+    {
+        var targets = Foldy.Presentation.Navigation.PathCopy.Targets(CurrentSelection.Select(i => i.FullPath).ToArray(), _tab?.Path ?? (Crumbs.Path is { Length: > 0 } c ? c : null));
+        if (targets.Count == 0)
+        {
+            _host?.Shell.Hint(Foldy.Core.Localization.Loc.T("ops.selectFirst"));
+            return;
+        }
+
+        if (CopyPathsToClipboard(targets) && CurrentSelection.Count == 0)
+        {
+            Crumbs.ShowCopied(); // 지금 폴더 위치를 복사했으면 위쪽 복사 단추도 잠깐 체크로
+        }
+    }
+
+    /// <summary>글로 복사하고, 무엇을 복사했는지 눈길이 머무는 곳에 잠깐 알린다 (저절로 사라짐).</summary>
+    private bool CopyPathsToClipboard(IReadOnlyList<string> paths)
+    {
+        var text = Foldy.Presentation.Navigation.PathCopy.Text(paths);
+        if (text.Length == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            Clipboard.SetText(text);
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            _host?.Shell.Hint(Foldy.Core.Localization.Loc.T("pane.clipWrite") + ex.Message);
+            return false;
+        }
+
+        var lines = text.Split("\r\n");
+        _host?.Shell.Hint(lines.Length == 1
+            ? Foldy.Core.Localization.Loc.F("pane.path.copied", lines[0])
+            : Foldy.Core.Localization.Loc.F("pane.path.copiedN", lines.Length));
+        return true;
+    }
 
     private void Activate()
     {
@@ -1248,34 +1299,33 @@ public partial class PaneView : UserControl
         var oneFile = paths.Length == 1 && e.Index >= 0 && !CurrentSelection[0].IsFolder && !paths[0].EndsWith(".foldylock", StringComparison.OrdinalIgnoreCase)
             && !paths[0].EndsWith(".foldyvault", StringComparison.OrdinalIgnoreCase);
         var oneFolder = paths.Length == 1 && e.Index >= 0 && CurrentSelection[0].IsFolder;
-        string[]? extra = !local ? null
-            : oneFile ? [Foldy.Core.Localization.Loc.T("pane.menu.encrypt"), Foldy.Core.Localization.Loc.T("pane.menu.versions")]
-            : oneFolder ? [Foldy.Core.Localization.Loc.T("sw.c.method"), Foldy.Core.Localization.Loc.T("pane.menu.vault")]
-            : target is not null ? [Foldy.Core.Localization.Loc.T("sw.c.method")] : null;
+        // 맨 위에 "위치 복사"는 늘 (서버·검색 결과·빈 곳 = 지금 폴더 모두), 그 아래 로컬 드라이브에서만 되는 Foldy 메뉴
+        var host = _host;
+        var extra = new List<(string Title, Action Run)>
+        {
+            (Foldy.Core.Localization.Loc.T("pane.menu.copyPath") + "\tCtrl+Shift+C", () => CopyPathsToClipboard(paths.Length > 0 ? paths : [_tab!.Path])),
+        };
+        if (local && oneFile)
+        {
+            extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.encrypt"), () => host.LockFile(paths[0])));
+            extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.versions"), () => host.ShowVersions(paths[0])));
+        }
+        else if (local && target is not null)
+        {
+            extra.Add((Foldy.Core.Localization.Loc.T("sw.c.method"), () => host.ManageFolder(target)));
+            if (oneFolder)
+            {
+                extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.vault"), () => host.PutInVault(paths[0])));
+            }
+        }
+
         var verb = _host.ShellMenu.Show(
             _host.OwnerHandle, paths, (int)e.ScreenPoint.X, (int)e.ScreenPoint.Y, extended,
-            backgroundFolder: paths.Length == 0 ? _tab!.Path : null, extraItems: extra);
-        if (verb == "foldy:0" && oneFile)
+            backgroundFolder: paths.Length == 0 ? _tab!.Path : null, extraItems: extra.Select(x => x.Title).ToArray());
+        if (verb is not null && verb.StartsWith("foldy:", StringComparison.Ordinal)
+            && int.TryParse(verb.AsSpan(6), System.Globalization.CultureInfo.InvariantCulture, out var pick) && pick >= 0 && pick < extra.Count)
         {
-            _host.LockFile(paths[0]);
-            return;
-        }
-
-        if (verb == "foldy:1" && oneFile)
-        {
-            _host.ShowVersions(paths[0]);
-            return;
-        }
-
-        if (verb == "foldy:0" && target is not null)
-        {
-            _host.ManageFolder(target);
-            return;
-        }
-
-        if (verb == "foldy:1" && oneFolder)
-        {
-            _host.PutInVault(paths[0]);
+            extra[pick].Run();
             return;
         }
 

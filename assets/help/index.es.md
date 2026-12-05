@@ -429,7 +429,7 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 **Un panel** (de arriba abajo)
 
 1. **Barra de pestañas**: cada pestaña tiene su color. A la derecha, botones de unidades y el botón SFTP.
-2. **Barra de ubicación**: pulse una parte para ir ahí; pulse en vacío o **Ctrl+L** para escribir.
+2. **Barra de ubicación**: pulse una parte para ir ahí; pulse en vacío o **Ctrl+L** para escribir. Aunque la ventana sea estrecha, el hueco del extremo derecho muestra la ubicación completa, y el botón de copiar que está al lado copia la ruta de la carpeta actual.
 3. **Barra de herramientas**: mostrar u ocultar la lista de carpetas (**Ctrl+B**), atrás·adelante·arriba, cuadro de búsqueda, actualizar, terminal.
 4. **Lista de carpetas | Lista de archivos**: la lista de carpetas sigue a la carpeta en la que está. Arrastre el borde para cambiar el ancho.
 5. Abajo: el **panel de tareas** (progreso de copia), los **botones de archivo** (F2·F3·F5·F6·F7·Supr) y la **barra de estado**.
@@ -474,6 +474,7 @@ Cualquier orden se encuentra por su nombre con **Ctrl+Shift+P**. Cambie las tecl
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Pestaña siguiente / anterior |
 | **Alt+←** / **Alt+→** / **Alt+↑** | Atrás / Adelante / Arriba |
 | **Ctrl+L** | Escribir una ubicación |
+| **Ctrl+Shift+C** | Copiar ruta (archivos y carpetas elegidos o, si no hay ninguno, la carpeta actual) |
 | **Ctrl+F** | Buscar en esta carpeta |
 | **Ctrl+R** | Actualizar |
 | **Ctrl+H** | Mostrar archivos ocultos |

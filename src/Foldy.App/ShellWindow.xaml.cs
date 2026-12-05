@@ -1616,6 +1616,8 @@ public partial class ShellWindow : Window, IPaneHost
         Add("tab.prev", Foldy.Core.Localization.Loc.T("cmd.prevTab"), () => Shell.ActivePane.ActivateRelative(-1), Key.Tab, ModifierKeys.Control | ModifierKeys.Shift);
         Add("search.focus", Foldy.Core.Localization.Loc.T("cmd.search"), () => ActiveView.FocusSearch(), Key.F, ModifierKeys.Control, inText: true);
         Add("nav.path", Foldy.Core.Localization.Loc.T("cmd.path"), () => ActiveView.BeginPathEdit(), Key.L, ModifierKeys.Control, inText: true);
+        // 위치 복사: 고른 파일·폴더(없으면 지금 폴더)의 전체 위치를 글로 (탐색기 "경로로 복사"와 같은 단축키, 사용자 2026-12-05)
+        Add("file.copyPath", Foldy.Core.Localization.Loc.T("cmd.copyPath"), () => ActiveView.CopyPaths(), Key.C, ModifierKeys.Control | ModifierKeys.Shift);
         Add("nav.refresh", Foldy.Core.Localization.Loc.T("cmd.refresh"), () => _ = activeTab()?.RefreshAsync(), Key.R, ModifierKeys.Control);
         Add("nav.back", Foldy.Core.Localization.Loc.T("cmd.back"), () => _ = activeTab()?.GoBackAsync(), Key.Left, ModifierKeys.Alt);
         Add("nav.forward", Foldy.Core.Localization.Loc.T("cmd.forward"), () => _ = activeTab()?.GoForwardAsync(), Key.Right, ModifierKeys.Alt);
