@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.3
+• Installing an update is about 4 seconds faster. Foldy now closes AI-connection Foldy without PowerShell.
+
 1.21.2
 • Updates are faster. Foldy closes right away when you click [Update], and there is less waiting before and after the install.
 

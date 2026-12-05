@@ -67,6 +67,10 @@ mod win {
     }
 
     pub fn run() -> i32 {
+        if std::env::args().nth(1).as_deref() == Some(foldy_hotkey::END_AI_CONNECTIONS_ARG) {
+            return super::end_ai::run();
+        }
+
         // 같은 로그온 세션에 하나만 (Local\ 이름은 세션마다 따로)
         let mutex_name = wide(r"Local\Foldy.QuickSearchKey");
         // SAFETY: 이름은 0으로 끝나는 UTF-16, 보안 속성은 기본(null). 핸들은 프로세스가 끝날 때까지 쥐고 있는다.
@@ -342,5 +346,104 @@ mod win {
             return;
         };
         let _ = std::process::Command::new(exe).arg(arg).spawn();
+    }
+}
+
+/// 설치 프로그램용: AI 연결용 Foldy와 단축키 도우미를 끝낸다 (`--end-ai-connections`, Foldy.wxs·FoldyUser.wxs).
+/// 이 사용자 권한으로 열 수 있는 것만 끝낸다 (전 PowerShell 방식과 같다). 언제나 0으로 끝난다: 설치를 막지 않는다.
+#[cfg(windows)]
+mod end_ai {
+    use std::ffi::c_void;
+
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows_sys::Win32::System::ProcessStatus::K32EnumProcesses;
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentProcessId, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+        QueryFullProcessImageNameW, TerminateProcess,
+    };
+
+    #[link(name = "ntdll")]
+    unsafe extern "system" {
+        fn NtQueryInformationProcess(process: HANDLE, class: u32, info: *mut c_void, len: u32, ret: *mut u32) -> i32;
+    }
+
+    pub fn run() -> i32 {
+        let mut pids = vec![0u32; 8192];
+        let mut needed = 0u32;
+        // SAFETY: 바이트 크기를 정확히 넘긴다.
+        if unsafe { K32EnumProcesses(pids.as_mut_ptr(), (pids.len() * 4) as u32, &mut needed) } == 0 {
+            return 0;
+        }
+        pids.truncate((needed / 4) as usize);
+        // SAFETY: 인자 없는 조회.
+        let me = unsafe { GetCurrentProcessId() };
+        for pid in pids.into_iter().filter(|&p| p != 0 && p != me) {
+            let Some(path) = image_path(pid) else { continue };
+            let lower = path.to_ascii_lowercase();
+            // 명령줄은 Foldy.exe일 때만 읽는다
+            let cmd = if lower.ends_with("\\foldy.exe") { command_line(pid) } else { None };
+            if foldy_hotkey::should_end(&path, cmd.as_deref()) {
+                terminate(pid);
+            }
+        }
+        0
+    }
+
+    fn image_path(pid: u32) -> Option<String> {
+        // SAFETY: 조회 전용 권한으로 열고, 이름을 읽은 뒤 닫는다. 버퍼 길이를 정확히 넘긴다.
+        unsafe {
+            let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if h.is_null() {
+                return None;
+            }
+            let mut buf = vec![0u16; 1024];
+            let mut len = buf.len() as u32;
+            let ok = QueryFullProcessImageNameW(h, 0, buf.as_mut_ptr(), &mut len) != 0;
+            CloseHandle(h);
+            ok.then(|| String::from_utf16_lossy(&buf[..len as usize]))
+        }
+    }
+
+    fn command_line(pid: u32) -> Option<String> {
+        const PROCESS_COMMAND_LINE_INFORMATION: u32 = 60;
+        // SAFETY: 조회 전용 권한으로 연다. 실패하면 null.
+        let h = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+        if h.is_null() {
+            return None;
+        }
+        // UNICODE_STRING { Length: u16, MaximumLength: u16, Buffer: *u16 } 뒤에 글자가 온다
+        let mut buf = vec![0u64; 8192 / 8];
+        let mut ret = 0u32;
+        // SAFETY: buf 바이트 크기를 정확히 넘긴다. 이어서 핸들을 닫는다.
+        let status = unsafe {
+            NtQueryInformationProcess(h, PROCESS_COMMAND_LINE_INFORMATION, buf.as_mut_ptr().cast(), (buf.len() * 8) as u32, &mut ret)
+        };
+        // SAFETY: 위에서 연 핸들을 한 번 닫는다.
+        unsafe { CloseHandle(h) };
+        if status < 0 {
+            return None;
+        }
+        let base = buf.as_ptr().cast::<u8>();
+        // SAFETY: 성공하면 buf 앞에 UNICODE_STRING이 있고, Buffer는 buf 안을 가리킨다. 길이를 buf 크기로 다시 확인한다.
+        unsafe {
+            let len = usize::from(*base.cast::<u16>()) / 2;
+            let ptr = *base.add(8).cast::<*const u16>();
+            let start = (ptr as usize).checked_sub(base as usize)?;
+            if ptr.is_null() || start + len * 2 > buf.len() * 8 {
+                return None;
+            }
+            Some(String::from_utf16_lossy(std::slice::from_raw_parts(ptr, len)))
+        }
+    }
+
+    fn terminate(pid: u32) {
+        // SAFETY: 끝내기 권한으로 열고, 끝낸 뒤 닫는다.
+        unsafe {
+            let h = OpenProcess(PROCESS_TERMINATE, 0, pid);
+            if !h.is_null() {
+                TerminateProcess(h, 1);
+                CloseHandle(h);
+            }
+        }
     }
 }

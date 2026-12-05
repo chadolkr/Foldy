@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.21.3
+• Instalar una actualización es unos 4 segundos más rápido. Foldy cierra el Foldy de conexión con IA sin PowerShell.
+
 1.21.2
 • Las actualizaciones son más rápidas. Foldy se cierra enseguida al pulsar [Actualizar] y hay menos espera antes y después de instalar.
 
