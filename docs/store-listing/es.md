@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.21.1
+• Arrastra desde un hueco vacío de la lista para seleccionar varios archivos con un recuadro. Con Ctrl o Mayús se añaden; la lista se desplaza sola en el borde.
+
 1.21.0
 • Copia la ruta completa de archivos y carpetas: [Copiar ruta] arriba del menú del botón derecho, o Ctrl+Mayús+C. Si son varios, se copia uno por línea.
 • El botón de copiar al final de la barra de ubicación copia la ruta de la carpeta actual. Aunque la ventana sea estrecha, el hueco de al lado muestra la ubicación completa.
@@ -99,12 +102,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.19.0
 • Al recopilar por primera vez un disco externo, USB o tarjeta SD, Foldy muestra cuánto lleva, como "Aprox. 40% hecho". Las siguientes pasadas muestran el progreso frente a la anterior.
 • Cambiar un disco externo por otro con la misma letra ya no mezcla los archivos del primero.
-
-1.18.0
-• La búsqueda es más rápida. Los nombres de archivo se guardan en memoria, así que los resultados aparecen mientras escribes.
-• Los archivos que cambiaron con Foldy cerrado se ponen al día nada más abrirlo. Foldy lee el registro de cambios de Windows sin permisos de administrador y vuelve a leer solo las carpetas que cambiaron. También se prepara en segundo plano 3 minutos después de iniciar sesión.
-• Foldy avisa de que crear la lista de archivos solo tarda la primera vez, y lo ya listado se puede buscar enseguida.
-
 
 ## Características del producto (una por línea)
 

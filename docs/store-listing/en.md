@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.1
+• Drag from an empty spot in the file list to select several files with a box. Hold Ctrl or Shift to add to the selection; the list scrolls by itself at the edge.
+
 1.21.0
 • Copy the full path of files and folders: [Copy path] at the top of the right-click menu, or Ctrl+Shift+C. Several items are copied one per line.
 • The copy button at the right end of the location bar copies the current folder's path. Even in a narrow window, the blank spot next to it shows the full location.

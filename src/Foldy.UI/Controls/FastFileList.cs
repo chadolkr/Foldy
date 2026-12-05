@@ -99,6 +99,16 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
     private System.Windows.Threading.DispatcherTimer? _renameTimer;
     private FormattedText[]? _headerCache;
 
+    // 빈 곳에서 끌어 사각형으로 여러 줄 고르기 (탐색기와 같음). 좌표는 내용 기준(BandSelect 참고)
+    private bool _bandCandidate;
+    private bool _banding;
+    private Point _bandStart;
+    private Point _bandEndView;
+    private BitArray? _bandBefore;
+    private ModifierKeys _bandMods;
+    private (int First, int Last) _bandRows = (0, -1);
+    private System.Windows.Threading.DispatcherTimer? _bandTimer;
+
     public FastFileList()
     {
         Focusable = true;
@@ -339,6 +349,7 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
 
         _textCache.Clear();
         CancelSlowRename();
+        EndBand();
         _selected = new BitArray(newList?.Count ?? 0);
         _selectedCount = 0;
         _anchor = _focus = _hover = _dropTarget = _revealPending = -1;
@@ -354,6 +365,7 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
         var n = Count;
         if (n < _selected.Length)
         {
+            EndBand();
             _textCache.Clear();
             _selected = new BitArray(n);
             _selectedCount = 0;
@@ -526,10 +538,32 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
             dc.Pop();
         }
 
+        if (_banding)
+        {
+            DrawBand(dc, w, h);
+        }
+
         DrawHeader(dc, w, dpi, x0);
         _renderWatch.Stop();
         _renderTotalMs += _renderWatch.Elapsed.TotalMilliseconds;
         _renderCount++;
+    }
+
+    private void DrawBand(DrawingContext dc, double w, double h)
+    {
+        var a = new Point(_bandStart.X - _offset.X, _bandStart.Y + HeaderHeight - _offset.Y);
+        var b = new Point(Math.Clamp(_bandEndView.X, 0, w), Math.Clamp(_bandEndView.Y, HeaderHeight, h));
+        var r = new Rect(a, b);
+        if (r.Width < 1 && r.Height < 1)
+        {
+            return;
+        }
+
+        var fill = FocusBrush.CloneCurrentValue();
+        fill.Opacity = 0.18;
+        dc.PushClip(new RectangleGeometry(new Rect(0, HeaderHeight, w, Math.Max(0, h - HeaderHeight))));
+        dc.DrawRectangle(fill, new Pen(FocusBrush, 1), new Rect(Math.Round(r.X) + 0.5, Math.Round(r.Y) + 0.5, Math.Round(r.Width), Math.Round(r.Height)));
+        dc.Pop();
     }
 
     private static Rect Inset(Rect r, double d = 1) => new(r.X + 4 + d - 1, r.Y + d, Math.Max(0, r.Width - 8 - 2 * (d - 1)), Math.Max(0, r.Height - 2 * d));
@@ -675,6 +709,158 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
         return -1;
     }
 
+    /// <summary>
+    /// 여기서 왼쪽 버튼을 누르고 끌면 사각형으로 고르기를 시작하는가 (아니면 파일 끌어 놓기).
+    /// 탐색기처럼: 목록 아래 빈 곳, 그리고 아직 고르지 않은 줄의 이름 글자 밖(이름 뒤 빈칸·날짜·크기 칸).
+    /// 이름(아이콘·글자) 위나 이미 고른 줄 위에서 끌면 지금처럼 파일을 끌어 옮긴다.
+    /// </summary>
+    public bool StartsBandAt(Point p)
+    {
+        if (p.Y < HeaderHeight)
+        {
+            return false;
+        }
+
+        var i = IndexAt(p);
+        return i < 0 || (!IsSelected(i) && !IsOnName(i, p.X));
+    }
+
+    /// <summary>사각형으로 고르는 중인가 (화면 테스트용).</summary>
+    public bool IsBandSelecting => _banding;
+
+    /// <summary>이 줄의 아이콘·이름 글자 위인가 (글자 뒤 빈칸은 아님).</summary>
+    private bool IsOnName(int i, double x)
+    {
+        if (ItemsSource is not { } list || i < 0 || i >= list.Count || Columns.Count == 0)
+        {
+            return true;
+        }
+
+        var left = -_offset.X;
+        var iconSpace = IconSelector is null ? 0 : IconSize + 6;
+        var text = GetRowText(list, i, IsSelected(i), VisualTreeHelper.GetDpi(this).PixelsPerDip)[0];
+        var right = Math.Min(left + Columns[0].Width, left + CellPadding + iconSpace + text.WidthIncludingTrailingWhitespace + 8);
+        return x >= left && x < right;
+    }
+
+    private Point ToContent(Point view) => new(view.X + _offset.X, view.Y - HeaderHeight + _offset.Y);
+
+    private void BeginBandCandidate(Point view, BitArray before, ModifierKeys mods)
+    {
+        _bandCandidate = true;
+        _banding = false;
+        _bandStart = ToContent(view);
+        _bandEndView = view;
+        _bandBefore = before;
+        _bandMods = mods;
+        _bandRows = (0, -1);
+        CaptureMouse(); // 목록 밖으로 나가도 계속 따라간다 (위·아래로 나가면 저절로 굴러감)
+    }
+
+    private void StartBanding()
+    {
+        _banding = true;
+        CancelSlowRename();
+        _bandTimer ??= new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Input, Dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(30),
+        };
+        _bandTimer.Tick -= OnBandTick;
+        _bandTimer.Tick += OnBandTick;
+        _bandTimer.Start();
+        UpdateBand();
+    }
+
+    /// <summary>끄는 동안: 위·아래 끝 밖이면 거리만큼 빠르게 굴리고, 굴러간 만큼 사각형도 늘린다.</summary>
+    private void OnBandTick(object? sender, EventArgs e)
+    {
+        if (!_banding)
+        {
+            return;
+        }
+
+        if (Mouse.LeftButton != MouseButtonState.Pressed)
+        {
+            EndBand();
+            return;
+        }
+
+        var p = Mouse.GetPosition(this);
+        var top = HeaderHeight + 4;
+        var bottom = ActualHeight - 4;
+        var dy = p.Y < top ? -(top - p.Y) : p.Y > bottom ? p.Y - bottom : 0;
+        if (dy != 0)
+        {
+            SetVerticalOffset(_offset.Y + (Math.Sign(dy) * Math.Clamp((Math.Abs(dy) / 2) + 4, 4, RowHeight * 4)));
+        }
+
+        _bandEndView = p;
+        UpdateBand();
+    }
+
+    private void UpdateBand()
+    {
+        if (_bandBefore is null)
+        {
+            return;
+        }
+
+        var end = ToContent(_bandEndView);
+        var rows = BandSelect.RowsIn(Math.Min(_bandStart.Y, end.Y), Math.Max(_bandStart.Y, end.Y), RowHeight, Count);
+        if (rows != _bandRows)
+        {
+            _bandRows = rows;
+            BandSelect.Apply(_selected, _bandBefore, rows.First, rows.Last, _bandMods);
+            if (rows.Last >= rows.First)
+            {
+                _focus = end.Y >= _bandStart.Y ? rows.Last : rows.First;
+                if ((_bandMods & ModifierKeys.Shift) == 0)
+                {
+                    _anchor = end.Y >= _bandStart.Y ? rows.First : rows.Last;
+                }
+            }
+
+            RecountSelection();
+        }
+        else
+        {
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>사각형 고르기를 끝낸다. cancel이면 끌기 전 선택으로 되돌린다 (Esc).</summary>
+    private void EndBand(bool cancel = false)
+    {
+        if (!_bandCandidate && !_banding)
+        {
+            return;
+        }
+
+        var wasBanding = _banding;
+        _bandCandidate = false;
+        _banding = false;
+        _bandTimer?.Stop();
+        if (cancel && wasBanding && _bandBefore is { } before && before.Length == _selected.Length)
+        {
+            _selected = (BitArray)before.Clone();
+            RecountSelection();
+        }
+
+        _bandBefore = null;
+        if (IsMouseCaptured)
+        {
+            ReleaseMouseCapture();
+        }
+
+        InvalidateVisual();
+    }
+
+    protected override void OnLostMouseCapture(MouseEventArgs e)
+    {
+        base.OnLostMouseCapture(e);
+        EndBand();
+    }
+
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
@@ -687,6 +873,30 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
             _textCache.Clear();
             _headerCache = null;
             InvalidateScroll();
+            return;
+        }
+
+        if (_bandCandidate)
+        {
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                EndBand();
+            }
+            else
+            {
+                _bandEndView = p;
+                var start = new Point(_bandStart.X - _offset.X, _bandStart.Y + HeaderHeight - _offset.Y);
+                if (_banding)
+                {
+                    UpdateBand();
+                }
+                else if (Math.Abs(p.X - start.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                         Math.Abs(p.Y - start.Y) > SystemParameters.MinimumVerticalDragDistance)
+                {
+                    StartBanding();
+                }
+            }
+
             return;
         }
 
@@ -720,6 +930,15 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
             _resizeColumn = -1;
             ReleaseMouseCapture();
             ColumnsChanged?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        if (_bandCandidate)
+        {
+            // 끌지 않고 뗐으면 누를 때 한 선택 그대로 (빈 곳이면 선택 지움, 줄이면 그 줄)
+            EndBand();
+            _renameCandidate = _pendingClick = _dragCandidate = -1;
+            e.Handled = true;
             return;
         }
 
@@ -882,17 +1101,34 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
             return;
         }
 
+        var mods = Keyboard.Modifiers;
         if (i < 0)
         {
-            if (e.GetPosition(this).Y >= HeaderHeight)
+            // 목록 아래 빈 곳: 누르면 선택을 지우고(Ctrl·Shift면 그대로), 끌면 사각형으로 고른다
+            var before = (BitArray)_selected.Clone();
+            if ((mods & (ModifierKeys.Control | ModifierKeys.Shift)) == 0)
             {
                 ClearSelection();
             }
 
+            BeginBandCandidate(pos, before, mods);
+            e.Handled = true;
             return;
         }
 
         _dragStart = pos;
+        if (StartsBandAt(pos))
+        {
+            // 고르지 않은 줄의 이름 밖: 누르면 그 줄을 고르고(지금처럼), 끌면 사각형으로 고른다
+            var before = (BitArray)_selected.Clone();
+            _dragCandidate = -1;
+            _renameCandidate = -1;
+            SelectWithModifiers(i, mods);
+            BeginBandCandidate(pos, before, mods);
+            e.Handled = true;
+            return;
+        }
+
         _dragCandidate = i;
         _renameCandidate = IsSlowRenameClick(i, pos, hadFocus) ? i : -1;
         if (IsSelected(i) && Keyboard.Modifiers == ModifierKeys.None)
@@ -925,6 +1161,13 @@ public sealed class FastFileList : FrameworkElement, IScrollInfo
         base.OnKeyDown(e);
         _revealPending = -1;
         CancelSlowRename();
+        if (_banding && e.Key == Key.Escape)
+        {
+            EndBand(cancel: true);
+            e.Handled = true;
+            return;
+        }
+
         var n = Count;
         if (n == 0)
         {
