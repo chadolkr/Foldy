@@ -81,11 +81,15 @@ public sealed class MarkdownSelectionPerfProbe
     }
 
     private static int _moves;
+    private static readonly Stopwatch Clock = Stopwatch.StartNew();
+    private static double _tPre, _tPost, _tSet;
+    private static readonly List<double> InputDelay = [], Editor = [], After = [];
 
     private static async Task<double> MoveAndWait(int x, int y)
     {
         var sw = Stopwatch.StartNew();
         var before = _moves;
+        _tSet = Clock.Elapsed.TotalMilliseconds;
         SetCursorPos(x, y);
         while (_moves == before && sw.ElapsedMilliseconds < 1000)
         {
@@ -93,6 +97,14 @@ public sealed class MarkdownSelectionPerfProbe
         }
 
         await Idle();
+        var end = Clock.Elapsed.TotalMilliseconds;
+        if (_moves != before)
+        {
+            InputDelay.Add(_tPre - _tSet);
+            Editor.Add(_tPost - _tPre);
+            After.Add(end - _tPost);
+        }
+
         return sw.Elapsed.TotalMilliseconds;
     }
 
@@ -125,7 +137,8 @@ public sealed class MarkdownSelectionPerfProbe
         tweak?.Invoke(viewer);
         var window = new Window { Width = 1000, Height = 800, Left = 40, Top = 40, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Content = content, Topmost = true };
         Foldy.UI.Theming.ThemeManager.Attach(window);
-        viewer.PreviewMouseMove += (_, _) => _moves++;
+        viewer.PreviewMouseMove += (_, _) => { _moves++; _tPre = Clock.Elapsed.TotalMilliseconds; };
+        viewer.AddHandler(UIElement.MouseMoveEvent, new System.Windows.Input.MouseEventHandler((_, _) => _tPost = Clock.Elapsed.TotalMilliseconds), true);
         var sb = new StringBuilder();
         try
         {
@@ -151,6 +164,7 @@ public sealed class MarkdownSelectionPerfProbe
             mouse_event(LeftDown, 0, 0, 0, IntPtr.Zero);
             await Task.Delay(50);
             await Idle();
+            InputDelay.Clear(); Editor.Clear(); After.Clear();
 
             var inView = new List<double>();
             var bottom = (int)viewer.PointToScreen(new Point(0, viewer.ActualHeight)).Y;
@@ -189,6 +203,7 @@ public sealed class MarkdownSelectionPerfProbe
             sb.AppendLine($"- drag in view: {Stats(inView)}");
             sb.AppendLine($"- drag autoscroll: {Stats(scroll)}");
             sb.AppendLine($"- geometry only: {Stats(geo)}");
+            sb.AppendLine($"- split: input wait {Stats(InputDelay)} | editor {Stats(Editor)} | after (layout+render) {Stats(After)}");
         }
         catch (Exception e)
         {
@@ -235,9 +250,10 @@ public sealed class MarkdownSelectionPerfProbe
         var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         Foldy.UI.Theming.ThemeManager.Initialize(app, Foldy.UI.Theming.FoldyTheme.Light);
         var sb = new StringBuilder();
-        sb.AppendLine(await Measure("plain viewer, small", 3, full: false));
-        sb.AppendLine(await Measure("plain viewer, large", 60, full: false));
+        sb.AppendLine($"cpu={Environment.ProcessorCount} tier={System.Windows.Media.RenderCapability.Tier >> 16}");
         sb.AppendLine(await Measure("MarkdownView, small", 3, full: true));
+        sb.AppendLine(await Measure("MarkdownView, large, opacity 0", 60, full: true, tweak: v => v.SelectionOpacity = 0));
+        sb.AppendLine(await Measure("MarkdownView, large, transparent brush", 60, full: true, tweak: v => v.SelectionBrush = System.Windows.Media.Brushes.Transparent));
         sb.AppendLine(await Measure("MarkdownView, large", 60, full: true));
         sb.AppendLine(await Measure("MarkdownView, large, scale 1.25", 60, full: true, scale: 1.25));
         File.WriteAllText(outPath, sb.ToString());
