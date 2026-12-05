@@ -106,12 +106,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • While an external drive, USB stick or SD card is gathered for the first time, Foldy shows how far along it is, like "About 40% done". Later passes show progress against the last one.
 • Swapping one external drive for another on the same letter no longer mixes in the first drive's files.
 
-1.18.0
-• Search is faster. File names are kept in memory, so results appear as you type.
-• Files that changed while Foldy was closed are caught up as soon as it opens. Foldy reads the Windows change record without admin rights and rereads only the folders that changed. It also gets ready in the background 3 minutes after you sign in.
-• Foldy tells you that building the file list takes time only the first time, and what is listed so far is searchable right away.
-
-
 ## Product features (one per line)
 
 - Find files, apps, Windows settings and math with Ctrl+Space
