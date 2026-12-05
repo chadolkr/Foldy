@@ -18,7 +18,7 @@ public sealed class MarkdownDragScrollTests
         var sb = new StringBuilder();
         for (var i = 0; i < 200; i++)
         {
-            sb.AppendLine($"줄 {i}: 글자를 끌어 고르는 시험 문단입니다.").AppendLine();
+            sb.Append("줄 ").Append(i).AppendLine(": 글자를 끌어 고르는 시험 문단입니다.").AppendLine();
         }
 
         await File.WriteAllTextAsync(path, sb.ToString());
