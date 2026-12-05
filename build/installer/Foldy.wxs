@@ -130,7 +130,7 @@
     <!-- 다시 설치·업데이트·제거: AI 앱이 띄운 AI 연결용 Foldy(Foldy.exe 뒤에 mcp 인자, 창 없음)는 끝내고 진행한다 (사용자 2026-11-22).
          창이 있는 Foldy는 건드리지 않는다 (복사·이동 중일 수 있다, 파일 사용 중 안내를 따른다). AI 앱이 다음에 다시 띄운다.
          MSI 서식 문자열에서 대괄호·중괄호는 특별한 뜻이 있어 쓰지 않는다. -->
-    <!-- 1.21.3: PowerShell·WMI(업데이트마다 약 4초) 대신 단축키 도우미의 --end-ai-connections로 같은 일을 한다 (0.1초 안팎).
+    <!-- 1.21.3: PowerShell·WMI(업데이트마다 약 4초) 대신 단축키 도우미(end-ai-connections 인자)로 같은 일을 한다 (0.1초 안팎).
          설치 앞이라 아직 깔리지 않은 새 파일을 쓸 수 없으므로 MSI 안(Binary)에서 꺼내 실행한다. 이 단계는 빼지 않는다:
          AI 앱이 쥐고 있는 Foldy 때문에 업데이트가 안 되던 일이 있었다 (사용자 2026-12-05). -->
     <Binary Id="FoldyHotkeyBin" SourceFile="$(PayloadDir)\foldy-hotkey.exe" />
