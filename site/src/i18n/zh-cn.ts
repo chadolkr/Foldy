@@ -214,9 +214,9 @@ const zhCN: Dictionary = {
     },
     fake: {
       title: "小心假冒的 Foldy",
-      lead: "有些假网站会冒充有名的免费软件来传播恶意程序。请只从下面两个地址下载 Foldy。",
+      lead: "有些假网站会冒充有名的免费软件来传播恶意程序。请只从下面两个地址或 Microsoft Store 下载 Foldy。",
       officialTitle: "官方地址只有这些",
-      store: "在 Microsoft Store 上是“Foldy File Manager”（发布者 CHA SEONG HYUN）",
+      store: "在 Microsoft Store 上是“Foldy Desktop”（发布者 CHA SEONG HYUN）",
       points: [
         "Foldy 是免费的。要求付款、注册或“正版密钥”的都是假的。",
         "Foldy 会自己更新。要你下载“更新文件”的邮件或窗口都是假的。",
@@ -267,7 +267,7 @@ const zhCN: Dictionary = {
     userLink: '仅为我安装（无需管理员权限）',
     allReleases: '历史版本和更新内容',
     store: '从 Microsoft Store 获取',
-    storeNote: 'Store 版由 Microsoft Store 负责更新，功能与安装程序（MSI）版相同。也包含快速查找助手，因此安装时 Windows 可能会请求一次管理员许可。在不允许的电脑上，Foldy 也会自己为所有驱动器建立文件列表，查找方式相同，只有第一次稍慢（C: 盘 200 万个文件约 20 秒）。如果公司等环境无法使用 Microsoft Store，请下载上面的安装程序（MSI），或无需管理员权限的“仅为我安装”安装包。',
+    storeNote: '从 Store 安装的也是上面同一个已签名的安装程序（MSI），Foldy 会自动更新。如果公司等环境无法使用 Microsoft Store，请下载上面的安装程序（MSI），或无需管理员权限的“仅为我安装”安装包。',
   },
   faq: {
     title: '常见问题',

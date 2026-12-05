@@ -100,7 +100,7 @@ jobs:
           certum-key-id: ${{ secrets.CERTUM_KEY_ID || vars.CERTUM_KEY_ID }}
 
       # payload의 우리 파일(Foldy*, foldy*)만 서명한다. .NET 런타임 등 이미 서명된 파일은 건너뛴다.
-      # 서명한 payload로 setup zip을 다시 만들고, 아래 MSI·MSIX도 서명된 파일을 담는다.
+      # 서명한 payload로 setup zip을 다시 만들고, 아래 MSI도 서명된 파일을 담는다.
       - name: Certum sign payload
         if: env.CERTUM_ENABLED == 'true'
         shell: pwsh
@@ -161,27 +161,6 @@ jobs:
           wix extension add -g WixToolset.Util.wixext/6.0.2
           ./build/installer/build-msi.ps1 -SkipPayload -Version $v -OutDir artifacts/release
           if ($LASTEXITCODE -ne 0) { throw 'MSI 빌드 실패' }
-
-      # Store 판(MSIX): 같은 payload를 감싼다. 서명은 Store가 하므로 여기서는 하지 않고, Release가 아닌 워크플로 아티팩트로만 올린다.
-      # Identity는 저장소 변수(Partner Center → Product identity). 없으면 시험용 값으로 만든다 (docs/store.md).
-      - name: Store MSIX
-        continue-on-error: true   # 첫 실제 빌드로 검증될 때까지 릴리스를 막지 않는다
-        shell: pwsh
-        env:
-          FOLDY_STORE_IDENTITY_NAME: ${{ vars.FOLDY_STORE_IDENTITY_NAME }}
-          FOLDY_STORE_PUBLISHER: ${{ vars.FOLDY_STORE_PUBLISHER }}
-          FOLDY_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.FOLDY_STORE_PUBLISHER_DISPLAY_NAME }}
-          FOLDY_STORE_SERVICE: ${{ vars.FOLDY_STORE_SERVICE }}   # false면 색인 서비스를 빼고 만든다 (Store 심사에서 거절될 때)
-        run: |
-          ./build/store/make-msix.ps1 -Version '${{ steps.ver.outputs.version }}' -OutDir artifacts/store
-
-      - name: Upload Store MSIX
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: foldy-store-msix
-          path: artifacts/store/*.msix
-          if-no-files-found: error
 
       # ── 코드 서명 2: MSI ──
       - name: Upload MSI for signing
@@ -378,9 +357,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
 
-      # Microsoft Store에도 이어서 제출 (사용자 2026-11-25 "바로 배포되도록"). Store 인증은 Microsoft가 하고
+      # Microsoft Store "Foldy Desktop"에도 이어서 제출 (사용자 2026-11-25 "바로 배포되도록"). 위 사이트 다시 만들기가
+      # 이 버전의 서명된 MSI를 사이트에 올리면 그 주소로 낸다(store.yml이 올라올 때까지 기다림). Store 인증은 Microsoft가 하고
       # 통과하면 바로 공개된다. 저장소 변수 STORE_AUTO_SUBMIT을 false로 두면 하지 않는다. 실패해도 릴리스는 그대로 둔다.
-      # "새로운 기능" 글은 docs/store-listing/*.md를 쓰므로, 버전 PR에서 함께 고쳐 둔다.
+      # "새로운 기능" 글은 docs/store-listing/*.md 셋째 칸을 쓰므로, 버전 PR에서 함께 고쳐 둔다.
       - name: Submit to Microsoft Store
         if: steps.ver.outputs.prerelease != 'true' && vars.STORE_AUTO_SUBMIT != 'false'
         continue-on-error: true

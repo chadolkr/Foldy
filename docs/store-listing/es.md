@@ -1,7 +1,6 @@
 # Ficha de Microsoft Store: Español (es-ES)
 
-Uploaded as is by GitHub → Actions → Store, mode `text-draft` / `text-submit` (and with every package submission). Keep the order of the first six "## " sections (build/store/submit.ps1).
-La edición de Store (MSIX) no incluye el servicio de índice ni actualizaciones propias (docs/store.md), así que no se citan cifras de velocidad.
+On every release the third section ("What's new") is uploaded to Foldy Desktop on the Store (build/store/submit-desktop.ps1). Keep the order of the "## " sections. The other sections are edited by hand in Partner Center.
 
 ## Nombre del producto
 

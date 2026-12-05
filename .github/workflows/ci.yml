@@ -46,25 +46,14 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
 
-      # Store 설명 글(docs/store-listing)의 모양과 글자 수 제한. 제출 때 막히지 않게 미리 본다 (네트워크 없음)
+      # Store "새로운 기능" 글(docs/store-listing 셋째 칸)의 모양과 글자 수 제한. 제출 때 막히지 않게 미리 본다 (네트워크 없음)
       - name: Store listing text
         shell: pwsh
-        run: ./build/store/submit.ps1 -Mode text-draft -CheckOnly
-
-      # Store 판(MSIX) 매니페스트: 릴리스 때만 만들어서 틀려도 늦게 안다. 가짜 exe로 makeappx 검사만 (1.15.0)
-      - name: Store package manifest
-        shell: pwsh
-        run: ./build/store/check-msix.ps1
+        run: ./build/store/submit-desktop.ps1 -CheckOnly
 
       - name: Build and test
         shell: pwsh
         run: ./build.ps1
-
-      # Store 판(MSIX)을 실제로 설치해 색인 서비스가 패키지 서비스로 뜨고 찾기 통로가 열리는지 (1.15.0)
-      - name: Store package installs the search service
-        shell: pwsh
-        timeout-minutes: 15
-        run: ./build/store/test-msix-service.ps1
 
       # Rust 프로그램이 Visual C++ 재배포 패키지 없이 도는지 (engine/.cargo/config.toml의 crt-static).
       # 런타임 DLL을 찾으면 그런 PC에서 색인 서비스가 시작하지 못해 MSI 설치가 되돌려진다 (1.3.0, winget 검증).

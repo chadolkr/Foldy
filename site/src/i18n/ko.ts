@@ -216,9 +216,9 @@ const ko = {
     },
     fake: {
       title: "가짜 Foldy를 조심하세요",
-      lead: "유명한 무료 프로그램을 흉내 낸 가짜 사이트가 나쁜 프로그램을 퍼뜨리는 일이 있어요. Foldy는 아래 두 곳에서만 받으세요.",
+      lead: "유명한 무료 프로그램을 흉내 낸 가짜 사이트가 나쁜 프로그램을 퍼뜨리는 일이 있어요. Foldy는 아래 두 곳과 Microsoft Store에서만 받으세요.",
       officialTitle: "공식 주소는 이곳뿐이에요",
-      store: "Microsoft Store에서는 \"Foldy File Manager\" (게시자 CHA SEONG HYUN)",
+      store: "Microsoft Store에서는 \"Foldy Desktop\" (게시자 CHA SEONG HYUN)",
       points: [
         "Foldy는 돈을 받지 않아요. 결제, 회원 가입, \"정품 키\"를 달라고 하면 가짜예요.",
         "업데이트는 Foldy가 알아서 받아요. \"업데이트 파일을 받으세요\"라는 메일이나 창은 가짜예요.",
@@ -269,7 +269,7 @@ const ko = {
     userLink: '나만 설치 (관리자 권한 없이)',
     allReleases: '이전 버전과 바뀐 내용 보기',
     store: 'Microsoft Store에서 받기',
-    storeNote: 'Store 판은 Store가 알아서 업데이트하고, 기능은 설치 파일(MSI) 판과 같아요. 빠른 찾기 도우미도 들어 있어서 설치할 때 Windows가 관리자 허락을 한 번 물을 수 있어요. 허락할 수 없는 PC에서도 Foldy가 모든 드라이브의 파일 목록을 직접 만들어 똑같이 찾고, 처음 한 번만 조금 더 걸려요(C: 파일 200만 개에 20초쯤). 회사처럼 Store가 막힌 곳에서는 위의 설치 파일(MSI)이나 관리자 권한 없이 깔리는 나만 설치를 받으세요.',
+    storeNote: 'Store에서 받아도 위와 똑같은 서명된 설치 파일(MSI)이 깔리고, 업데이트도 Foldy가 알아서 해요. 회사처럼 Store가 막힌 곳에서는 위의 설치 파일(MSI)이나 관리자 권한 없이 깔리는 나만 설치를 받으세요.',
   },
   faq: {
     title: '묻고 답하기',

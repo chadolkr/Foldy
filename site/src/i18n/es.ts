@@ -214,9 +214,9 @@ const es: Dictionary = {
     },
     fake: {
       title: "Cuidado con los Foldy falsos",
-      lead: "A veces aparecen sitios falsos que imitan programas gratuitos conocidos para repartir programas dañinos. Descarga Foldy solo de estas dos direcciones.",
+      lead: "A veces aparecen sitios falsos que imitan programas gratuitos conocidos para repartir programas dañinos. Descarga Foldy solo de estas dos direcciones o de Microsoft Store.",
       officialTitle: "Estas son las únicas direcciones oficiales",
-      store: "En Microsoft Store: \"Foldy File Manager\", de CHA SEONG HYUN",
+      store: "En Microsoft Store: \"Foldy Desktop\", de CHA SEONG HYUN",
       points: [
         "Foldy es gratis. Si te piden un pago, un registro o una \"clave de licencia\", es falso.",
         "Foldy se actualiza solo. Un correo o una ventana que te pida descargar un \"archivo de actualización\" es falso.",
@@ -267,7 +267,7 @@ const es: Dictionary = {
     userLink: 'Solo para mí (sin administrador)',
     allReleases: 'Versiones anteriores y novedades',
     store: 'Obtenerlo en Microsoft Store',
-    storeNote: 'La edición de Store la actualiza Microsoft Store y tiene las mismas funciones que la del instalador (MSI). También incluye el asistente de búsqueda rápida, así que Windows puede pedir permiso de administrador una vez al instalar. En los PC donde no se permite, Foldy crea él mismo las listas de archivos de todas las unidades y busca igual; solo la primera lista tarda un poco más (unos 20 segundos para 2 millones de archivos en C:). Donde Microsoft Store esté bloqueado, como en algunas empresas, usa el instalador (MSI) de arriba o el instalador solo para mí, que no necesita administrador.',
+    storeNote: 'Microsoft Store instala el mismo instalador firmado (MSI) de arriba, y Foldy se actualiza solo. Donde Microsoft Store esté bloqueado, como en algunas empresas, usa el instalador (MSI) de arriba o el instalador solo para mí, que no necesita administrador.',
   },
   faq: {
     title: 'Preguntas',

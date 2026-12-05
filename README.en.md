@@ -17,7 +17,7 @@
 - **Nothing to set up**: install it and you're done.
 - **No sudden load on your PC**: when other programs are busy, Foldy steps aside.
 
-**[⬇ Download the latest version (MSI)](https://github.com/chadolkr/Foldy/releases/latest)** · Windows 10/11 x64 · Free and open source (GPL-3.0) · [Website](https://chadolkr.github.io/Foldy/en/) · [User guide](assets/help/index.en.md)
+**[⬇ Download the latest version (MSI)](https://github.com/chadolkr/Foldy/releases/latest)** · [Microsoft Store](https://apps.microsoft.com/detail/XP8M2DSPH17Z14) · Windows 10/11 x64 · Free and open source (GPL-3.0) · [Website](https://chadolkr.github.io/Foldy/en/) · [User guide](assets/help/index.en.md)
 
 🌐 Also in [Español](https://chadolkr.github.io/Foldy/es/), [日本語](https://chadolkr.github.io/Foldy/ja/), [简体中文](https://chadolkr.github.io/Foldy/zh-cn/)
 
@@ -162,9 +162,9 @@ Korean, English, Spanish, Japanese and Simplified Chinese. Foldy follows your Wi
 
 ## Install
 
-Download `Foldy-<version>-x64.msi` from the [latest release](https://github.com/chadolkr/Foldy/releases/latest) and double-click it. Updates are automatic.
+Download `Foldy-<version>-x64.msi` from the [latest release](https://github.com/chadolkr/Foldy/releases/latest) and double-click it. Updates are automatic. [Microsoft Store (Foldy Desktop)](https://apps.microsoft.com/detail/XP8M2DSPH17Z14) installs the same signed MSI.
 
-> **The only official sources are https://github.com/chadolkr/Foldy and https://chadolkr.github.io/Foldy/.** [SECURITY.md](SECURITY.md) explains how to verify a download (SHA-256, build provenance) and lists every network connection Foldy makes.
+> **The only official sources are https://github.com/chadolkr/Foldy and https://chadolkr.github.io/Foldy/, plus [Foldy Desktop on Microsoft Store](https://apps.microsoft.com/detail/XP8M2DSPH17Z14).** [SECURITY.md](SECURITY.md) explains how to verify a download (SHA-256, build provenance) and lists every network connection Foldy makes.
 
 <details>
 <summary>Show details</summary>

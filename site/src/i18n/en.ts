@@ -214,9 +214,9 @@ const en: Dictionary = {
     },
     fake: {
       title: "Watch out for fake Foldy",
-      lead: "Fake sites sometimes copy popular free programs to spread malware. Only download Foldy from the two addresses below.",
+      lead: "Fake sites sometimes copy popular free programs to spread malware. Only download Foldy from the two addresses below or from Microsoft Store.",
       officialTitle: "These are the only official addresses",
-      store: "On the Microsoft Store: \"Foldy File Manager\" by CHA SEONG HYUN",
+      store: "On the Microsoft Store: \"Foldy Desktop\" by CHA SEONG HYUN",
       points: [
         "Foldy is free. Anything asking for payment, sign-up or a \"license key\" is fake.",
         "Foldy updates itself. An e-mail or window asking you to download an \"update file\" is fake.",
@@ -267,7 +267,7 @@ const en: Dictionary = {
     userLink: 'Just for me (no admin rights)',
     allReleases: 'Older versions and release notes',
     store: 'Get it from Microsoft Store',
-    storeNote: 'The Store edition is updated by Microsoft Store and has the same features as the installer (MSI) edition. It includes the fast search helper too, so Windows may ask for administrator approval once during install. On PCs where that is not allowed, Foldy builds the file lists for every drive itself and finds files the same way; only the first list takes a little longer (about 20 seconds for 2 million files on C:). Where Microsoft Store is blocked, such as at some workplaces, use the installer (MSI) above or the just-for-me installer that needs no admin rights.',
+    storeNote: 'The Store installs the same signed installer (MSI) as above, and Foldy keeps itself up to date. Where Microsoft Store is blocked, such as at some workplaces, use the installer (MSI) above or the just-for-me installer that needs no admin rights.',
   },
   faq: {
     title: 'Questions',

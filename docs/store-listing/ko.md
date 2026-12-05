@@ -1,7 +1,6 @@
 # Microsoft Store 등록 정보: 한국어 (ko-KR)
 
-GitHub → Actions → Store → mode `text-draft`(초안)·`text-submit`(인증에 내기)이 이 글을 그대로 올린다 (build/store/submit.ps1, 앞의 "## " 칸 6개 순서를 바꾸지 않는다). 패키지를 낼 때(draft·submit)도 같이 올라간다.
-Store 판(MSIX)은 자체 업데이트가 없고, 색인 서비스는 1.15.0부터 패키지 서비스로 들어간다 (docs/store.md). 심사 결과가 나오기 전까지 검색 속도 숫자(0.003초 등)는 쓰지 않는다.
+릴리스 때 셋째 칸 "새로운 기능"이 Store의 Foldy Desktop에 자동으로 올라간다 (build/store/submit-desktop.ps1, 앞의 "## " 칸 순서를 바꾸지 않는다). 나머지 칸은 Partner Center에서 손으로 고친다.
 
 ## 제품 이름
 
