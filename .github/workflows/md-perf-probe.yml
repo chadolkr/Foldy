@@ -21,6 +21,6 @@ jobs:
         env:
           PROBE_OUT: ${{ runner.temp }}/probe.md
         run: |
-          dotnet run --project tests/Foldy.UI.Tests -c Release --no-build -- -class Foldy.UI.Tests.MarkdownSelectionPerfProbe -class Foldy.UI.Tests.MarkdownDragScrollTests
+          dotnet run --project tests/Foldy.UI.Tests -c Release --no-build -- -class Foldy.UI.Tests.MarkdownSelectionPerfProbe
           Get-Content $env:PROBE_OUT
           Get-Content $env:PROBE_OUT | Out-File -Append $env:GITHUB_STEP_SUMMARY

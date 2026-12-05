@@ -135,7 +135,7 @@ public sealed class MarkdownSelectionPerfProbe
         }
 
         tweak?.Invoke(viewer);
-        var window = new Window { Width = 1000, Height = 800, Left = 40, Top = 40, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Content = content, Topmost = true };
+        var window = new Window { Width = 1000, Height = 500, Left = 40, Top = 40, WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Content = content, Topmost = true };
         Foldy.UI.Theming.ThemeManager.Attach(window);
         viewer.PreviewMouseMove += (_, _) => { _moves++; _tPre = Clock.Elapsed.TotalMilliseconds; };
         viewer.AddHandler(UIElement.MouseMoveEvent, new System.Windows.Input.MouseEventHandler((_, _) => _tPost = Clock.Elapsed.TotalMilliseconds), true);
