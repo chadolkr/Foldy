@@ -180,6 +180,13 @@ public sealed class MarkdownSelectionPerfProbe
                 scroll.Add(await MoveAndWait(x0 + 400 + (k % 2) * 3, bottom + 20 + (k % 2) * 4));
             }
 
+            // 문서 아래 밖에 가만히 1초
+            var off0 = FindScroll(viewer)?.VerticalOffset ?? 0;
+            var len0 = viewer.Selection.Text.Length;
+            SetCursorPos(x0 + 400, bottom + 60);
+            await Task.Delay(1000);
+            await Idle();
+            sb.AppendLine($"- hold below 1s: offset {off0:F0} -> {FindScroll(viewer)?.VerticalOffset:F0}, selected {len0} -> {viewer.Selection.Text.Length}");
             mouse_event(LeftUp, 0, 0, 0, IntPtr.Zero);
             await Idle();
             var selLen = viewer.Selection.Text.Length;
@@ -251,9 +258,7 @@ public sealed class MarkdownSelectionPerfProbe
         Foldy.UI.Theming.ThemeManager.Initialize(app, Foldy.UI.Theming.FoldyTheme.Light);
         var sb = new StringBuilder();
         sb.AppendLine($"cpu={Environment.ProcessorCount} tier={System.Windows.Media.RenderCapability.Tier >> 16}");
-        sb.AppendLine(await Measure("MarkdownView, small", 3, full: true));
-        sb.AppendLine(await Measure("MarkdownView, large, opacity 0", 60, full: true, tweak: v => v.SelectionOpacity = 0));
-        sb.AppendLine(await Measure("MarkdownView, large, transparent brush", 60, full: true, tweak: v => v.SelectionBrush = System.Windows.Media.Brushes.Transparent));
+        sb.AppendLine(await Measure("plain viewer, large", 60, full: false));
         sb.AppendLine(await Measure("MarkdownView, large", 60, full: true));
         sb.AppendLine(await Measure("MarkdownView, large, scale 1.25", 60, full: true, scale: 1.25));
         File.WriteAllText(outPath, sb.ToString());

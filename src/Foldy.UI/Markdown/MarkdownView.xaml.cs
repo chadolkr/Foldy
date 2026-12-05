@@ -73,6 +73,7 @@ public partial class MarkdownView : UserControl
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => RenderVisibleMermaid()));
+        SetupDragScroll();
     }
 
     /// <summary>폴더 링크. 처리하지 않으면(Handled=false) FolderLinkCommand를 부른다.</summary>

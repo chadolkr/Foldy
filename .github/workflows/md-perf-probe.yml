@@ -2,7 +2,7 @@ name: md-perf-probe
 # 임시 측정용 (병합 전에 지움)
 on:
   pull_request:
-    paths: ['tests/Foldy.UI.Tests/**', 'src/Foldy.UI/Markdown/**', '.github/workflows/md-perf-probe.yml']
+    paths: ['src/Foldy.UI/**', 'tests/Foldy.UI.Tests/**', 'src/Foldy.UI/Markdown/**', '.github/workflows/md-perf-probe.yml']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,6 @@ jobs:
         env:
           PROBE_OUT: ${{ runner.temp }}/probe.md
         run: |
-          dotnet run --project tests/Foldy.UI.Tests -c Release --no-build -- -class Foldy.UI.Tests.MarkdownSelectionPerfProbe
+          dotnet run --project tests/Foldy.UI.Tests -c Release --no-build -- -class Foldy.UI.Tests.MarkdownSelectionPerfProbe -class Foldy.UI.Tests.MarkdownDragScrollTests
           Get-Content $env:PROBE_OUT
           Get-Content $env:PROBE_OUT | Out-File -Append $env:GITHUB_STEP_SUMMARY
