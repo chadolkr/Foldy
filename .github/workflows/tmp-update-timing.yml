@@ -1,0 +1,58 @@
+name: tmp-update-timing
+on:
+  push:
+    branches: [claude/project-thread-cocv5e]
+    paths: ['.github/workflows/tmp-update-timing.yml']
+permissions:
+  contents: read
+jobs:
+  timing:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Download MSIs
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir C:\t | Out-Null
+          foreach ($v in '1.20.5','1.21.0','1.21.1') { gh release download "v$v" -R chadolkr/Foldy -p "Foldy-$v-x64.msi" -D C:\t }
+          Get-ChildItem C:\t
+      - name: Install, then upgrade twice with timing
+        shell: pwsh
+        run: |
+          function Run($msi, $log, $extra) {
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $a = @('/i', "`"$msi`"", '/qn', '/norestart', '/l*v', "`"$log`"") + $extra
+            $p = Start-Process msiexec.exe -ArgumentList $a -Wait -PassThru
+            "{0} exit {1} in {2:n1}s" -f (Split-Path $msi -Leaf), $p.ExitCode, $sw.Elapsed.TotalSeconds
+          }
+          function Actions($log) {
+            $lines = Get-Content $log -Encoding Unicode
+            $prev = $null
+            foreach ($l in $lines) {
+              if ($l -match '^(?:MSI \(.\) \([0-9A-F:]+\) \[)?.*Action start (\d+:\d+:\d+): (\w+)\.') {
+                $t = [datetime]::ParseExact($matches[1], 'H:mm:ss', $null); $n = $matches[2]
+                if ($prev) { $d = ($t - $prev.t).TotalSeconds; if ($d -ge 1) { "  {0,5}s  {1}" -f $d, $prev.n } }
+                $prev = @{ t = $t; n = $n }
+              }
+            }
+            Select-String -Path $log -Pattern 'restore point|SRSetRestorePoint|MSIFASTINSTALL|WinVerifyTrust|signature' -SimpleMatch:$false | Select -First 15 | % { "  > " + $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+          }
+          Run C:\t\Foldy-1.20.5-x64.msi C:\t\a.log @()
+          Get-Service FoldyIndexer | Format-List Name,Status
+          Start-Sleep 60
+          (Get-ChildItem 'C:\Program Files\Foldy' -Recurse -File).Count
+          '--- service stop time'
+          $sw = [Diagnostics.Stopwatch]::StartNew(); Stop-Service FoldyIndexer; "stop {0:n1}s" -f $sw.Elapsed.TotalSeconds
+          $sw = [Diagnostics.Stopwatch]::StartNew(); Start-Service FoldyIndexer; "start {0:n1}s" -f $sw.Elapsed.TotalSeconds
+          Start-Sleep 30
+          '=== upgrade 1.20.5 -> 1.21.0 (as now)'
+          Run C:\t\Foldy-1.21.0-x64.msi C:\t\b.log @()
+          Actions C:\t\b.log
+          Start-Sleep 30
+          '=== upgrade 1.21.0 -> 1.21.1 with MSIFASTINSTALL=7'
+          Run C:\t\Foldy-1.21.1-x64.msi C:\t\c.log @('MSIFASTINSTALL=7')
+          Actions C:\t\c.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with: { name: msi-logs, path: 'C:\t\*.log' }
