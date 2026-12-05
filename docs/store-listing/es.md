@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.21.2
+• Las actualizaciones son más rápidas. Foldy se cierra enseguida al pulsar [Actualizar] y hay menos espera antes y después de instalar.
+
 1.21.1
 • Arrastra desde un hueco vacío de la lista para seleccionar varios archivos con un recuadro. Con Ctrl o Mayús se añaden; la lista se desplaza sola en el borde.
 

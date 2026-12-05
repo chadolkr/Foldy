@@ -34,6 +34,17 @@ use machine::{Checked, InstallRequest, Machine, Ready, StartWatch, WatchEvent, c
 
 /// 설치 기록이 이보다 오래되면 결과를 알 수 없음으로 보고 Foldy를 다시 띄우지 않는다.
 const PENDING_MAX_AGE_SECS: u64 = 2 * 60 * 60;
+/// [업데이트]를 누른 뒤 Foldy가 닫혔는지 보는 간격.
+const EXIT_POLL: Duration = Duration::from_millis(250);
+/// 마지막 확인이 이보다 최근이면 설치 직전 확인(네트워크)을 건너뛴다: 방금 받은 것이 최신이다.
+/// 회사망처럼 느린 곳에서는 이 확인만으로 설치 시작이 수십 초 늦어질 수 있었다 (2026-12-05 "업데이트가 너무 오래 걸린다").
+const REFRESH_IF_OLDER_SECS: u64 = 10 * 60;
+
+/// 설치 직전에 최신 버전을 한 번 더 확인할지.
+fn needs_refresh(last_check_unix: Option<u64>, now: u64) -> bool {
+    last_check_unix.is_none_or(|t| now.saturating_sub(t) >= REFRESH_IF_OLDER_SECS)
+}
+
 /// Windows Installer가 끝났는지 다시 보는 간격.
 const INSTALLER_POLL: Duration = Duration::from_millis(if cfg!(test) { 20 } else { 500 });
 
@@ -75,7 +86,8 @@ impl UpdateConfig {
             period: Duration::from_secs(6 * 60 * 60),
             idle_timeout: Duration::from_secs(120),
             start_window: Duration::from_secs(60),
-            relaunch_delay: Duration::from_secs(5),
+            // 설치가 끝난 것은 Windows Installer 뮤텍스로 이미 확인한다 (wait_installer_idle). 5초는 기다림만 늘렸다 (2026-12-05)
+            relaunch_delay: Duration::from_secs(1),
             poll: Duration::from_secs(2),
             secure_dir: true,
         })
@@ -237,7 +249,7 @@ impl UpdateService {
                     let session = choose_session(req.session_id, pipe_session, self.host.active_console_session());
                     let mut g = self.lock();
                     let r = g.m.request_install(InstallRequest { relaunch: req.relaunch, session_id: session });
-                    if r.is_ok() {
+                    if r.is_ok() && needs_refresh(g.st.last_check_unix, now_unix()) {
                         g.refresh_before_install = true; // 설치 직전에 최신인지 한 번 더 (중간 버전을 거치지 않게)
                     }
                     // msiexec가 이미 돌고 있으면 저장된 설치 기록에도 "다시 띄우기"를 넣는다 (새 서비스가 시작하며 이어받는다)
@@ -621,7 +633,8 @@ impl UpdateService {
                 self.log("Foldy가 끝나지 않아 설치를 미룸");
                 return;
             }
-            tokio::time::sleep(self.cfg.poll).await;
+            // Foldy가 닫히자마자 설치를 시작한다 (2초마다 보면 평균 1초를 그냥 기다렸다)
+            tokio::time::sleep(self.cfg.poll.min(EXIT_POLL)).await;
         }
         let s = self.clone();
         let _ = tokio::task::spawn_blocking(move || s.install_blocking(ready, req)).await;

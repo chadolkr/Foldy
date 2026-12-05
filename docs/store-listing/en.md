@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.2
+• Updates are faster. Foldy closes right away when you click [Update], and there is less waiting before and after the install.
+
 1.21.1
 • Drag from an empty spot in the file list to select several files with a box. Hold Ctrl or Shift to add to the selection; the list scrolls by itself at the edge.
 
@@ -102,12 +105,6 @@ It is off by default, read-only when on, and only works inside this computer.
 1.19.0
 • While an external drive, USB stick or SD card is gathered for the first time, Foldy shows how far along it is, like "About 40% done". Later passes show progress against the last one.
 • Swapping one external drive for another on the same letter no longer mixes in the first drive's files.
-
-1.18.0
-• Search is faster. File names are kept in memory, so results appear as you type.
-• Files that changed while Foldy was closed are caught up as soon as it opens. Foldy reads the Windows change record without admin rights and rereads only the folders that changed. It also gets ready in the background 3 minutes after you sign in.
-• Foldy tells you that building the file list takes time only the first time, and what is listed so far is searchable right away.
-
 
 ## Product features (one per line)
 

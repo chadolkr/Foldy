@@ -596,3 +596,11 @@ fn console_args_enable_updater_only_with_api() {
     assert_eq!(fake, Some(PathBuf::from("x.log")));
     std::fs::remove_dir_all(&dir).ok();
 }
+
+#[test]
+fn recent_check_skips_the_refresh_before_install() {
+    // 방금 확인했으면 설치 직전 네트워크 확인을 건너뛴다 (설치를 늦추지 않게), 오래됐거나 확인한 적 없으면 한다
+    assert!(super::needs_refresh(None, 1_000_000));
+    assert!(!super::needs_refresh(Some(1_000_000 - 30), 1_000_000));
+    assert!(super::needs_refresh(Some(1_000_000 - 601), 1_000_000));
+}

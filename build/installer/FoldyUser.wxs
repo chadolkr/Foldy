@@ -20,6 +20,9 @@
 
     <MajorUpgrade AllowSameVersionUpgrades="yes" Schedule="afterInstallExecute"
                   DowngradeErrorMessage="A newer version of Foldy is already installed." />
+    <!-- 빠르게 설치 (2026-12-05 "업데이트가 너무 오래 걸린다"): 1 = 시스템 복원 지점을 만들지 않는다(켜져 있는 PC에서 수십 초),
+         2 = 파일 비용 계산만. 설치할 파일·동작은 그대로다. -->
+    <Property Id="MSIFASTINSTALL" Value="3" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <Icon Id="FoldyIcon" SourceFile="$(RepoRoot)\assets\icons\foldy.ico" />
