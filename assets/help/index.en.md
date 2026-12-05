@@ -429,7 +429,7 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 **One pane** (top to bottom)
 
 1. **Tab bar**: each folder tab has its own color. Drive buttons and the SFTP button on the right.
-2. **Location bar**: click a part to go there; click empty space or press **Ctrl+L** to type.
+2. **Location bar**: click a part to go there; click empty space or press **Ctrl+L** to type. Even when the window is narrow, the blank spot at the right end shows the full location, and the copy button next to it copies the current folder's path.
 3. **Toolbar**: show or hide the folder list (**Ctrl+B**), back·forward·up, search box, refresh, terminal.
 4. **Folder list | File list**: the folder list follows the folder you're in. Drag the edge to change its width.
 5. At the bottom: the **jobs pane** (copy progress), the **file action buttons** (F2·F3·F5·F6·F7·Del) and the **status bar**.
@@ -474,6 +474,7 @@ Every command can be found by name with **Ctrl+Shift+P**. Change keys in Setting
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / Previous tab |
 | **Alt+←** / **Alt+→** / **Alt+↑** | Back / Forward / Up |
 | **Ctrl+L** | Type a location |
+| **Ctrl+Shift+C** | Copy path (selected files and folders, or the current folder if nothing is selected) |
 | **Ctrl+F** | Search this folder |
 | **Ctrl+R** | Refresh |
 | **Ctrl+H** | Show hidden files |

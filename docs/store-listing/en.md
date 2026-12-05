@@ -90,6 +90,10 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.0
+• Copy the full path of files and folders: [Copy path] at the top of the right-click menu, or Ctrl+Shift+C. Several items are copied one per line.
+• The copy button at the right end of the location bar copies the current folder's path. Even in a narrow window, the blank spot next to it shows the full location.
+
 1.20.0
 • The user guide (F1) is rewritten: most-used features first, in short plain words. Press [Show details] only for what interests you. Searching the guide opens folded parts too.
 
@@ -101,9 +105,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • Search is faster. File names are kept in memory, so results appear as you type.
 • Files that changed while Foldy was closed are caught up as soon as it opens. Foldy reads the Windows change record without admin rights and rereads only the folders that changed. It also gets ready in the background 3 minutes after you sign in.
 • Foldy tells you that building the file list takes time only the first time, and what is listed so far is searchable right away.
-
-1.17.0
-• In Find anything (Ctrl+Space), clicking a file or folder once opens its containing folder with it selected (same as Ctrl+Enter), and double-clicking opens the file (same as Enter). Apps, settings and Control Panel items still run with a single click.
 
 
 ## Product features (one per line)

@@ -194,6 +194,8 @@ public sealed class QuickIntentTests
     [InlineData("ja", "cleanup.desktop", "デスクトップ整理", "デスクトップを片付ける")]
     [InlineData("zh-Hans", "ai.connect", "连接 AI", "人工智能")]
     [InlineData("en", "index.now", "Index now", "reindex")]
+    [InlineData("ko", "file.copyPath", "위치 복사", "경로 복사")]
+    [InlineData("en", "file.copyPath", "Copy path", "full path")]
     public void Finds_features_by_everyday_words_in_every_language(string lang, string id, string title, string q) =>
         Assert.True(QuickIntent.Score(id, title, q, lang) >= 50, $"{lang}: {q}");
 

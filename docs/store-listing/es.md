@@ -90,6 +90,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.21.0
+• Copia la ruta completa de archivos y carpetas: [Copiar ruta] arriba del menú del botón derecho, o Ctrl+Mayús+C. Si son varios, se copia uno por línea.
+• El botón de copiar al final de la barra de ubicación copia la ruta de la carpeta actual. Aunque la ventana sea estrecha, el hueco de al lado muestra la ubicación completa.
+
 1.20.0
 • La guía de uso (F1) está reescrita: lo más usado primero, con frases cortas y sencillas. Pulsa [Ver detalles] solo en lo que te interese. Al buscar en la guía también se abren las partes plegadas.
 
@@ -101,9 +105,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 • La búsqueda es más rápida. Los nombres de archivo se guardan en memoria, así que los resultados aparecen mientras escribes.
 • Los archivos que cambiaron con Foldy cerrado se ponen al día nada más abrirlo. Foldy lee el registro de cambios de Windows sin permisos de administrador y vuelve a leer solo las carpetas que cambiaron. También se prepara en segundo plano 3 minutos después de iniciar sesión.
 • Foldy avisa de que crear la lista de archivos solo tarda la primera vez, y lo ya listado se puede buscar enseguida.
-
-1.17.0
-• En Buscar cualquier cosa (Ctrl+Space), un clic en un archivo o carpeta abre la carpeta contenedora con él seleccionado (igual que Ctrl+Enter), y un doble clic abre el archivo (igual que Enter). Las apps, la configuración y el Panel de control se siguen ejecutando con un solo clic.
 
 
 ## Características del producto (una por línea)

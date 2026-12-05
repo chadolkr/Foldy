@@ -43,15 +43,15 @@ const en: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "New in 1.20.0: a rewritten user guide. Open only what you need",
-    eyebrow: 'Foldy 1.20.0',
+    badge: "New in 1.21.0: copy the full path of files and folders in one go",
+    eyebrow: 'Foldy 1.21.0',
     title: 'What’s new lately',
     lead: 'Since 1.0 we have kept polishing Foldy through daily use. If you already use it, it updates to the latest version on its own.',
     items: [
+      { icon: 'pointer', title: 'Copy the full path', text: 'Use [Copy path] at the top of the right-click menu, or Ctrl+Shift+C, to copy the full path of files and folders, one per line. The copy button at the right end of the location bar copies the current folder, and even in a narrow window the blank spot next to it lets you select the whole location.' },
       { icon: 'heart', title: "A new user guide", text: "Rewritten in short, plain words, most-used features first. Press [Show details] only for what interests you. Open it with F1, in all five languages." },
       { icon: 'update', title: 'Install without admin rights', text: 'On a work PC without admin rights, the just-for-me installer puts Foldy in your account only, and updates install without an admin prompt too. While an external drive or USB stick is gathered for the first time, Foldy shows how far along it is, like "About 40% done".' },
       { icon: 'search', title: 'Changes found as soon as it opens', text: 'The Store version now finds files that changed while Foldy was closed as soon as you open it. It reads the change record Windows keeps, without admin rights, and rereads only the folders that changed. While the list is built the first time, Foldy says it happens only once, and what is listed so far is searchable right away.' },
-      { icon: 'search', title: 'Put the search window where you like', text: 'Grab the short bar at the top of the Ctrl+Space search window and drag it; it opens in the same spot next time. Opening it also brings up the Foldy window, even if it was minimized or closed.' },
     ],
     link: 'See everything that changed',
   },
