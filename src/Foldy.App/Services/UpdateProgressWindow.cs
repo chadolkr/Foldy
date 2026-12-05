@@ -15,52 +15,176 @@ internal static class UpdateProgressWindow
 {
     public static string LogPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Foldy", "Updates", "updater.log");
 
+    private static readonly object FramesGate = new();
+    private static string? _framesKey;
+    private static string? _framesReady;
+
     /// <summary>
-    /// 연주·우진 농구 장면을 그림 파일로 미리 그려 둔다 (진행 창은 Foldy가 닫힌 뒤에 뜨므로 WPF로 그릴 수 없다).
-    /// 설치하는 동안: 코트에서 드리블 기술과 패스(반복). 끝날 때: 연주의 패스를 받은 우진이 레이업 2점슛 → 하이파이브(한 번). UI 스레드에서 부른다. 실패하면 null(글자만).
+    /// 연주·우진 농구 그림을 미리 그려 두기 시작한다 (새 버전이 준비됐을 때 부른다, UI 스레드).
+    /// 예전에는 [업데이트]를 누른 순간 UI 스레드에서 400장 가까이 그려 Foldy가 몇 초 멈춘 뒤에야 닫혔다
+    /// (사용자 2026-12-05 "업데이트가 너무 오래 걸린다"). 이제 낮은 우선순위 STA 스레드에서 미리 그리고, 누를 때는 기다리지 않는다.
+    /// 같은 테마·언어·버전이면 한 번만 그린다. 실패해도 업데이트에는 영향이 없다 (글자만 보인다).
     /// </summary>
-    public static string? RenderFrames()
+    public static void PrepareFrames()
     {
         try
         {
-            var dir = Path.Combine(Path.GetTempPath(), "Foldy", "update-anim");
-            if (Directory.Exists(dir))
+            var palette = Foldy.UI.Mascot.MascotPalette.Resolve(System.Windows.Application.Current?.MainWindow, retro: false);
+            var key = FramesKey(palette);
+            var layup = Foldy.UI.Mascot.MascotView.SceneCatalog.Get(Foldy.Presentation.Mascot.MascotScene.Layup).LoopSeconds; // 장면 목록은 UI 스레드에서 읽어 넘긴다
+            lock (FramesGate)
             {
-                Directory.Delete(dir, recursive: true);
-            }
-
-            Directory.CreateDirectory(dir);
-            // 지금 테마 색으로 (어두운 테마에서 이름표 글자가 보이게)
-            var painter = new Foldy.UI.Mascot.MascotPainter(Foldy.UI.Mascot.MascotPalette.Resolve(System.Windows.Application.Current?.MainWindow, retro: false));
-            const double width = 300, scale = 1.5;
-            void Render(string prefix, Foldy.Presentation.Mascot.MascotScene scene, Foldy.Presentation.Mascot.MascotFinish finish, int frames, double seconds, double progress = 1)
-            {
-                var frame = new Foldy.Presentation.Mascot.MascotFrame(scene, 1, Foldy.Presentation.Mascot.MascotBubble.None, Foldy.Presentation.Mascot.TossOutcome.None, progress, Foldy.Presentation.Mascot.MascotPhase.None, false, 4, finish);
-                for (var i = 0; i < frames; i++)
+                if (_framesKey == key)
                 {
-                    var t = seconds * i / frames;
-                    var bmp = Foldy.UI.Mascot.MascotBitmap.RenderVector(painter, width, frame, Math.Clamp(t / seconds, 0, 1), t, scale);
-                    var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
-                    enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
-                    using var fs = File.Create(Path.Combine(dir, $"{prefix}_{i:000}.png"));
-                    enc.Save(fs);
+                    return;
                 }
+
+                _framesKey = key;
+                _framesReady = null;
             }
 
-            var catalog = Foldy.UI.Mascot.MascotView.SceneCatalog;
-            // 설치하는 동안: 드리블 기술 15가지(크로스오버·유로 스텝·스텝백·노룩 패스…)를 한 바퀴 다 (같은 동작이 거의 다시 나오지 않게, 0.1초마다 한 장).
-            // 한 바퀴 시간에 딱 맞춰 그려서 다시 처음으로 이어져도 끊기지 않는다 (사용자: "같은 동작이 반복돼서 지루하다")
-            var loop = Foldy.Presentation.Mascot.PlayPlan.Create(4, Foldy.Presentation.Mascot.PlaySet.All).TotalDuration;
-            Render("work", Foldy.Presentation.Mascot.MascotScene.Dribble, Foldy.Presentation.Mascot.MascotFinish.Dunk, (int)Math.Round(loop * 10), loop, progress: -1);
-            // 끝: 연주의 패스를 받은 우진이 레이업 2점슛 → 하이파이브 (사용자 요청)
-            Render("done", Foldy.Presentation.Mascot.MascotScene.Layup, Foldy.Presentation.Mascot.MascotFinish.Dunk, 40, Math.Max(1.5, catalog.Get(Foldy.Presentation.Mascot.MascotScene.Layup).LoopSeconds));
-            return dir;
+            var root = Path.Combine(Path.GetTempPath(), "Foldy");
+            var dir = Path.Combine(root, "update-anim-" + key);
+            if (File.Exists(Path.Combine(dir, ReadyMark)))
+            {
+                MarkReady(key, dir);
+                return;
+            }
+
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var sw = Stopwatch.StartNew();
+                    RenderInto(dir, palette, layup);
+                    foreach (var old in Directory.EnumerateDirectories(root, "update-anim*"))
+                    {
+                        if (!string.Equals(old, dir, StringComparison.OrdinalIgnoreCase))
+                        {
+                            TryDeleteDir(old);
+                        }
+                    }
+
+                    MarkReady(key, dir);
+                    Serilog.Log.Information("업데이트 진행 창 그림을 미리 그림: {Ms} ms", sw.ElapsedMilliseconds);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+                {
+                    Serilog.Log.Warning(ex, "업데이트 진행 창 그림을 만들지 못함 (글자만 보임)");
+                }
+                finally
+                {
+                    System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+                }
+            })
+            {
+                IsBackground = true,
+                Priority = ThreadPriority.BelowNormal,
+                Name = "Foldy update frames",
+            };
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException or OutOfMemoryException)
         {
-            Serilog.Log.Warning(ex, "업데이트 진행 창 그림을 만들지 못함 (글자만 보임)");
-            return null;
+            Serilog.Log.Warning(ex, "업데이트 진행 창 그림 준비를 시작하지 못함");
         }
+    }
+
+    /// <summary>미리 그려 둔 그림 폴더. 아직 그리는 중이거나 없으면 null (기다리지 않는다: 진행 창은 글자만).</summary>
+    public static string? PreparedFrames()
+    {
+        PrepareFrames(); // 테마를 바꿨으면 새로 그리기 시작 (이번에는 글자만)
+        lock (FramesGate)
+        {
+            return _framesReady;
+        }
+    }
+
+    /// <summary>다 그릴 때까지 기다린다 (화면 점검용).</summary>
+    public static string? WaitForFrames(TimeSpan timeout)
+    {
+        var until = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < until)
+        {
+            if (PreparedFrames() is { } dir)
+            {
+                return dir;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        return null;
+    }
+
+    private const string ReadyMark = "ready";
+
+    private static void MarkReady(string key, string dir)
+    {
+        lock (FramesGate)
+        {
+            if (_framesKey == key)
+            {
+                _framesReady = dir;
+            }
+        }
+    }
+
+    private static string FramesKey(Foldy.UI.Mascot.MascotPalette p)
+    {
+        var app = typeof(UpdateProgressWindow).Assembly.GetName().Version?.ToString() ?? "0";
+        var text = string.Join('|', app, Foldy.Core.Localization.Loc.Current, p.Body, p.Accent, p.Text, p.TextSecondary, p.Surface, p.Border, p.Metal, p.MetalDark, p.Error, p.Done);
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..12];
+    }
+
+    private static void TryDeleteDir(string dir)
+    {
+        try
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 진행 창이 아직 읽고 있을 수 있다: 다음에 지운다
+        }
+    }
+
+    /// <summary>
+    /// 그림 파일로 그린다 (STA 스레드에서). 설치하는 동안: 코트에서 드리블 기술과 패스(반복).
+    /// 끝날 때: 연주의 패스를 받은 우진이 레이업 2점슛 → 하이파이브(한 번). 다 그린 뒤에 표시 파일을 둔다.
+    /// </summary>
+    private static void RenderInto(string dir, Foldy.UI.Mascot.MascotPalette palette, double layupSeconds)
+    {
+        if (Directory.Exists(dir))
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+
+        Directory.CreateDirectory(dir);
+        var painter = new Foldy.UI.Mascot.MascotPainter(palette);
+        const double width = 300, scale = 1.5;
+        void Render(string prefix, Foldy.Presentation.Mascot.MascotScene scene, Foldy.Presentation.Mascot.MascotFinish finish, int frames, double seconds, double progress = 1)
+        {
+            var frame = new Foldy.Presentation.Mascot.MascotFrame(scene, 1, Foldy.Presentation.Mascot.MascotBubble.None, Foldy.Presentation.Mascot.TossOutcome.None, progress, Foldy.Presentation.Mascot.MascotPhase.None, false, 4, finish);
+            for (var i = 0; i < frames; i++)
+            {
+                var t = seconds * i / frames;
+                var bmp = Foldy.UI.Mascot.MascotBitmap.RenderVector(painter, width, frame, Math.Clamp(t / seconds, 0, 1), t, scale);
+                var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+                using var fs = File.Create(Path.Combine(dir, $"{prefix}_{i:000}.png"));
+                enc.Save(fs);
+            }
+        }
+
+        // 설치하는 동안: 드리블 기술 15가지(크로스오버·유로 스텝·스텝백·노룩 패스…)를 한 바퀴 다 (같은 동작이 거의 다시 나오지 않게, 0.1초마다 한 장).
+        // 한 바퀴 시간에 딱 맞춰 그려서 다시 처음으로 이어져도 끊기지 않는다 (사용자: "같은 동작이 반복돼서 지루하다")
+        var loop = Foldy.Presentation.Mascot.PlayPlan.Create(4, Foldy.Presentation.Mascot.PlaySet.All).TotalDuration;
+        Render("work", Foldy.Presentation.Mascot.MascotScene.Dribble, Foldy.Presentation.Mascot.MascotFinish.Dunk, (int)Math.Round(loop * 10), loop, progress: -1);
+        // 끝: 연주의 패스를 받은 우진이 레이업 2점슛 → 하이파이브 (사용자 요청)
+        Render("done", Foldy.Presentation.Mascot.MascotScene.Layup, Foldy.Presentation.Mascot.MascotFinish.Dunk, 40, Math.Max(1.5, layupSeconds));
+        File.WriteAllText(Path.Combine(dir, ReadyMark), "");
     }
 
     /// <summary>진행 창을 띄운다. 실패해도 업데이트에는 영향이 없다 (창만 안 보인다).</summary>

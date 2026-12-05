@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.2
+• Updates are faster. Foldy closes right away when you click [Update], and there is less waiting before and after the install.
+
 1.21.1
 • Drag from an empty spot in the file list to select several files with a box. Hold Ctrl or Shift to add to the selection; the list scrolls by itself at the edge.
 

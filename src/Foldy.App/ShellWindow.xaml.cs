@@ -2330,6 +2330,11 @@ public partial class ShellWindow : Window, IPaneHost
     {
         if (_updater.ReadyVersion is { } v)
         {
+            if (_settings.Animations && !_reallyClose)
+            {
+                UpdateProgressWindow.PrepareFrames(); // 업데이트를 누르는 순간 멈추지 않게 진행 창 그림을 미리 (한 번만)
+            }
+
             UpdateButton.Content = _updateAfterJobs is null
                 ? Foldy.Core.Localization.Loc.F("sw.upd.restart", v)
                 : Foldy.Core.Localization.Loc.F("sw.upd.afterJobs", v);
@@ -2377,13 +2382,14 @@ public partial class ShellWindow : Window, IPaneHost
         var version = _updater.ReadyVersion;
         // 관리자 확인으로 설치할 때는 확인하자마자 설치가 시작되므로, 그림을 먼저 그려 둔다 (그리는 동안 Foldy가 켜져 있으면 파일이 사용 중이 된다)
         var direct = _updater is not ServiceUpdater;
-        var frames = direct && version is not null && _settings.Animations ? UpdateProgressWindow.RenderFrames() : null;
+        // 그림은 새 버전이 준비됐을 때 미리 그려 둔 것만 쓴다: 누른 순간 여기서 그리면 Foldy가 몇 초 멈춘 뒤에야 닫혔다 (2026-12-05)
+        var frames = version is not null && _settings.Animations ? UpdateProgressWindow.PreparedFrames() : null;
         if (_updater.LaunchInstaller())
         {
             if (version is not null)
             {
                 // Foldy가 닫혀 있는 동안 단계를 보여 주는 작은 창 (새 Foldy가 뜨면 닫힘). 애니메이션을 켰으면 연주·우진도 함께
-                UpdateProgressWindow.Show(version, direct ? frames : _settings.Animations ? UpdateProgressWindow.RenderFrames() : null, direct, (_updater as LegacyUpdateSource)?.InstallerProcessId ?? 0);
+                UpdateProgressWindow.Show(version, frames, direct, (_updater as LegacyUpdateSource)?.InstallerProcessId ?? 0);
             }
 
             _reallyClose = true; // 업데이트는 Foldy가 정말 꺼져야 설치된다: 숨겨서 모으기를 하지 않는다
