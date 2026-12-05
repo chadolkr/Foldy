@@ -2,7 +2,7 @@ name: tmp-msi-check
 on:
   push:
     branches: [claude/project-thread-cocv5e]
-    paths: ['.github/workflows/tmp-msi-check.yml']
+    paths: ['.github/workflows/tmp-msi-check.yml', 'build/installer/**']
 permissions:
   contents: read
 jobs:
