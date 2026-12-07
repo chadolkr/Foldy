@@ -95,4 +95,69 @@ public sealed class FileOpWorkerTests
         Assert.False(r.Succeeded);
         Assert.False(string.IsNullOrEmpty(r.Error));
     }
+
+    /// <summary>
+    /// 관리자 도우미 (Foldy.exe --file-op-admin, 1.21.4): Foldy가 만든 파이프에 붙어 옮기기 하나를 하고 결과를 돌려준다.
+    /// 시험에서는 UAC 없이 바로 띄운다 (Foldy는 runas로 띄운다).
+    /// </summary>
+    [Fact]
+    public async Task Admin_helper_moves_through_the_pipe_foldy_made()
+    {
+        Assert.SkipWhen(FoldyApp.Exe is null, "Foldy.exe가 없습니다 (dotnet build Foldy.slnx -c Release 먼저)");
+        var dir = Path.Combine(Path.GetTempPath(), "foldy-admin-ui-" + Guid.NewGuid().ToString("N"));
+        var dest = Directory.CreateDirectory(Path.Combine(dir, "대상")).FullName;
+        var file = Path.Combine(dir, "옮길 파일.txt");
+        File.WriteAllText(file, "x");
+        var name = FileOpWorkerProtocol.NewAdminPipeName();
+        try
+        {
+            using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.InOut, 1,
+                System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous);
+            var psi = new ProcessStartInfo(FoldyApp.Exe!, $"{FileOpWorkerProtocol.AdminArgument} {name}") { UseShellExecute = false };
+            psi.Environment["FOLDY_DATA_DIR"] = dir;
+            using var p = Process.Start(psi)!;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            await server.WaitForConnectionAsync(timeout.Token);
+            var utf8 = new UTF8Encoding(false);
+            using var reader = new StreamReader(server, utf8, false, 4096, leaveOpen: true);
+            using var writer = new StreamWriter(server, utf8, 4096, leaveOpen: true) { AutoFlush = true };
+            await writer.WriteLineAsync(FileOpWorkerProtocol.WriteRequest(new FileOpWorkerRequest("Move", [file], 0, dest)));
+            FileOpWorkerResult? result = null;
+            while (await reader.ReadLineAsync(timeout.Token) is { } line)
+            {
+                FileOpWorkerProtocol.ReadLine(line, out _, out var r);
+                result = r ?? result;
+            }
+
+            await p.WaitForExitAsync(timeout.Token);
+            Assert.NotNull(result);
+            Assert.True(result.Succeeded, result.Error);
+            Assert.Equal(0, p.ExitCode);
+            Assert.False(File.Exists(file));
+            Assert.True(File.Exists(Path.Combine(dest, "옮길 파일.txt")));
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not-a-foldy-pipe")]
+    public void Admin_helper_refuses_pipes_foldy_did_not_name(string pipe)
+    {
+        Assert.SkipWhen(FoldyApp.Exe is null, "Foldy.exe가 없습니다 (dotnet build Foldy.slnx -c Release 먼저)");
+        var psi = new ProcessStartInfo(FoldyApp.Exe!, $"{FileOpWorkerProtocol.AdminArgument} {pipe}".TrimEnd()) { UseShellExecute = false };
+        psi.Environment["FOLDY_DATA_DIR"] = Path.GetTempPath();
+        using var p = Process.Start(psi)!;
+        Assert.True(p.WaitForExit(30_000), "도우미가 30초 안에 끝나지 않음");
+        Assert.Equal(2, p.ExitCode);
+    }
 }

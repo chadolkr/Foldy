@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.4
+• When deleting, moving or copying a file needs administrator permission, Foldy now asks like File Explorer instead of failing, and carries on when you press [Continue].
+
 1.21.3
 • Installing an update is about 4 seconds faster. Foldy now closes AI-connection Foldy without PowerShell.
 
@@ -104,10 +107,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.20.0
 • The user guide (F1) is rewritten: most-used features first, in short plain words. Press [Show details] only for what interests you. Searching the guide opens folded parts too.
-
-1.19.0
-• While an external drive, USB stick or SD card is gathered for the first time, Foldy shows how far along it is, like "About 40% done". Later passes show progress against the last one.
-• Swapping one external drive for another on the same letter no longer mixes in the first drive's files.
 
 ## Product features (one per line)
 

@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.IO;
+using System.IO.Pipes;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using Foldy.Core.FileSystem;
 using Foldy.Platform.Shell;
@@ -97,37 +100,10 @@ public static class FileOpWorker
             using var reg = ct.Register(() =>
             {
                 cancelRequested = true;
-                try
-                {
-                    p.StandardInput.WriteLine(FileOpWorkerProtocol.CancelLine);
-                    p.StandardInput.Flush();
-                }
-                catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
-                {
-                }
+                SendCancel(p.StandardInput);
             });
 
-            FileOpWorkerResult? result = null;
-            try
-            {
-                while (await p.StandardOutput.ReadLineAsync(CancellationToken.None) is { } line)
-                {
-                    FileOpWorkerProtocol.ReadLine(line, out var pr, out var r);
-                    if (pr is not null)
-                    {
-                        progress?.Invoke(pr.Done, pr.Total, pr.Current);
-                    }
-                    else if (r is not null)
-                    {
-                        result = r;
-                    }
-                }
-            }
-            catch (IOException ex)
-            {
-                Log.Warning(ex, "파일 작업 도우미의 진행을 읽지 못했습니다");
-            }
-
+            var result = await ReadResultAsync(p.StandardOutput, progress);
             await p.WaitForExitAsync(CancellationToken.None);
             if (result is null)
             {
@@ -143,6 +119,162 @@ public static class FileOpWorker
         }
     }
 
+    private static void SendCancel(TextWriter toWorker)
+    {
+        try
+        {
+            toWorker.WriteLine(FileOpWorkerProtocol.CancelLine);
+            toWorker.Flush();
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+        {
+        }
+    }
+
+    /// <summary>도우미가 보내는 줄을 끝까지 읽어 진행은 알리고 결과 줄을 돌려준다 (결과 없이 끊기면 null).</summary>
+    private static async Task<FileOpWorkerResult?> ReadResultAsync(TextReader fromWorker, FileOpProgressCallback? progress)
+    {
+        FileOpWorkerResult? result = null;
+        try
+        {
+            while (await fromWorker.ReadLineAsync(CancellationToken.None) is { } line)
+            {
+                FileOpWorkerProtocol.ReadLine(line, out var pr, out var r);
+                if (pr is not null)
+                {
+                    progress?.Invoke(pr.Done, pr.Total, pr.Current);
+                }
+                else if (r is not null)
+                {
+                    result = r;
+                }
+            }
+        }
+        catch (IOException ex)
+        {
+            Log.Warning(ex, "파일 작업 도우미의 진행을 읽지 못했습니다");
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Foldy 쪽: 관리자 권한 도우미(Foldy.exe --file-op-admin 파이프이름)를 runas로 띄워 작업을 맡긴다 (1.21.4).
+    /// Windows가 관리자 권한을 묻고(UAC), 거절되거나 권한을 받을 수 없으면 <see cref="AdminRun.Denied"/>.
+    /// 파이프는 이 사용자와 관리자만 열 수 있고, 한 번에 하나만 붙는다(먼저 만든 쪽이 Foldy라 남이 끼어들 수 없다).
+    /// </summary>
+    public static async Task<(AdminRun Run, FileOpOutcome Outcome)> RunAsAdminAsync(FileOpRequest req, IntPtr owner, FileOpProgressCallback? progress, CancellationToken ct)
+    {
+        var exe = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exe))
+        {
+            return (AdminRun.NotStarted, new FileOpOutcome(false, false, null, null));
+        }
+
+        var name = FileOpWorkerProtocol.NewAdminPipeName();
+        var security = new PipeSecurity();
+        if (WindowsIdentity.GetCurrent().User is { } me)
+        {
+            security.AddAccessRule(new PipeAccessRule(me, PipeAccessRights.FullControl, AccessControlType.Allow));
+        }
+
+        // 회사 PC처럼 다른 관리자 계정으로 권한을 받으면 도우미는 그 계정으로 돈다: 관리자 묶음도 열 수 있게
+        security.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
+        using var server = NamedPipeServerStreamAcl.Create(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, security);
+
+        Process? p;
+        try
+        {
+            var psi = new ProcessStartInfo(exe, $"{FileOpWorkerProtocol.AdminArgument} {name}") { UseShellExecute = true, Verb = "runas" };
+            p = await Task.Run(() => Process.Start(psi), CancellationToken.None); // UAC 창에 답할 때까지 돌아오지 않는다
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            Log.Information("관리자 권한 도우미를 띄우지 못했습니다 (오류 {Code})", ex.NativeErrorCode); // 1223 = 사용자가 [아니요]
+            return (AdminRun.Denied, new FileOpOutcome(false, false, null, null));
+        }
+
+        if (p is null)
+        {
+            return (AdminRun.NotStarted, new FileOpOutcome(false, false, null, null));
+        }
+
+        using (p)
+        {
+            try
+            {
+                _ = AllowSetForegroundWindow(p.Id); // 충돌·확인 창이 Foldy 뒤로 숨지 않게
+            }
+            catch (InvalidOperationException)
+            {
+            }
+
+            using var wait = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            var connect = server.WaitForConnectionAsync(wait.Token);
+            if (await Task.WhenAny(connect, p.WaitForExitAsync(wait.Token)) != connect || !connect.IsCompletedSuccessfully)
+            {
+                await wait.CancelAsync();
+                Log.Warning("관리자 권한 도우미가 파이프에 붙지 않았습니다");
+                return (AdminRun.NotStarted, new FileOpOutcome(false, false, null, null));
+            }
+
+            Log.Information("관리자 권한 도우미 시작: {Kind} {Count}개, 첫 항목 {First}", req.Kind, req.Sources.Count, req.Sources[0]);
+            var utf8 = new UTF8Encoding(false);
+            using var reader = new StreamReader(server, utf8, false, 4096, leaveOpen: true);
+            using var writer = new StreamWriter(server, utf8, 4096, leaveOpen: true) { AutoFlush = true };
+            var cancelRequested = false;
+            try
+            {
+                await writer.WriteLineAsync(FileOpWorkerProtocol.WriteRequest(new FileOpWorkerRequest(req.Kind.ToString(), req.Sources, owner.ToInt64(), req.Destination)));
+            }
+            catch (IOException ex)
+            {
+                Log.Warning(ex, "관리자 권한 도우미에 요청을 보내지 못했습니다");
+            }
+
+            FileOpWorkerResult? result;
+            using (ct.Register(() =>
+            {
+                cancelRequested = true;
+                SendCancel(writer);
+            }))
+            {
+                result = await ReadResultAsync(reader, progress);
+            }
+
+            Log.Information("관리자 권한 도우미 끝: 성공 {Ok}, 취소 {Aborted}, 오류 {Error}", result?.Succeeded, result?.Aborted, result?.Error);
+            var final = FileOpWorkerProtocol.Finish(result, cancelRequested, Foldy.Core.Localization.Loc.T("ops.workerCrashed"));
+            return (AdminRun.Ran, new FileOpOutcome(final.Succeeded, final.Aborted, final.Error, null, final.Code));
+        }
+    }
+
+    /// <summary>
+    /// 관리자 도우미 쪽 (Foldy.exe --file-op-admin 파이프이름): Foldy가 만든 파이프에 붙어 작업 하나를 하고 끝난다.
+    /// 휴지통·삭제와 복사·옮기기만 하고, Foldy가 만든 모양의 파이프 이름만 받는다.
+    /// </summary>
+    public static int ServeAdmin(string? pipeName)
+    {
+        if (!FileOpWorkerProtocol.IsAdminPipeName(pipeName))
+        {
+            return 2;
+        }
+
+        using var pipe = new NamedPipeClientStream(".", pipeName!, PipeDirection.InOut, PipeOptions.Asynchronous); // 읽기와 쓰기가 서로 막지 않게
+        try
+        {
+            pipe.Connect(30_000);
+        }
+        catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
+        {
+            return 2;
+        }
+
+        var utf8 = new UTF8Encoding(false);
+        using var input = new StreamReader(pipe, utf8, false, 4096, leaveOpen: true);
+        using var output = new StreamWriter(pipe, utf8, 4096, leaveOpen: true) { AutoFlush = true };
+        return Serve(input, output, admin: true);
+    }
+
     /// <summary>
     /// 도우미 쪽 (Foldy.exe --file-op): 표준 입력 첫 줄의 작업을 하고, 진행과 결과를 표준 출력으로 보낸다.
     /// 창·로그인 확인·단일 실행 검사 없이 돈다. 돌려주는 값은 종료 코드.
@@ -151,8 +283,13 @@ public static class FileOpWorker
     {
         using var input = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
         using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
+        return Serve(input, output, admin: false);
+    }
+
+    private static int Serve(TextReader input, TextWriter output, bool admin)
+    {
         var req = FileOpWorkerProtocol.ReadRequest(input.ReadLine());
-        if (req is null || !Enum.TryParse<FileOpKind>(req.Kind, out var kind) || kind is not (FileOpKind.Recycle or FileOpKind.Delete))
+        if (req is null || !FileOpWorkerProtocol.Accepts(req, admin) || !Enum.TryParse<FileOpKind>(req.Kind, out var kind))
         {
             output.WriteLine(FileOpWorkerProtocol.WriteResult(new FileOpWorkerResult(false, false, "bad request")));
             return 2;
@@ -207,8 +344,21 @@ public static class FileOpWorker
             }
         };
 
-        var outcome = FileOperations.RunAsync(new FileOpRequest(kind, req.Sources), new IntPtr(req.Owner), progress, cts.Token).GetAwaiter().GetResult();
+        var outcome = FileOperations.RunAsync(new FileOpRequest(kind, req.Sources, req.Destination), new IntPtr(req.Owner), progress, cts.Token).GetAwaiter().GetResult();
         Send(FileOpWorkerProtocol.WriteResult(new FileOpWorkerResult(outcome.Succeeded, outcome.Aborted, outcome.Error, outcome.ErrorCode)));
         return outcome.Succeeded ? 0 : 1;
     }
+}
+
+/// <summary>관리자 도우미를 띄운 결과.</summary>
+public enum AdminRun
+{
+    /// <summary>도우미가 작업을 했다 (성공·실패는 결과에).</summary>
+    Ran,
+
+    /// <summary>Windows가 관리자 권한을 주지 않았다 (UAC [아니요], 관리자 암호를 모름 등).</summary>
+    Denied,
+
+    /// <summary>도우미가 뜨지 않았거나 붙지 않았다.</summary>
+    NotStarted,
 }

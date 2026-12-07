@@ -33,8 +33,10 @@ public sealed class WpfDispatcher(Dispatcher dispatcher) : IUiDispatcher
 /// <summary>IFileOperation 기반 파일 작업. 소유 창 핸들은 늦게 정해지므로 함수로 받는다.</summary>
 public sealed class ShellFileOperationService(Func<IntPtr> owner) : IFileOperationService
 {
-    private static FileOpResult Map(FileOpOutcome o) =>
-        o.Succeeded ? FileOpResult.Ok(o.CreatedPath) : o.Aborted ? FileOpResult.Canceled : FileOpResult.Fail(FriendlyError(o));
+    internal static FileOpResult Map(FileOpOutcome o) =>
+        o.Succeeded ? FileOpResult.Ok(o.CreatedPath)
+        : o.Aborted ? FileOpResult.Canceled
+        : FileOpResult.Fail(FriendlyError(o)) with { NeedsAdmin = FileOpErrors.Classify(o.ErrorCode) == FileOpErrorKind.AccessDenied };
 
     /// <summary>권한·사용 중·긴 경로는 Windows 글 대신 쉬운 말로 (Windows 오류 창은 띄우지 않는다, FileOpErrors).</summary>
     private static string FriendlyError(FileOpOutcome o) => FileOpErrors.Classify(o.ErrorCode) switch

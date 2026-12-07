@@ -163,4 +163,45 @@ public sealed class RunMarkerTests : IDisposable
         Assert.DoesNotContain("Recycle", previous, StringComparison.Ordinal);
         next.Stop();
     }
+
+    [Fact]
+    public void Admin_request_carries_the_destination()
+    {
+        var req = new FileOpWorkerRequest("Move", [@"C:\Program Files\Old\a.txt"], 7, @"C:\Program Files\New");
+        var back = FileOpWorkerProtocol.ReadRequest(FileOpWorkerProtocol.WriteRequest(req));
+        Assert.NotNull(back);
+        Assert.Equal(@"C:\Program Files\New", back.Destination);
+        Assert.Null(FileOpWorkerProtocol.ReadRequest(FileOpWorkerProtocol.WriteRequest(new FileOpWorkerRequest("Recycle", [@"C:\a"], 0)))!.Destination);
+    }
+
+    [Fact]
+    public void Plain_helper_only_deletes_but_admin_helper_also_copies_and_moves()
+    {
+        var recycle = new FileOpWorkerRequest("Recycle", [@"C:\a"], 0);
+        var move = new FileOpWorkerRequest("Move", [@"C:\a"], 0, @"C:\b");
+        Assert.True(FileOpWorkerProtocol.Accepts(recycle, admin: false));
+        Assert.True(FileOpWorkerProtocol.Accepts(recycle, admin: true));
+        Assert.True(FileOpWorkerProtocol.Accepts(new FileOpWorkerRequest("Delete", [@"C:\a"], 0), admin: true));
+        Assert.False(FileOpWorkerProtocol.Accepts(move, admin: false));
+        Assert.True(FileOpWorkerProtocol.Accepts(move, admin: true));
+        Assert.True(FileOpWorkerProtocol.Accepts(move with { Kind = "Copy" }, admin: true));
+        Assert.False(FileOpWorkerProtocol.Accepts(move with { Destination = null }, admin: true)); // 대상 없는 옮기기는 안 받는다
+        Assert.False(FileOpWorkerProtocol.Accepts(move with { Kind = "Rename" }, admin: true));
+        Assert.False(FileOpWorkerProtocol.Accepts(move with { Kind = "NewFolder" }, admin: true));
+    }
+
+    [Fact]
+    public void Admin_helper_only_joins_pipes_that_foldy_named()
+    {
+        var name = FileOpWorkerProtocol.NewAdminPipeName();
+        Assert.True(FileOpWorkerProtocol.IsAdminPipeName(name));
+        Assert.NotEqual(name, FileOpWorkerProtocol.NewAdminPipeName());
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName(null));
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName(""));
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName("foldy-admin-"));
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName(@"..\..\pipe\spoolss"));
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName("foldy-admin-" + new string('g', 32)));
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName("foldy-admin-" + Guid.NewGuid().ToString("N").ToUpperInvariant()));
+        Assert.False(FileOpWorkerProtocol.IsAdminPipeName("other-admin-" + Guid.NewGuid().ToString("N")));
+    }
 }
