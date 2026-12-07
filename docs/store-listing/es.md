@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.21.4
+• Si eliminar, mover o copiar un archivo necesita permiso de administrador, Foldy ahora pregunta como el Explorador en lugar de fallar, y sigue al pulsar [Continuar].
+
 1.21.3
 • Instalar una actualización es unos 4 segundos más rápido. Foldy cierra el Foldy de conexión con IA sin PowerShell.
 
@@ -104,10 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.20.0
 • La guía de uso (F1) está reescrita: lo más usado primero, con frases cortas y sencillas. Pulsa [Ver detalles] solo en lo que te interese. Al buscar en la guía también se abren las partes plegadas.
-
-1.19.0
-• Al recopilar por primera vez un disco externo, USB o tarjeta SD, Foldy muestra cuánto lleva, como "Aprox. 40% hecho". Las siguientes pasadas muestran el progreso frente a la anterior.
-• Cambiar un disco externo por otro con la misma letra ya no mezcla los archivos del primero.
 
 ## Características del producto (una por línea)
 

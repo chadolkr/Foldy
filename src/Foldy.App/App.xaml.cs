@@ -82,6 +82,14 @@ public partial class App : Application
             return;
         }
 
+        if (Array.FindIndex(e.Args, a => string.Equals(a, Foldy.Core.FileSystem.FileOpWorkerProtocol.AdminArgument, StringComparison.OrdinalIgnoreCase)) is >= 0 and var admin)
+        {
+            // Foldy가 관리자 권한으로 띄운 도우미 (UAC를 거침): Foldy가 만든 파이프로 작업 하나만 하고 끝난다 (Services/FileOpWorker.cs)
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(Services.FileOpWorker.ServeAdmin(admin + 1 < e.Args.Length ? e.Args[admin + 1] : null));
+            return;
+        }
+
         if (e.Args.Contains(Foldy.Core.FileSystem.FileOpWorkerProtocol.Argument, StringComparer.OrdinalIgnoreCase))
         {
             // Foldy가 띄운 휴지통·삭제 도우미: 창 없이 작업 하나만 하고 끝난다 (Services/FileOpWorker.cs)

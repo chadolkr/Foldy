@@ -45,6 +45,9 @@ public sealed record FileOpResult(bool Succeeded, bool Aborted, string? Error, s
     /// <summary>시작하기 전에 공간이 모자라 아무것도 하지 않음 (사용자 원칙 2026-11-22). 화면은 [공간 늘리기]·[다시 시도]를 보여 준다.</summary>
     public Foldy.Core.Space.SpaceCheck? Space { get; init; }
 
+    /// <summary>Windows가 "액세스가 거부됨"으로 막았다: 관리자 권한으로 다시 할 수 있을지 물어볼 수 있다 (1.21.4).</summary>
+    public bool NeedsAdmin { get; init; }
+
     public static FileOpResult NoSpace(Foldy.Core.Space.SpaceCheck check) => new(false, false, SpaceText.Explain(check)) { Space = check };
 }
 

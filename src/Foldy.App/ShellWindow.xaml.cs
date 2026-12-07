@@ -100,7 +100,7 @@ public partial class ShellWindow : Window, IPaneHost
         };
         Shell = new ShellViewModel(_env, new ShellServices(
             new SftpAwareFileOperationService(
-                new NativeCopyFileOperationService(
+                new AdminFileOperationService(new NativeCopyFileOperationService(
                     new ShellFileOperationService(() => OwnerHandle),
                     options: new NativeCopyFileOperationOptions
                     {
@@ -113,7 +113,7 @@ public partial class ShellWindow : Window, IPaneHost
                                 ? new Action(() => Foldy.Core.History.VersionHistory.PutBack(v))
                                 : null,
                         AfterOverwrites = () => Foldy.Core.History.VersionHistory.PrunePending(),
-                    }),
+                    }), AdminFlows.Hooks(this, () => OwnerHandle)),
                 _sftp.Provider,
                 new SftpTransferOptions { ResolveConflict = ConflictWindow.AskTransferAsync }),
             new ShellOpenFileService(),

@@ -6,8 +6,9 @@ namespace Foldy.Core.FileSystem;
 /// <summary>
 /// 도우미 프로세스(Foldy.exe --file-op)에게 넘기는 파일 작업 하나.
 /// <paramref name="Kind"/>는 FileOpKind 이름(Recycle·Delete …), <paramref name="Owner"/>는 Foldy 창 핸들(확인·UAC 창의 주인).
+/// <paramref name="Destination"/>은 복사·옮기기의 대상 폴더 (관리자 도우미만 받는다).
 /// </summary>
-public sealed record FileOpWorkerRequest(string Kind, IReadOnlyList<string> Sources, long Owner);
+public sealed record FileOpWorkerRequest(string Kind, IReadOnlyList<string> Sources, long Owner, string? Destination = null);
 
 /// <summary>도우미가 보내는 진행 한 줄.</summary>
 public sealed record FileOpWorkerProgress(long Done, long Total, string? Current);
@@ -27,6 +28,35 @@ public static class FileOpWorkerProtocol
 {
     /// <summary>Foldy.exe에 주는 인자.</summary>
     public const string Argument = "--file-op";
+
+    /// <summary>
+    /// 관리자 권한으로 띄운 도우미에게 주는 인자: <c>Foldy.exe --file-op-admin foldy-admin-…</c> (1.21.4).
+    /// runas로 띄우면 표준 입출력을 이을 수 없어, 같은 줄 약속을 Foldy가 만든 이름 있는 파이프로 주고받는다.
+    /// </summary>
+    public const string AdminArgument = "--file-op-admin";
+
+    private const string AdminPipePrefix = "foldy-admin-";
+
+    /// <summary>관리자 도우미와 주고받을 파이프 이름 (추측할 수 없게 무작위).</summary>
+    public static string NewAdminPipeName() => AdminPipePrefix + Guid.NewGuid().ToString("N");
+
+    /// <summary>
+    /// 관리자 도우미가 받아들일 파이프 이름인가. Foldy가 만든 모양(접두어 + 32자리 16진수)만 받는다:
+    /// 관리자 권한을 가진 도우미가 아무 파이프에나 붙지 않게.
+    /// </summary>
+    public static bool IsAdminPipeName(string? name) =>
+        name is { Length: 44 } && name.StartsWith(AdminPipePrefix, StringComparison.Ordinal)
+        && name[AdminPipePrefix.Length..].All(char.IsAsciiHexDigitLower);
+
+    /// <summary>
+    /// 도우미가 할 수 있는 일인가. 보통 도우미(--file-op)는 휴지통·삭제만, 관리자 도우미는 대상 폴더가 있는 복사·옮기기도.
+    /// </summary>
+    public static bool Accepts(FileOpWorkerRequest request, bool admin) => request.Kind switch
+    {
+        "Recycle" or "Delete" => true,
+        "Copy" or "Move" => admin && !string.IsNullOrEmpty(request.Destination),
+        _ => false,
+    };
 
     /// <summary>Foldy가 도우미에게 그만하라고 보내는 줄.</summary>
     public const string CancelLine = "cancel";
