@@ -28,6 +28,7 @@ public sealed partial class AnalysisTabViewModel : TabBase
     private CancellationTokenSource _cts = new();
     private AnalysisDb? _db;
     private bool _loaded;
+    private string? _currentPath;
 
     public AnalysisTabViewModel(AnalysisCoordinator coordinator, string root)
     {
@@ -214,7 +215,12 @@ public sealed partial class AnalysisTabViewModel : TabBase
         }
     }
 
-    /// <summary>최신 스냅샷을 열고, 없으면 분석을 시작한다.</summary>
+    /// <summary>
+    /// 지난 분석 결과를 먼저 보여 주고, 곧바로 바뀐 내용을 반영해 다시 분석한다. 지난 결과가 없으면 분석만 한다.
+    /// 다시 분석은 드라이브 종류에 맞는 방법으로 한다(<see cref="AnalysisCoordinator.AnalyzeAsync"/>): NTFS는 색인 서비스가 색인에서,
+    /// 서비스가 없거나 NTFS가 아니면 앱이 모아 둔 목록(변경 알림·변경 기록 반영)으로, 그것도 없으면 폴더를 직접 읽는다.
+    /// (사용자 2026-12-08: "D 드라이브를 분석한 뒤 폴더를 복사하고 다시 폴더 분석을 했는데 새로 복사한 폴더가 안 보인다")
+    /// </summary>
     public async Task OpenLatestAsync()
     {
         ErrorText = "";
@@ -223,16 +229,16 @@ public sealed partial class AnalysisTabViewModel : TabBase
         try
         {
             var set = await _coordinator.FindLatestAsync(Root, _cts.Token);
-            if (set is null)
+            if (set is not null)
             {
-                IsBusy = false;
-                await AnalyzeAsync();
-                return;
+                await LoadSnapshotAsync(set);
             }
-
-            await LoadSnapshotAsync(set);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex)
         {
             Fail(ex);
         }
@@ -240,6 +246,8 @@ public sealed partial class AnalysisTabViewModel : TabBase
         {
             IsBusy = false;
         }
+
+        await AnalyzeAsync();
     }
 
     private bool CanAnalyze() => !IsBusy;
@@ -260,8 +268,10 @@ public sealed partial class AnalysisTabViewModel : TabBase
         });
         try
         {
+            // 지난 결과를 보던 폴더는 다시 분석한 뒤에도 그대로 본다
+            var keep = HasSnapshot ? _currentPath : null;
             var set = await _coordinator.AnalyzeAsync(Root, progress, _cts.Token);
-            await LoadSnapshotAsync(set);
+            await LoadSnapshotAsync(set, keep);
         }
         catch (OperationCanceledException)
         {
@@ -294,7 +304,8 @@ public sealed partial class AnalysisTabViewModel : TabBase
     }
 
     /// <summary>스냅샷 하나를 열고 모든 목록을 채운다.</summary>
-    public async Task LoadSnapshotAsync(SnapshotSet set)
+    /// <param name="keepFolder">이 폴더가 새 결과에도 있으면 그 폴더를 연다 (다시 분석해도 보던 곳 그대로).</param>
+    public async Task LoadSnapshotAsync(SnapshotSet set, string? keepFolder = null)
     {
         ArgumentNullException.ThrowIfNull(set);
         Status = Foldy.Core.Localization.Loc.T("an.opening");
@@ -302,7 +313,7 @@ public sealed partial class AnalysisTabViewModel : TabBase
         var loaded = await WithDbAsync(set, db =>
         {
             var scan = db.Scan();
-            var start = db.FindDir(root) ?? db.RootId;
+            var start = (keepFolder is null ? null : db.FindDir(keepFolder)) ?? db.FindDir(root) ?? db.RootId;
             var r = new Loaded(
                 scan,
                 start,
@@ -476,6 +487,7 @@ public sealed partial class AnalysisTabViewModel : TabBase
         }
 
         CurrentFolderId = dirId;
+        _currentPath = r.Folder.Path;
         TreemapItems = BuildNodes(r.Folder.Alloc, r.Children);
         Breadcrumb.Clear();
         foreach (var (id, name) in r.Chain)

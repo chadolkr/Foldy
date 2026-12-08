@@ -91,7 +91,7 @@ public sealed class AnalysisCoordinator(IAnalysisSnapshotService? service, Clean
         // 색인 서비스가 없는 드라이브: 앱이 다 모아 둔 목록이 있으면 드라이브를 다시 읽지 않는다 (2026-11-23 K: 드라이브)
         // 목록이 비었거나 드라이브 사용량과 크게 다르면 쓰지 않고 직접 읽는다 (2026-11-23 K: 29GB 드라이브가 "파일 0개"로 분석됐다)
         var list = FindCrawledList(root);
-        var listRight = list is not null && await Task.Run(() => ListLooksRight(root, list, UsedSpaceOf(root), ct), ct).ConfigureAwait(false);
+        var listRight = list is not null && !list.Stale && await Task.Run(() => ListLooksRight(root, list, UsedSpaceOf(root), ct), ct).ConfigureAwait(false);
         if (list is not null && listRight)
         {
             var age = DateTime.UtcNow - list.CompletedUtc;
@@ -111,7 +111,9 @@ public sealed class AnalysisCoordinator(IAnalysisSnapshotService? service, Clean
         {
             progress?.Report(new AnalysisProgress(0, list is null
                 ? "폴더를 직접 읽는 중 (이 드라이브는 아직 다 모으지 못했습니다)…"
-                : "폴더를 직접 읽는 중 (모아 둔 목록이 드라이브에 쓴 공간과 많이 달라 쓰지 않습니다)…"));
+                : list.Stale
+                    ? "폴더를 직접 읽는 중 (바뀐 것이 너무 많아 모아 둔 목록을 다시 모으고 있습니다)…"
+                    : "폴더를 직접 읽는 중 (모아 둔 목록이 드라이브에 쓴 공간과 많이 달라 쓰지 않습니다)…"));
             await FallbackScanner.ScanAsync(root, LocalDirectory, Rules, progress, ct, PreviousFileCount(root)).ConfigureAwait(false);
         }
 

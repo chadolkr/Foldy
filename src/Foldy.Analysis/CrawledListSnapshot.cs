@@ -7,7 +7,8 @@ public readonly record struct CrawledItem(string Path, bool IsFolder, long Size,
 /// 다 모은 목록 하나. <paramref name="Read"/>는 목록 파일을 처음부터 읽어 준다(디스크가 아니라 내 PC의 목록 파일).
 /// <paramref name="CompletedUtc"/>는 그 목록을 다 모은 때.
 /// </summary>
-public sealed record CrawledList(DateTime CompletedUtc, Func<CancellationToken, IEnumerable<CrawledItem>> Read);
+/// <param name="Stale">변경 알림이 넘쳐(한 번에 아주 많이 복사·삭제) 빠진 것이 있을 수 있는 목록. 분석은 이 목록을 쓰지 않고 폴더를 직접 읽는다.</param>
+public sealed record CrawledList(DateTime CompletedUtc, Func<CancellationToken, IEnumerable<CrawledItem>> Read, bool Stale = false);
 
 /// <summary>
 /// 색인 서비스(MFT)가 다루지 않는 드라이브(네트워크·회사 보안 드라이브, FAT/exFAT, USB)를 분석할 때,

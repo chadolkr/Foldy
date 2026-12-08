@@ -107,6 +107,25 @@ public class CrawledListTests
     }
 
     [Fact]
+    public async Task List_that_missed_changes_is_not_used()
+    {
+        // 변경 알림이 넘쳐 빠진 것이 있을 수 있는 목록은 쓰지 않고 폴더를 직접 읽는다 (사용자 2026-12-08: 복사한 폴더가 분석에 안 보임)
+        using var tree = new TempDir();
+        using var outDir = new TempDir();
+        tree.File(@"copied\one.bin", 10);
+        var coordinator = new AnalysisCoordinator(null, CleanupRules.Default, outDir.Path)
+        {
+            CrawledLists = _ => new CrawledList(DateTime.UtcNow, _ => [new CrawledItem(Path.Combine(tree.Path, "old.bin"), false, 10, Old)], Stale: true),
+        };
+        var progress = new List<AnalysisProgress>();
+        var set = await coordinator.AnalyzeAsync(tree.Path, new SyncProgress(progress), Ct);
+        set.FromList.Should().BeFalse();
+        progress.Should().Contain(p => p.Message.Contains("바뀐 것이 너무 많아", StringComparison.Ordinal));
+        using var db = AnalysisDb.Open(set.Latest.DbPath);
+        db.FindDir(Path.Combine(tree.Path, "copied")).Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task Empty_list_falls_back_to_reading_folders()
     {
         using var tree = new TempDir();

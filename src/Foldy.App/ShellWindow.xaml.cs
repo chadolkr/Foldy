@@ -967,9 +967,33 @@ public partial class ShellWindow : Window, IPaneHost
         }
 
         var store = crawler.StoreFor(drive);
-        return store.CompletedUtc is { } done
-            ? new Foldy.Analysis.CrawledList(done, ct => store.ReadAll(ct).Select(e => new Foldy.Analysis.CrawledItem(e.Path, e.IsFolder, e.Size, e.ModifiedUtc)))
-            : null;
+        if (store.CompletedUtc is not { } done)
+        {
+            return null;
+        }
+
+        // 변경 알림이 넘쳐 빠진 것이 있을 수 있으면 곧 다시 모은다. 이 PC의 드라이브는 이번 분석을 폴더 직접 읽기로 정확하게,
+        // 네트워크 드라이브는 직접 읽기가 아주 느려서(회사 K: 2026-11-23) 모아 둔 목록을 그대로 쓴다
+        var stale = false;
+        if (store.MissedChanges)
+        {
+            crawler.RequestNow(drive);
+            stale = !IsNetworkDrive(drive);
+        }
+
+        return new Foldy.Analysis.CrawledList(done, ct => store.ReadAll(ct).Select(e => new Foldy.Analysis.CrawledItem(e.Path, e.IsFolder, e.Size, e.ModifiedUtc)), stale);
+    }
+
+    private static bool IsNetworkDrive(string drive)
+    {
+        try
+        {
+            return new DriveInfo(drive).DriveType == DriveType.Network;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return true;
+        }
     }
 
     /// <summary>[지금 색인하기] (사용자 2026-11-23): 색인 서비스가 다루지 않는 드라이브를 지금 다시 모은다.</summary>

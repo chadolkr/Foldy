@@ -67,6 +67,7 @@ public sealed class SlowCrawlerTests : IDisposable
 
         // Windows가 알려 준 변화: 영업 폴더째 지움 → 그 안도 빠진다. 새 파일은 더한다
         store.NoteRemoved(Path.Combine(_root, "영업"));
+        Make(@"인사\c.xlsx"); // 분석은 알림으로 더한 것의 지금 크기를 다시 본다 (없어졌으면 뺀다)
         store.NoteAdded(new CrawlEntry(Path.Combine(_root, "인사", "c.xlsx"), false, 1234, DateTime.UtcNow));
         var names = store.ReadAll().Select(e => Path.GetFileName(e.Path)).OrderBy(x => x, StringComparer.Ordinal).ToList();
         Assert.Equal(["b.hwp", "c.xlsx", "인사"], names);

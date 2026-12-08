@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.21.5
+• Al volver a abrir el análisis de carpetas, Foldy muestra primero el último resultado y enseguida vuelve a analizar, así aparecen las carpetas copiadas, movidas o eliminadas desde entonces. Usa el método adecuado para cada tipo de unidad.
+
 1.21.4
 • Si eliminar, mover o copiar un archivo necesita permiso de administrador, Foldy ahora pregunta como el Explorador en lugar de fallar, y sigue al pulsar [Continuar].
 
