@@ -33,7 +33,8 @@ public static class AnalysisSqlite
 /// <summary>
 /// 서비스(MFT 색인)가 없는 드라이브(USB, 네트워크, FAT/exFAT)나 서비스가 꺼져 있을 때 C#이 직접 열거해
 /// 같은 스키마의 DB를 %LOCALAPPDATA%\Foldy\Analysis\에 만든다 (설계서 7.3).
-/// 전용 스레드 하나를 낮은 우선순위(Lowest)로 돌려 사용자 작업을 방해하지 않는다. 심볼릭 링크·정션은 따라가지 않는다.
+/// 드라이브 종류에 맞춰 여러 폴더를 같이 읽는다(<see cref="WidthFor"/>). 일꾼 스레드는 낮은 우선순위에 디스크 순서 맨 뒤(백그라운드 모드)라
+/// 사용자 작업을 방해하지 않는다. 심볼릭 링크·정션은 따라가지 않는다.
 /// </summary>
 public static partial class FallbackScanner
 {
@@ -64,14 +65,47 @@ public static partial class FallbackScanner
         })
         {
             IsBackground = true,
-            Priority = ThreadPriority.Lowest,
+            Priority = ThreadPriority.BelowNormal,
             Name = "Foldy analysis scan",
         };
         t.Start();
         return tcs.Task;
     }
 
-    /// <summary>폴더를 깊이 우선으로 열거한다. 권한 없는 폴더는 건너뛴다.</summary>
+    /// <summary>
+    /// 폴더를 직접 읽는 일꾼 수 (사용자 2026-12-08 "병렬로 분석하는 거지?"). 모아 두기(SlowCrawler)와 같은 기준:
+    /// 이 PC의 디스크는 CPU 수까지 8개, USB·SD는 4개(2026-11-24 SD 카드 1개 9.7초 → 4개 4.5초), 네트워크는 응답을 기다리는 시간이 길어 8개.
+    /// 폴더 하나만 고르면 그 아래만 읽으므로 같은 기준이다. 시험에서 바꾼다.
+    /// </summary>
+    internal static Func<string, int> WidthFor { get; set; } = DefaultWidth;
+
+    private static int DefaultWidth(string root)
+    {
+        try
+        {
+            var drive = Path.GetPathRoot(Path.GetFullPath(root));
+            if (string.IsNullOrEmpty(drive) || drive.StartsWith(@"\\", StringComparison.Ordinal))
+            {
+                return 8; // UNC: 네트워크
+            }
+
+            return new DriveInfo(drive).DriveType switch
+            {
+                DriveType.Network => 8,
+                DriveType.Removable => 4,
+                _ => Math.Clamp(Environment.ProcessorCount, 2, 8),
+            };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return 4;
+        }
+    }
+
+    /// <summary>
+    /// 폴더를 여러 일꾼이 같이 열거한다(<see cref="WidthFor"/>). 권한 없는 폴더는 건너뛴다.
+    /// 일꾼은 폴더 하나를 읽은 뒤 결과를 한꺼번에 붙이므로, 부모 폴더는 늘 자식보다 먼저 목록에 들어간다.
+    /// </summary>
     public static SnapshotInput Enumerate(string root, IProgress<AnalysisProgress>? progress, CancellationToken ct, long expectedFiles = 0)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -94,61 +128,167 @@ public static partial class FallbackScanner
         long nextId = 2;
         var cluster = ClusterSizeOf(rootPath); // FAT/exFAT는 32KB~128KB 단위가 흔하다: 4KB로 셈하면 차지하는 공간이 작게 보인다
         var started = Environment.TickCount64;
-        var stack = new Stack<(DirectoryInfo Dir, int Index)>();
-        stack.Push((info, 0));
-        var lastReport = Environment.TickCount64;
-        while (stack.Count > 0)
-        {
-            ct.ThrowIfCancellationRequested();
-            var (dir, idx) = stack.Pop();
-            IEnumerable<FileSystemInfo> items;
-            try
-            {
-                items = dir.EnumerateFileSystemInfos("*", opts);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
-            {
-                continue;
-            }
+        var lastReport = started;
+        var gate = new object();
+        var pending = new Stack<(DirectoryInfo Dir, int Index)>(); // 깊이 우선: 읽을 폴더가 너무 많이 쌓이지 않게
+        pending.Push((info, 0));
+        var active = 0;
+        Exception? failure = null;
 
-            try
+        void Work()
+        {
+            while (true)
             {
-                foreach (var fsi in items)
+                (DirectoryInfo Dir, int Index) job;
+                lock (gate)
                 {
-                    var attrs = fsi.Attributes;
-                    if ((attrs & FileAttributes.Directory) != 0)
+                    while (pending.Count == 0 && active > 0 && failure is null && !ct.IsCancellationRequested)
                     {
-                        var child = input.Dirs.Count;
-                        input.Dirs.Add(new InputDir(nextId++, idx, fsi.Name, SafeTime(fsi), (int)attrs));
-                        // 클라우드 파일 폴더(회사 클라우드 드라이브·OneDrive)도 재분석 지점이지만 링크가 아니라 진짜 폴더라 들어간다 (2026-11-23 K: 분석이 0개였다)
-                        if ((attrs & FileAttributes.ReparsePoint) == 0 || !IsLink((DirectoryInfo)fsi))
+                        Monitor.Wait(gate, 200);
+                    }
+
+                    if (pending.Count == 0 || failure is not null || ct.IsCancellationRequested)
+                    {
+                        Monitor.PulseAll(gate);
+                        return;
+                    }
+
+                    job = pending.Pop();
+                    active++;
+                }
+
+                var dirs = new List<(DirectoryInfo Dir, InputDir Row, bool Descend)>();
+                var files = new List<(string Name, long Size, long Time, int Attrs)>();
+                try
+                {
+                    foreach (var fsi in job.Dir.EnumerateFileSystemInfos("*", opts))
+                    {
+                        var attrs = fsi.Attributes;
+                        if ((attrs & FileAttributes.Directory) != 0)
                         {
-                            stack.Push(((DirectoryInfo)fsi, child));
+                            var d = (DirectoryInfo)fsi;
+                            // 클라우드 파일 폴더(회사 클라우드 드라이브·OneDrive)도 재분석 지점이지만 링크가 아니라 진짜 폴더라 들어간다 (2026-11-23 K: 분석이 0개였다)
+                            var descend = (attrs & FileAttributes.ReparsePoint) == 0 || !IsLink(d);
+                            dirs.Add((d, new InputDir(0, job.Index, fsi.Name, SafeTime(fsi), (int)attrs), descend));
+                        }
+                        else
+                        {
+                            files.Add((fsi.Name, ((FileInfo)fsi).Length, SafeTime(fsi), (int)attrs));
                         }
                     }
-                    else
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+                {
+                    // 못 여는 폴더, 열거 중에 사라진 폴더 등: 지금까지 읽은 것만 둔다.
+                }
+                catch (Exception ex)
+                {
+                    lock (gate)
                     {
-                        var size = ((FileInfo)fsi).Length;
+                        failure ??= ex;
+                        active--;
+                        Monitor.PulseAll(gate);
+                    }
+
+                    return;
+                }
+
+                lock (gate)
+                {
+                    foreach (var (dir, row, descend) in dirs)
+                    {
+                        var child = input.Dirs.Count;
+                        input.Dirs.Add(row with { Id = nextId++ });
+                        if (descend)
+                        {
+                            pending.Push((dir, child));
+                        }
+                    }
+
+                    foreach (var (name, size, time, attrs) in files)
+                    {
                         var alloc = (size + cluster - 1) / cluster * cluster;
-                        input.Files.Add(new InputFile(nextId++, idx, fsi.Name, size, alloc, SafeTime(fsi), (int)attrs));
+                        input.Files.Add(new InputFile(nextId++, job.Index, name, size, alloc, time, attrs));
+                    }
+
+                    active--;
+                    Monitor.PulseAll(gate);
+                    var now = Environment.TickCount64;
+                    if (now - lastReport > 250)
+                    {
+                        lastReport = now;
+                        progress?.Report(ReadingProgress(input.Dirs.Count, input.Files.Count, expectedFiles, TimeSpan.FromMilliseconds(now - started)));
                     }
                 }
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // 열거 중에 사라진 폴더 등: 지금까지 읽은 것만 둔다.
-            }
+        }
 
-            if (Environment.TickCount64 - lastReport > 250)
-            {
-                lastReport = Environment.TickCount64;
-                progress?.Report(ReadingProgress(input.Dirs.Count, input.Files.Count, expectedFiles, TimeSpan.FromMilliseconds(lastReport - started)));
-            }
+        var width = Math.Clamp(WidthFor(rootPath), 1, 16);
+        var helpers = new Thread[width - 1];
+        for (var i = 0; i < helpers.Length; i++)
+        {
+            helpers[i] = new Thread(() => GiveWay(Work)) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Foldy analysis scan" };
+            helpers[i].Start();
+        }
+
+        GiveWay(Work);
+        foreach (var t in helpers)
+        {
+            t.Join();
+        }
+
+        ct.ThrowIfCancellationRequested();
+        if (failure is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
         }
 
         progress?.Report(new AnalysisProgress(0.5, $"파일 {input.Files.Count:N0}개를 읽었습니다"));
         return input;
     }
+
+    /// <summary>
+    /// 다른 프로그램에 비켜 주며 읽기 (Windows 스레드 백그라운드 모드: 디스크 순서를 맨 뒤로, CPU 순서는 원래대로).
+    /// 모아 두기(Foldy.Core GiveWay)와 같다. 아무도 안 쓰면 빠르고, 누가 같은 드라이브를 쓰면 저절로 물러난다.
+    /// </summary>
+    private static void GiveWay(Action read)
+    {
+        var on = false;
+        if (OperatingSystem.IsWindows())
+        {
+            var cpu = GetThreadPriority(GetCurrentThread());
+            on = SetThreadPriority(GetCurrentThread(), ThreadModeBackgroundBegin);
+            if (on)
+            {
+                SetThreadPriority(GetCurrentThread(), cpu);
+            }
+        }
+
+        try
+        {
+            read();
+        }
+        finally
+        {
+            if (on)
+            {
+                SetThreadPriority(GetCurrentThread(), ThreadModeBackgroundEnd);
+            }
+        }
+    }
+
+    private const int ThreadModeBackgroundBegin = 0x10000;
+    private const int ThreadModeBackgroundEnd = 0x20000;
+
+    [LibraryImport("kernel32.dll")]
+    private static partial nint GetCurrentThread();
+
+    [LibraryImport("kernel32.dll")]
+    private static partial int GetThreadPriority(nint thread);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetThreadPriority(nint thread, int priority);
 
     /// <summary>
     /// 폴더를 직접 읽는 동안의 안내. 지난번 파일 수를 알면 그 기준으로 진행률(5~50%)을, 모르면 읽은 수와 지난 시간만 보인다
