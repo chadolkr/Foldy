@@ -68,6 +68,23 @@ public sealed class CrawlStore(string file)
         }
     }
 
+    // 내용(크기·시각)만 바뀐 파일. 알림 처리는 빨라야 해서(느리면 알림이 넘친다) 위치만 적고, 분석이 읽을 때 지금 크기를 본다.
+    private readonly HashSet<string> _changed = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Windows가 알려 준 변화: 이미 있던 파일의 내용이 바뀌었다(덮어쓰기 복사·저장). 크기는 분석이 읽을 때 다시 본다
+    /// (사용자 2026-12-08: "파일이 변경되었을 경우도 반영된 거지?").
+    /// </summary>
+    public void NoteChanged(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        lock (_delta)
+        {
+            _changed.Add(path);
+            _seqOf[path] = ++_seq;
+        }
+    }
+
     /// <summary>Windows가 알려 준 변화: 지워지거나 다른 이름으로 바뀐 것.</summary>
     public void NoteRemoved(string path)
     {
@@ -97,6 +114,12 @@ public sealed class CrawlStore(string file)
                 _added.Remove(k);
                 _added[to] = e with { Path = to };
                 _seqOf[to] = seq;
+            }
+
+            foreach (var k in _changed.Where(k => IsUnder(k, oldPath)).ToList())
+            {
+                _changed.Remove(k);
+                _changed.Add(now.Path + k[oldPath.Length..]);
             }
 
             _removed.RemoveWhere(r => IsUnder(r, now.Path));
@@ -145,6 +168,7 @@ public sealed class CrawlStore(string file)
                 _added.Clear();
                 _removed.Clear();
                 _renamed.Clear();
+                _changed.Clear();
                 _seqOf.Clear();
                 return;
             }
@@ -154,6 +178,7 @@ public sealed class CrawlStore(string file)
                 _seqOf.Remove(k);
                 _added.Remove(k);
                 _removed.Remove(k);
+                _changed.Remove(k);
             }
 
             _renamed.RemoveAll(r => r.Seq <= since);
@@ -380,11 +405,13 @@ public sealed class CrawlStore(string file)
         List<CrawlEntry> added;
         string[] removed;
         (string From, string To, long Seq)[] renamed;
+        HashSet<string> changed;
         lock (_delta)
         {
             added = [.. _added.Values];
             removed = [.. _removed];
             renamed = [.. _renamed];
+            changed = new HashSet<string>(_changed, StringComparer.OrdinalIgnoreCase);
         }
 
         bool Gone(string path)
@@ -434,6 +461,16 @@ public sealed class CrawlStore(string file)
 
                 if (!addedPaths.Contains(e.Path) && (removed.Length == 0 || !Gone(e.Path)))
                 {
+                    if (changed.Count > 0 && changed.Contains(e.Path))
+                    {
+                        if (Fresh(e) is { } now)
+                        {
+                            yield return now;
+                        }
+
+                        continue;
+                    }
+
                     yield return e;
                 }
             }
@@ -1053,7 +1090,12 @@ public sealed class SlowCrawler : IDisposable
         try
         {
             var store = StoreFor(root);
-            var w = new FileSystemWatcher(root) { IncludeSubdirectories = true, InternalBufferSize = 64 * 1024, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName };
+            var w = new FileSystemWatcher(root)
+            {
+                IncludeSubdirectories = true,
+                InternalBufferSize = 64 * 1024,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size | NotifyFilters.LastWrite,
+            };
             void Added(string path)
             {
                 try
@@ -1069,6 +1111,7 @@ public sealed class SlowCrawler : IDisposable
 
             w.Created += (_, e) => Added(e.FullPath);
             w.Deleted += (_, e) => store.NoteRemoved(e.FullPath);
+            w.Changed += (_, e) => store.NoteChanged(e.FullPath); // 덮어쓰기·저장으로 크기만 바뀐 것 (위치만 적는다, 빠르게)
             w.Renamed += (_, e) =>
             {
                 try

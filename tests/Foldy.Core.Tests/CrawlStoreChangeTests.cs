@@ -69,6 +69,24 @@ public sealed class CrawlStoreChangeTests : IDisposable
     }
 
     [Fact]
+    public void Overwritten_file_shows_its_new_size_and_deleted_folder_is_gone()
+    {
+        // 덮어쓰기 복사·저장으로 크기만 바뀐 파일, 그리고 통째로 지운 폴더 (사용자 2026-12-08: "삭제하거나 파일이 변경된 경우도?")
+        var doc = Make(@"a\doc.bin", 10);
+        Make(@"del\x\y.txt");
+        using var c = new SlowCrawler(_store, () => [_root]);
+        var store = Crawled(c);
+        File.WriteAllBytes(doc, new byte[7000]);
+        store.NoteChanged(doc);
+        Directory.Delete(Path.Combine(_root, "del"), recursive: true);
+        store.NoteRemoved(Path.Combine(_root, "del"));
+
+        var all = store.ReadAll().ToList();
+        Assert.Equal(7000, all.Single(e => e.Path == doc).Size);
+        Assert.DoesNotContain(all, e => e.Path.StartsWith(Path.Combine(_root, "del"), StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Moved_folder_keeps_what_was_inside_it()
     {
         // 같은 드라이브 안에서 폴더를 옮기면 Windows는 그 폴더 하나의 이름 바뀜만 알려 준다
