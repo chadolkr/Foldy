@@ -21,6 +21,42 @@ public sealed class CrawlStore(string file)
     private readonly HashSet<string> _removed = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _delta = new();
 
+    // 변화마다 차례 번호. 다 모은 목록으로 바꿔 넣을 때 모으기 시작한 뒤의 변화는 남긴다(모으는 사이 복사한 것이 빠지지 않게).
+    private readonly Dictionary<string, long> _seqOf = new(StringComparer.OrdinalIgnoreCase);
+    private long _seq;
+
+    private long _overflowSeq;
+
+    /// <summary>변경 알림이 넘쳐(한 번에 아주 많이 복사·삭제) 빠진 변화가 있을 수 있다. 그 뒤에 시작한 모으기가 끝나면 풀린다.</summary>
+    public bool MissedChanges
+    {
+        get
+        {
+            lock (_delta)
+            {
+                return _overflowSeq > 0;
+            }
+        }
+    }
+
+    /// <summary>변경 알림이 넘쳤거나 끊겼다 (<see cref="MissedChanges"/>).</summary>
+    public void NoteOverflow()
+    {
+        lock (_delta)
+        {
+            _overflowSeq = ++_seq;
+        }
+    }
+
+    /// <summary>지금까지 알려 온 변화의 차례 번호. 모으기를 시작할 때 적어 두었다가 <see cref="Replace"/>에 넘긴다.</summary>
+    internal long DeltaMark()
+    {
+        lock (_delta)
+        {
+            return _seq;
+        }
+    }
+
     /// <summary>Windows가 알려 준 변화: 새로 생기거나 이름이 바뀐 것 (다음에 다 모을 때까지 메모리에).</summary>
     public void NoteAdded(CrawlEntry e)
     {
@@ -28,6 +64,24 @@ public sealed class CrawlStore(string file)
         {
             _added[e.Path] = e;
             _removed.Remove(e.Path);
+            _seqOf[e.Path] = ++_seq;
+        }
+    }
+
+    // 내용(크기·시각)만 바뀐 파일. 알림 처리는 빨라야 해서(느리면 알림이 넘친다) 위치만 적고, 분석이 읽을 때 지금 크기를 본다.
+    private readonly HashSet<string> _changed = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Windows가 알려 준 변화: 이미 있던 파일의 내용이 바뀌었다(덮어쓰기 복사·저장). 크기는 분석이 읽을 때 다시 본다
+    /// (사용자 2026-12-08: "파일이 변경되었을 경우도 반영된 거지?").
+    /// </summary>
+    public void NoteChanged(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        lock (_delta)
+        {
+            _changed.Add(path);
+            _seqOf[path] = ++_seq;
         }
     }
 
@@ -38,16 +92,96 @@ public sealed class CrawlStore(string file)
         {
             _added.Remove(path);
             _removed.Add(path);
+            _seqOf[path] = ++_seq;
         }
     }
 
-    /// <summary>다 모은 목록으로 바꿔 넣었으면 메모리의 변화는 버린다 (새 목록에 이미 들어 있다).</summary>
-    internal void ClearDelta()
+    /// <summary>
+    /// Windows가 알려 준 변화: 폴더나 파일의 이름이 바뀌었거나 같은 드라이브 안에서 옮겨졌다.
+    /// 폴더를 옮기면 알림은 그 폴더 하나만 오므로, 목록에 있던 그 안의 것들도 새 위치로 옮겨 보이게 한다
+    /// (예전에는 옛 위치를 지운 것으로만 보아 옮긴 폴더 안이 분석에서 빠졌다, 2026-12-08).
+    /// </summary>
+    public void NoteRenamed(string oldPath, CrawlEntry now)
+    {
+        ArgumentNullException.ThrowIfNull(oldPath);
+        lock (_delta)
+        {
+            var seq = ++_seq;
+            foreach (var k in _added.Keys.Where(k => IsUnder(k, oldPath)).ToList())
+            {
+                var e = _added[k];
+                var to = now.Path + k[oldPath.Length..];
+                _added.Remove(k);
+                _added[to] = e with { Path = to };
+                _seqOf[to] = seq;
+            }
+
+            foreach (var k in _changed.Where(k => IsUnder(k, oldPath)).ToList())
+            {
+                _changed.Remove(k);
+                _changed.Add(now.Path + k[oldPath.Length..]);
+            }
+
+            _removed.RemoveWhere(r => IsUnder(r, now.Path));
+            _removed.Add(oldPath); // 찾기에서 옛 이름이 보이지 않게
+            _renamed.Add((oldPath, now.Path, seq));
+            _added[now.Path] = now;
+            _seqOf[oldPath] = seq;
+            _seqOf[now.Path] = seq;
+        }
+    }
+
+    private readonly List<(string From, string To, long Seq)> _renamed = [];
+
+    private static bool IsUnder(string path, string folder) =>
+        path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && (path.Length == folder.Length || path[folder.Length] == '\\');
+
+    /// <summary>목록에 적힌 위치를 그 뒤에 알려 온 이름 바꾸기·옮기기대로 고친다 (차례대로).</summary>
+    private static string Moved(string path, (string From, string To, long Seq)[] renamed)
+    {
+        foreach (var (from, to, _) in renamed)
+        {
+            if (IsUnder(path, from))
+            {
+                path = to + path[from.Length..];
+            }
+        }
+
+        return path;
+    }
+
+    /// <summary>
+    /// 다 모은 목록으로 바꿔 넣었으면 메모리의 변화는 버린다 (새 목록에 이미 들어 있다).
+    /// <paramref name="since"/>를 주면 그 뒤(모으는 사이)에 알려 온 변화는 남긴다: 이미 읽고 지나간 폴더에 복사한 것은 새 목록에 없다.
+    /// </summary>
+    internal void ClearDelta(long since = long.MaxValue)
     {
         lock (_delta)
         {
-            _added.Clear();
-            _removed.Clear();
+            if (_overflowSeq <= since)
+            {
+                _overflowSeq = 0;
+            }
+
+            if (since >= _seq)
+            {
+                _added.Clear();
+                _removed.Clear();
+                _renamed.Clear();
+                _changed.Clear();
+                _seqOf.Clear();
+                return;
+            }
+
+            foreach (var k in _seqOf.Where(x => x.Value <= since).Select(x => x.Key).ToList())
+            {
+                _seqOf.Remove(k);
+                _added.Remove(k);
+                _removed.Remove(k);
+                _changed.Remove(k);
+            }
+
+            _renamed.RemoveAll(r => r.Seq <= since);
         }
     }
 
@@ -72,10 +206,12 @@ public sealed class CrawlStore(string file)
         var found = 0;
         List<CrawlEntry> added;
         HashSet<string> removed;
+        (string From, string To, long Seq)[] renamed;
         lock (_delta)
         {
             added = [.. _added.Values];
             removed = [.. _removed];
+            renamed = [.. _renamed];
         }
 
         var words = query.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -100,8 +236,10 @@ public sealed class CrawlStore(string file)
             }
 
             var hits = f == FilePath && ReadyIndex() is { } ix ? SearchIndex(ix, query, ct) : SearchFile(f, query, ct);
-            foreach (var e in hits)
+            foreach (var hit in hits)
             {
+                // 옮긴 폴더 안의 것은 새 위치로 보인다
+                var e = renamed.Length > 0 && !removed.Contains(hit.Path) ? hit with { Path = Moved(hit.Path, renamed) } : hit;
                 if (seen.Add(e.Path))
                 {
                     yield return e;
@@ -266,17 +404,21 @@ public sealed class CrawlStore(string file)
     {
         List<CrawlEntry> added;
         string[] removed;
+        (string From, string To, long Seq)[] renamed;
+        HashSet<string> changed;
         lock (_delta)
         {
             added = [.. _added.Values];
             removed = [.. _removed];
+            renamed = [.. _renamed];
+            changed = new HashSet<string>(_changed, StringComparer.OrdinalIgnoreCase);
         }
 
         bool Gone(string path)
         {
             foreach (var r in removed)
             {
-                if (path.StartsWith(r, StringComparison.OrdinalIgnoreCase) && (path.Length == r.Length || path[r.Length] == '\\'))
+                if (IsUnder(path, r))
                 {
                     return true;
                 }
@@ -307,8 +449,28 @@ public sealed class CrawlStore(string file)
                     ct.ThrowIfCancellationRequested();
                 }
 
-                if (Parse(line) is { } e && !addedPaths.Contains(e.Path) && (removed.Length == 0 || !Gone(e.Path)))
+                if (Parse(line) is not { } e)
                 {
+                    continue;
+                }
+
+                if (renamed.Length > 0)
+                {
+                    e = e with { Path = Moved(e.Path, renamed) };
+                }
+
+                if (!addedPaths.Contains(e.Path) && (removed.Length == 0 || !Gone(e.Path)))
+                {
+                    if (changed.Count > 0 && changed.Contains(e.Path))
+                    {
+                        if (Fresh(e) is { } now)
+                        {
+                            yield return now;
+                        }
+
+                        continue;
+                    }
+
                     yield return e;
                 }
             }
@@ -316,10 +478,32 @@ public sealed class CrawlStore(string file)
 
         foreach (var a in added)
         {
-            if (removed.Length == 0 || !Gone(a.Path))
+            if ((removed.Length == 0 || !Gone(a.Path)) && Fresh(a) is { } now)
             {
-                yield return a;
+                yield return now;
             }
+        }
+    }
+
+    /// <summary>
+    /// 알림으로 더한 항목의 지금 크기·시각. 복사하는 동안 "생겼다"는 알림이 먼저 와서 크기가 0으로 적혀 있을 수 있다
+    /// (사용자 2026-12-08: 복사한 뒤 분석에 새 폴더가 안 보임). 그 사이 없어졌으면 null.
+    /// </summary>
+    private static CrawlEntry? Fresh(CrawlEntry e)
+    {
+        try
+        {
+            if (e.IsFolder)
+            {
+                return Directory.Exists(e.Path) ? e : null;
+            }
+
+            var f = new FileInfo(e.Path);
+            return f.Exists ? e with { Size = f.Length, ModifiedUtc = f.LastWriteTimeUtc } : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return e;
         }
     }
 
@@ -357,11 +541,11 @@ public sealed class CrawlStore(string file)
     }
 
     /// <summary>다 모은 목록을 한 번에 바꿔 넣는다 (찾는 도중이어도 안전하게).</summary>
-    internal void Replace(string tempFile, long count)
+    internal void Replace(string tempFile, long count, long since = long.MaxValue)
     {
         File.Move(tempFile, FilePath, overwrite: true);
         Count = count;
-        ClearDelta();
+        ClearDelta(since);
         if (Volatile.Read(ref _index) is not null)
         {
             StartIndex(); // 찾기에 쓰던 색인이면 새 목록으로 바로 다시 만든다 (모으기만 하는 Foldy는 만들지 않는다)
@@ -906,7 +1090,12 @@ public sealed class SlowCrawler : IDisposable
         try
         {
             var store = StoreFor(root);
-            var w = new FileSystemWatcher(root) { IncludeSubdirectories = true, InternalBufferSize = 64 * 1024, NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName };
+            var w = new FileSystemWatcher(root)
+            {
+                IncludeSubdirectories = true,
+                InternalBufferSize = 64 * 1024,
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size | NotifyFilters.LastWrite,
+            };
             void Added(string path)
             {
                 try
@@ -922,12 +1111,25 @@ public sealed class SlowCrawler : IDisposable
 
             w.Created += (_, e) => Added(e.FullPath);
             w.Deleted += (_, e) => store.NoteRemoved(e.FullPath);
+            w.Changed += (_, e) => store.NoteChanged(e.FullPath); // 덮어쓰기·저장으로 크기만 바뀐 것 (위치만 적는다, 빠르게)
             w.Renamed += (_, e) =>
             {
-                store.NoteRemoved(e.OldFullPath);
-                Added(e.FullPath);
+                try
+                {
+                    var info = new FileInfo(e.FullPath);
+                    var isDir = (info.Attributes & FileAttributes.Directory) != 0;
+                    store.NoteRenamed(e.OldFullPath, new CrawlEntry(e.FullPath, isDir, isDir ? 0 : info.Length, info.LastWriteTimeUtc));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    store.NoteRemoved(e.OldFullPath);
+                }
             };
-            w.Error += (_, _) => MarkDirty(root); // 알림이 넘치거나 끊기면(SMB·Google Drive에서 생길 수 있다) 곧 다시 모아 메운다
+            w.Error += (_, _) =>
+            {
+                store.NoteOverflow();
+                MarkDirty(root);
+            }; // 알림이 넘치거나 끊기면(SMB·Google Drive에서 생길 수 있다) 곧 다시 모아 메운다
             w.EnableRaisingEvents = true;
             lock (_gate)
             {
@@ -1487,6 +1689,7 @@ public sealed class SlowCrawler : IDisposable
     {
         var root = Root(drive);
         var store = StoreFor(root);
+        var deltaMark = store.DeltaMark(); // 이 뒤에 알려 온 변화는 새 목록에 없을 수 있어 남긴다
         var temp = store.FilePath + ".part";
         var idxPath = store.FilePath + ".idx";
         var idxTemp = idxPath + ".part";
@@ -1799,7 +2002,7 @@ public sealed class SlowCrawler : IDisposable
                 }
 
                 SaveIndex(idxTemp, new IndexFile(pass, marks, tc, tm, Signal(root)));
-                store.Replace(temp, found);
+                store.Replace(temp, found, deltaMark);
                 File.Move(idxTemp, idxPath, overwrite: true);
                 TryDelete(marksPath);
                 TryDelete(resumePath);

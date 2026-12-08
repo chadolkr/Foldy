@@ -49,7 +49,7 @@ public class ViewModelTests
         await vm.OpenLatestAsync();
         vm.ErrorText.Should().BeEmpty();
         vm.HasSnapshot.Should().BeTrue();
-        svc.Builds.Should().Be(0, "스냅샷이 있으면 새로 분석하지 않는다");
+        svc.Builds.Should().Be(1, "지난 결과를 먼저 보여 주고 바뀐 내용을 반영해 다시 분석한다 (사용자 2026-12-08)");
         vm.ScanText.Should().Contain("빠른 찾기 도우미");
         vm.TopFiles[0].Name.Should().Be("movie.mp4");
         vm.TopFolders.Should().NotBeEmpty();
@@ -153,6 +153,28 @@ public class ViewModelTests
         await vm2.OpenLatestAsync();
         vm2.HasError.Should().BeTrue();
         vm2.HasSnapshot.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Opening_analysis_again_shows_folders_copied_since_last_time()
+    {
+        // 사용자 2026-12-08: "D 드라이브를 폴더 분석한 뒤 다른 폴더와 파일을 복사했다. 다시 폴더 분석을 했는데 새로 복사한 폴더가 안 보인다"
+        using var tree = new TempDir();
+        using var outDir = new TempDir();
+        tree.File(@"old\a.bin", 10);
+        var coordinator = new AnalysisCoordinator(null, CleanupRules.Default, outDir.Path);
+        var vm = new AnalysisTabViewModel(coordinator, tree.Path);
+        await vm.OpenLatestAsync();
+        vm.TopFolders.Should().NotContain(f => f.Path.EndsWith("copied", StringComparison.OrdinalIgnoreCase));
+        vm.Close();
+
+        tree.File(@"copied\b.bin", 20_000);
+        var again = new AnalysisTabViewModel(coordinator, tree.Path);
+        await again.OpenLatestAsync();
+        again.ErrorText.Should().BeEmpty();
+        again.TopFolders.Should().Contain(f => f.Path.EndsWith("copied", StringComparison.OrdinalIgnoreCase), "다시 열면 바뀐 내용으로 다시 분석한다");
+        again.PreviousSnapshots.Should().NotBeEmpty("지난 결과와 비교할 수 있다");
+        again.Close();
     }
 
     [Fact]

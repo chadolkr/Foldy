@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.21.5
+• Opening Folder analysis again now shows the last result first, then analyzes again right away so folders you copied, moved or deleted since then show up. Foldy uses the right method for each kind of drive.
+
 1.21.4
 • When deleting, moving or copying a file needs administrator permission, Foldy now asks like File Explorer instead of failing, and carries on when you press [Continue].
 

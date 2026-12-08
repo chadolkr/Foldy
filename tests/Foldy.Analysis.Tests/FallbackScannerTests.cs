@@ -81,6 +81,51 @@ public class FallbackScannerTests
     }
 
     [Fact]
+    public void Reading_with_several_workers_finds_the_same_tree()
+    {
+        // 폴더를 직접 읽을 때 여러 폴더를 같이 읽는다 (사용자 2026-12-08 "병렬로 분석하는 거지?"). 일꾼 수와 상관없이 결과가 같아야 한다
+        using var tree = new TempDir();
+        for (var i = 0; i < 30; i++)
+        {
+            tree.File($@"d{i % 5}\s{i}\f{i}.bin", 100 + i);
+        }
+
+        tree.File("top.txt", 1);
+        Assert.InRange(FallbackScanner.WidthFor(tree.Path), 2, 8); // 이 PC의 디스크는 2~8개
+
+        (int Dirs, int Files, long Bytes, string[] Paths) Read(int width)
+        {
+            var before = FallbackScanner.WidthFor;
+            FallbackScanner.WidthFor = _ => width;
+            try
+            {
+                var input = FallbackScanner.Enumerate(tree.Path, null, Ct);
+                for (var i = 1; i < input.Dirs.Count; i++)
+                {
+                    input.Dirs[i].Parent.Should().BeLessThan(i, "부모 폴더는 자식보다 먼저 들어간다");
+                }
+
+                string PathOf(int d) => d == 0 ? "" : PathOf(input.Dirs[d].Parent) + "\\" + input.Dirs[d].Name;
+                var paths = input.Files.Select(f => PathOf(f.Dir) + "\\" + f.Name).Order(StringComparer.Ordinal).ToArray();
+                return (input.Dirs.Count, input.Files.Count, input.Files.Sum(f => f.Size), paths);
+            }
+            finally
+            {
+                FallbackScanner.WidthFor = before;
+            }
+        }
+
+        var one = Read(1);
+        var many = Read(8);
+        one.Dirs.Should().Be(36); // 루트 + d0~d4 + s0~s29
+        one.Files.Should().Be(31);
+        many.Dirs.Should().Be(one.Dirs);
+        many.Files.Should().Be(one.Files);
+        many.Bytes.Should().Be(one.Bytes);
+        many.Paths.Should().Equal(one.Paths);
+    }
+
+    [Fact]
     public void Missing_root_throws() =>
         FluentActions.Invoking(() => FallbackScanner.Enumerate(Path.Combine(Path.GetTempPath(), "foldy-none-" + Guid.NewGuid().ToString("N")), null, CancellationToken.None))
             .Should().Throw<DirectoryNotFoundException>();
