@@ -120,8 +120,10 @@ public sealed class FileOpWorkerTests
             await server.WaitForConnectionAsync(timeout.Token);
             var utf8 = new UTF8Encoding(false);
             using var reader = new StreamReader(server, utf8, false, 4096, leaveOpen: true);
-            using var writer = new StreamWriter(server, utf8, 4096, leaveOpen: true) { AutoFlush = true };
-            await writer.WriteLineAsync(FileOpWorkerProtocol.WriteRequest(new FileOpWorkerRequest("Move", [file], 0, dest)));
+            // StreamWriter를 쓰지 않는다: 도우미가 끝나 파이프가 닫힌 뒤 StreamWriter.Dispose가 Flush하다 "Pipe is broken"으로
+            // 시험이 가끔 실패했다 (v1.22.0 릴리스 빌드). 요청 한 줄만 바로 써 보낸다.
+            await server.WriteAsync(utf8.GetBytes(FileOpWorkerProtocol.WriteRequest(new FileOpWorkerRequest("Move", [file], 0, dest)) + "\n"), timeout.Token);
+            await server.FlushAsync(timeout.Token);
             FileOpWorkerResult? result = null;
             while (await reader.ReadLineAsync(timeout.Token) is { } line)
             {
