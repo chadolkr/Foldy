@@ -9,7 +9,7 @@ namespace Foldy.UiTests;
 /// 진짜 마우스로 파일을 위치 줄의 위 폴더 이름 위에 놓으면 그 폴더로 옮겨진다 (같은 드라이브라 옮기기).
 /// </summary>
 [Collection("ui")]
-public sealed class DropOnFolderTests
+public sealed partial class DropOnFolderTests
 {
     [Fact]
     public void Dropping_a_file_on_a_parent_folder_in_the_location_bar_moves_it_there()
@@ -68,12 +68,18 @@ public sealed class DropOnFolderTests
             Mouse.Up(MouseButton.Left);
             Wait.UntilInputIsProcessed();
 
-            Retry.WhileFalse(() => File.Exists(Path.Combine(root, "a.txt")), TimeSpan.FromSeconds(10), ignoreException: true).Result
-                .Should().BeTrue("위치 줄의 위 폴더에 놓으면 그 폴더로 옮겨져야 한다\n" + FoldyApp.LogTail(app.DataDir));
+            var moved = Retry.WhileFalse(() => File.Exists(Path.Combine(root, "a.txt")), TimeSpan.FromSeconds(10), ignoreException: true).Result;
+            moved.Should().BeTrue("위치 줄의 위 폴더에 놓으면 그 폴더로 옮겨져야 한다\n" + (moved ? "" : Diagnose(app, target, root, sub)) + FoldyApp.LogTail(app.DataDir));
             File.Exists(Path.Combine(sub, "a.txt")).Should().BeFalse("같은 드라이브라 복사가 아니라 옮기기");
         }
         finally
         {
+            // 끌기가 남아 있으면 다음 화면 시험까지 망가지지 않게 끝낸다
+            if ((GetAsyncKeyState(0x01) & 0x8000) != 0)
+            {
+                Mouse.Up(MouseButton.Left);
+            }
+
             try
             {
                 Directory.Delete(root, true);
@@ -83,4 +89,44 @@ public sealed class DropOnFolderTests
             }
         }
     }
+
+    /// <summary>진단: 놓은 자리에 무엇이 있었는지, 마우스·키가 눌린 채인지, 화면 글자, 폴더 안.</summary>
+    private static string Diagnose(FoldyApp app, System.Drawing.Point at, string root, string sub)
+    {
+        var sb = new System.Text.StringBuilder("[진단] 놓은 자리: ");
+        try
+        {
+            var depth = 0;
+            for (var el = app.Automation.FromPoint(at); el is not null && depth < 8; el = el.Parent, depth++)
+            {
+                sb.Append(el.ControlType).Append(':').Append(el.Name).Append(':').Append(el.ClassName).Append(" < ");
+            }
+        }
+        catch (Exception ex)
+        {
+            sb.Append(ex.GetType().Name);
+        }
+
+        sb.Append("\n왼쪽 단추 눌림=").Append((GetAsyncKeyState(0x01) & 0x8000) != 0)
+          .Append(" Shift=").Append((GetAsyncKeyState(0x10) & 0x8000) != 0)
+          .Append(" Ctrl=").Append((GetAsyncKeyState(0x11) & 0x8000) != 0);
+        sb.Append("\nFoldy 프로세스: ").Append(string.Join(", ", System.Diagnostics.Process.GetProcessesByName("Foldy").Select(p => p.Id + "(" + p.MainWindowTitle + ")")));
+        sb.Append("\nroot: ").Append(string.Join(", ", Directory.GetFileSystemEntries(root).Select(Path.GetFileName)));
+        sb.Append("\nsub: ").Append(string.Join(", ", Directory.GetFileSystemEntries(sub).Select(Path.GetFileName)));
+        try
+        {
+            var texts = app.Main.FindAllDescendants(app.By.ByControlType(FlaUI.Core.Definitions.ControlType.Text))
+                .Select(t => t.Name).Where(n => !string.IsNullOrWhiteSpace(n)).Take(60);
+            sb.Append("\n화면 글자: ").Append(string.Join(" | ", texts));
+        }
+        catch (Exception ex)
+        {
+            sb.Append(ex.GetType().Name);
+        }
+
+        return sb.Append('\n').ToString();
+    }
+
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    private static partial short GetAsyncKeyState(int vKey);
 }
