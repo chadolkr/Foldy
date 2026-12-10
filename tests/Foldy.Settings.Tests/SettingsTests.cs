@@ -316,7 +316,7 @@ public class SettingsViewModelTests
     public void Keybinding_edit_shows_conflict_and_reset_clears_it()
     {
         var vm = new SettingsViewModel(new AppSettings());
-        vm.TrySetGesture("file.move", "F5").Should().BeTrue();
+        vm.TrySetGesture("file.move", "Ctrl+Shift+F5").Should().BeTrue();
         var move = vm.KeyBindings.Single(k => k.Id == "file.move");
         var copy = vm.KeyBindings.Single(k => k.Id == "file.copy");
         move.IsOverridden.Should().BeTrue();
