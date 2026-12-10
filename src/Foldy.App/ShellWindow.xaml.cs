@@ -1603,10 +1603,21 @@ public partial class ShellWindow : Window, IPaneHost
             _commands.Add(new PaletteCommand(id, title, gesture ?? Gesture(key, mods), run, key, mods, inText));
 
         var activeTab = () => Shell.ActivePane.ActiveFolder;
-        Add("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), () => _ = Shell.CopyToOtherAsync(), Key.F5);
+        // 한쪽 창만 크게 볼 때 F5는 탐색기처럼 새로 고침 (안 보이는 창으로 복사하지 않게, 1.23.0). 두 창이면 반대쪽으로 복사.
+        Add("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), () =>
+        {
+            if (_singlePane is not null)
+            {
+                _ = activeTab()?.RefreshAsync();
+            }
+            else
+            {
+                _ = Shell.CopyToOtherAsync();
+            }
+        }, Key.F5);
         Add("file.move", Foldy.Core.Localization.Loc.T("cmd.moveOther"), () => _ = Shell.MoveToOtherAsync(), Key.F6);
         Add("file.newFolder", Foldy.Core.Localization.Loc.T("cmd.newFolder"), NewFolder, Key.F7);
-        Add("folder.fromTemplate", Foldy.Core.Localization.Loc.T("sw.c.fromTemplate"), NewFromTemplate, Key.N, ModifierKeys.Control | ModifierKeys.Shift);
+        Add("folder.fromTemplate", Foldy.Core.Localization.Loc.T("sw.c.fromTemplate"), NewFromTemplate, Key.T, ModifierKeys.Control | ModifierKeys.Shift);
         Add("folder.wizard", Foldy.Core.Localization.Loc.T("sw.c.wizard"), OpenWizard);
         Add("folder.organize", Foldy.Core.Localization.Loc.T("sw.c.organize"), () => OpenOrganize(Shell.ActivePane.ActiveFolder?.Path));
         Add("folder.description", Foldy.Core.Localization.Loc.T("sw.c.editDescription"), EditDescription);
@@ -1727,7 +1738,7 @@ public partial class ShellWindow : Window, IPaneHost
                 Shell.Hint(Foldy.Core.Localization.Loc.T("sw.c.versionsNeed"));
             }
         });
-        Add("tag.done", Foldy.Core.Localization.Loc.T("sw.c.done"), () => ActiveView.ToggleTag(Foldy.Core.Tags.FileTags.Default), gesture: "Ctrl+D");
+        Add("tag.done", Foldy.Core.Localization.Loc.T("sw.c.done"), () => ActiveView.ToggleTag(Foldy.Core.Tags.FileTags.Default), gesture: "Ctrl+Shift+D");
         foreach (var t in Foldy.Core.Tags.FileTags.Builtin.Skip(1))
         {
             Add("tag." + t.Name, Foldy.Core.Localization.Loc.F("sw.tag.toggle", Foldy.Core.Tags.FileTags.DisplayName(t.Name)), () => ActiveView.ToggleTag(t.Name));
@@ -1771,6 +1782,16 @@ public partial class ShellWindow : Window, IPaneHost
         Add("app.about", Foldy.Core.Localization.Loc.T("sw.c.about"), ShowAbout);
         Add("app.checkUpdate", Foldy.Core.Localization.Loc.T("cmd.update"), CheckUpdateNow);
         ApplyKeyMap();
+        AddExplorerHabits();
+    }
+
+    /// <summary>
+    /// 탐색기에 익은 손을 위한 두 번째 단축키 (1.23.0). 같은 이름이라 명령 팔레트·기능 찾기에는 한 번만 보이고,
+    /// 맨 뒤에 붙여서 사용자가 이 키를 다른 명령에 정했으면 그쪽이 먼저다.
+    /// </summary>
+    private void AddExplorerHabits()
+    {
+        _commands.Add(new PaletteCommand("file.newFolder.explorer", Foldy.Core.Localization.Loc.T("cmd.newFolder"), "Ctrl+Shift+N", NewFolder, Key.N, ModifierKeys.Control | ModifierKeys.Shift));
     }
 
     /// <summary>keymap.json의 재지정을 명령 단축키에 반영한다. KeyMap이 모르는 명령은 기본값 그대로.</summary>

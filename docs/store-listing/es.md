@@ -90,6 +90,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 ## Novedades de esta versión
 
 
+1.23.0
+• Los atajos del Explorador funcionan igual: Ctrl+Mayús+N crea una carpeta, Ctrl+D envía a la Papelera y, con un solo panel a la vista, F5 actualiza. Crear carpetas con una plantilla pasa a Ctrl+Mayús+T y Marcar como hecho a Ctrl+Mayús+D.
+
 1.22.1
 • Las copias en la misma carpeta funcionan igual que en el Explorador: arrastra con Ctrl a la misma carpeta o usa Ctrl+C y Ctrl+V para obtener 'Informe - copia.docx'. El nombre lo pone Windows. También con varios elementos y carpetas.
 
@@ -107,10 +110,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.21.1
 • Arrastra desde un hueco vacío de la lista para seleccionar varios archivos con un recuadro. Con Ctrl o Mayús se añaden; la lista se desplaza sola en el borde.
-
-1.21.0
-• Copia la ruta completa de archivos y carpetas: [Copiar ruta] arriba del menú del botón derecho, o Ctrl+Mayús+C. Si son varios, se copia uno por línea.
-• El botón de copiar al final de la barra de ubicación copia la ruta de la carpeta actual. Aunque la ventana sea estrecha, el hueco de al lado muestra la ubicación completa.
 
 ## Características del producto (una por línea)
 

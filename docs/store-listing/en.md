@@ -90,6 +90,9 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 
+1.23.0
+• File Explorer shortcuts just work: Ctrl+Shift+N makes a new folder, Ctrl+D sends to the Recycle Bin, and with only one pane shown F5 refreshes. Folders from a template moved to Ctrl+Shift+T, Mark as done to Ctrl+Shift+D.
+
 1.22.1
 • Copies in the same folder now work exactly like File Explorer: Ctrl+drag into the same folder or Ctrl+C then Ctrl+V to get 'Report - Copy.docx'. Windows picks the name. Works for several items and folders too.
 
@@ -107,10 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.21.1
 • Drag from an empty spot in the file list to select several files with a box. Hold Ctrl or Shift to add to the selection; the list scrolls by itself at the edge.
-
-1.21.0
-• Copy the full path of files and folders: [Copy path] at the top of the right-click menu, or Ctrl+Shift+C. Several items are copied one per line.
-• The copy button at the right end of the location bar copies the current folder's path. Even in a narrow window, the blank spot next to it shows the full location.
 
 ## Product features (one per line)
 

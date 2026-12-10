@@ -8,7 +8,7 @@ namespace Foldy.Presentation.Templates;
 public enum TemplateDialogTab { Preview = 0, Guide = 1 }
 
 /// <summary>
-/// "템플릿으로 만들기" 대화상자 (설계서 5.10, 명령 folder.fromTemplate, Ctrl+Shift+N).
+/// "템플릿으로 만들기" 대화상자 (설계서 5.10, 명령 folder.fromTemplate, Ctrl+Shift+T).
 /// 왼쪽 목록 → 오른쪽 [미리보기] [사용법] 탭 → [만들기]. 처음 고르는 스타일은 [사용법]을 먼저 보여준다.
 /// 만든 결과는 <see cref="Result"/>로 남겨 호스트가 Ctrl+Z(<see cref="TemplateApplier.Undo"/>)에 쓴다.
 /// </summary>

@@ -23,7 +23,7 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 3. [Ver sin abrir](#ver-sin-abrir) · F3
 4. [Liberar espacio](#liberar-espacio) · análisis de carpetas
 5. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
-6. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+N
+6. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+T
 7. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
 8. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
 9. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
@@ -102,9 +102,9 @@ Los menús del clic derecho, arrastrar y soltar y Ctrl+C·V funcionan igual que 
 | Para | Tecla |
 | --- | --- |
 | Cambiar el nombre | **F2** (o dos clics lentos) |
-| Copiar / Mover | **F5** / **F6** (a la carpeta del otro panel) |
-| Carpeta nueva | **F7** |
-| A la Papelera / Borrar del todo | **Supr** / **Mayús+Supr** |
+| Copiar / Mover | **F5** / **F6** (a la carpeta del otro panel. Con un solo panel a la vista, **F5** actualiza, como en el Explorador) |
+| Carpeta nueva | **F7** o **Ctrl+Shift+N** |
+| A la Papelera / Borrar del todo | **Supr** (o **Ctrl+D**) / **Mayús+Supr** |
 | Copiar · Cortar · Pegar | **Ctrl+C / X / V** (también con el Explorador) |
 
 - **Arrastrar y soltar**: en la misma unidad mueve, a otra unidad copia. **Mayús** mueve, **Ctrl** copia. Si lo suelta sobre una carpeta, va dentro de ella.
@@ -221,7 +221,7 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 **Un método para cada carpeta**: clic derecho en una carpeta → **Elegir cómo gestionar esta carpeta…** (PARA, Johnny.Decimal, números y fechas, por fecha). De vez en cuando Foldy revisa y le avisa en una línea si hay algo que ordenar. Se guarda en un `.foldy.md` oculto de esa carpeta, así que sigue a la carpeta.
 
-**Etiquetas de trabajo**: seleccione archivos y pulse **Ctrl+D** para marcarlos como "Hecho". Útil al revisar muchos archivos uno a uno. [Siguiente archivo] arriba salta al siguiente sin hacer.
+**Etiquetas de trabajo**: seleccione archivos y pulse **Ctrl+Shift+D** para marcarlos como "Hecho". Útil al revisar muchos archivos uno a uno. [Siguiente archivo] arriba salta al siguiente sin hacer.
 
 **Un aviso suave**: cuando se acumulan muchos archivos en el Escritorio o en Descargas, Foldy lo pregunta en una línea al iniciarse. Como mucho una vez por semana. Se apaga en Ajustes → General → Avisos de orden.
 
@@ -229,7 +229,7 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 ## Crear carpetas con una plantilla
 
-¿Alguna vez quiso probar un método como PARA y se quedó atascado creando carpetas? Pulse **Crear carpetas con una plantilla** en el menú izquierdo (**Ctrl+Shift+N**), elija una y las carpetas aparecen de golpe, cada una con una nota de qué va dentro.
+¿Alguna vez quiso probar un método como PARA y se quedó atascado creando carpetas? Pulse **Crear carpetas con una plantilla** en el menú izquierdo (**Ctrl+Shift+T**), elija una y las carpetas aparecen de golpe, cada una con una nota de qué va dentro.
 
 ![Elegir una plantilla](images/es/para-template.png)
 
@@ -469,7 +469,7 @@ Cualquier orden se encuentra por su nombre con **Ctrl+Shift+P**. Cambie las tecl
 | **F1** | Esta guía |
 | **F2** / **F5** / **F6** / **F7** | Cambiar nombre / Copiar / Mover / Carpeta nueva |
 | **F3** | Vista previa |
-| **Supr** / **Mayús+Supr** | A la Papelera / Borrar del todo |
+| **Supr** / **Ctrl+D** / **Mayús+Supr** | A la Papelera / A la Papelera / Borrar del todo |
 | **Tab** | Otro panel |
 | **Ctrl+T** / **Ctrl+W** | Pestaña nueva / Cerrar pestaña |
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Pestaña siguiente / anterior |
@@ -482,9 +482,10 @@ Cualquier orden se encuentra por su nombre con **Ctrl+Shift+P**. Cambie las tecl
 | **Ctrl+B** | Mostrar la lista de carpetas |
 | **Ctrl+Shift+B** | Plegar el menú izquierdo |
 | **Ctrl+Shift+I** | Solo imágenes |
-| **Ctrl+Shift+N** | Crear carpetas con una plantilla |
+| **Ctrl+Shift+N** | Carpeta nueva |
+| **Ctrl+Shift+T** | Crear carpetas con una plantilla |
 | **Ctrl+Shift+O** | Conectar a un servidor SFTP |
-| **Ctrl+D** | Marcar como hecho |
+| **Ctrl+Shift+D** | Marcar como hecho |
 | **Ctrl+`** / **Ctrl+Shift+`** | Terminal / Terminal de administrador |
 | **Ctrl+=** / **Ctrl+-** / **Ctrl+0** | Más grande / Más pequeño / Como Windows |
 | **Ctrl+Shift+P** | Todas las órdenes |

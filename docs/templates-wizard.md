@@ -25,7 +25,7 @@ using Foldy.UI.Templates;
 
 var library = new TemplateLibrary().Reload();          // 내장 + %LOCALAPPDATA%\Foldy\Templates
 
-// 1) 템플릿으로 만들기 (folder.fromTemplate, Ctrl+Shift+N)
+// 1) 템플릿으로 만들기 (folder.fromTemplate, Ctrl+Shift+T)
 var vm = new TemplateDialogViewModel(library, pane.CurrentPath, seenGuides: settings.SeenTemplateGuides);
 if (TemplateDialogs.ShowTemplatePicker(mainWindow, vm) == true)
 {

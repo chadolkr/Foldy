@@ -178,4 +178,28 @@ public class LocalChangeTests
         await tab.RefreshAsync();
         Names(tab).Should().Equal("새 폴더", "new.txt");
     }
+
+    /// <summary>1.23.0: 한쪽 창만 크게 볼 때는 F5·F6·복사 단추가 안 보이는 창으로 복사·이동하지 않고 이유를 알려 준다.</summary>
+    [Fact]
+    public async Task Copy_to_a_hidden_pane_is_refused_with_a_hint()
+    {
+        var p = new ListingProvider { Listing = [E("a.txt")] };
+        var env = new TabEnvironment(p, new InlineDispatcher());
+        var shell = new ShellViewModel(env, new ShellServices(new FakeOps(), null!, null!));
+        var tab = shell.Left.NewFolderTab(Dir);
+        await tab.NavigateAsync(Dir);
+        shell.Right.NewFolderTab(@"C:\other");
+        var shown = new List<string>();
+        shell.ShowHint = t =>
+        {
+            shown.Add(t);
+            return true;
+        };
+
+        shell.OtherPaneHidden = true;
+        await shell.CopyToOtherAsync();
+        await shell.MoveToOtherAsync();
+        shown.Should().Equal(Foldy.Core.Localization.Loc.T("ops.otherPaneHidden"), Foldy.Core.Localization.Loc.T("ops.otherPaneHidden"));
+        shell.Jobs.Should().BeEmpty();
+    }
 }
