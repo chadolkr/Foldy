@@ -75,6 +75,19 @@ public class KeyMapTests : IDisposable
         map.Resolve(g).Should().Be("app.palette");
     }
 
+    /// <summary>1.23.0: 탐색기 습관 키(Ctrl+Shift+N 새 폴더, Ctrl+D 휴지통)는 다른 기본 명령이 쓰지 않는다.</summary>
+    [Fact]
+    public void Explorer_habit_keys_are_free_in_defaults()
+    {
+        var map = new KeyMap();
+        map.GetGesture("folder.fromTemplate").Should().Be("Ctrl+Shift+T");
+        foreach (var key in new[] { "Ctrl+Shift+N", "Ctrl+D", "Ctrl+Shift+D" })
+        {
+            KeyGesture.TryParse(key, out var g).Should().BeTrue();
+            map.Resolve(g).Should().BeNull(key + "는 비워 둔다");
+        }
+    }
+
     [Fact]
     public void Override_changes_gesture_and_default_value_removes_override()
     {

@@ -55,6 +55,7 @@ public partial class ShellWindow
     private void ShowSingle(PaneView pane)
     {
         _singlePane = pane;
+        Shell.OtherPaneHidden = true;
         var left = pane == LeftPane;
         LeftPane.Visibility = left ? Visibility.Visible : Visibility.Collapsed;
         RightPane.Visibility = left ? Visibility.Collapsed : Visibility.Visible;
@@ -77,6 +78,7 @@ public partial class ShellWindow
     private void ShowBoth()
     {
         _singlePane = null;
+        Shell.OtherPaneHidden = false;
         LeftPane.Visibility = Visibility.Visible;
         RightPane.Visibility = Visibility.Visible;
         PaneSplitterColumn.Width = new GridLength(9);

@@ -874,9 +874,9 @@ public partial class PaneView : UserControl
         if (_search is not null && _host is not null)
         {
             var m = Keyboard.Modifiers;
-            if (e.Key == Key.Delete)
+            if (e.Key == Key.Delete || (e.Key == Key.D && m == ModifierKeys.Control))
             {
-                _ = _host.Shell.DeleteSelectionAsync(permanent: (m & ModifierKeys.Shift) != 0).ContinueWith(_ => Dispatcher.BeginInvoke(() => _search?.RunAsync()), TaskScheduler.Default);
+                _ = _host.Shell.DeleteSelectionAsync(permanent: e.Key == Key.Delete && (m & ModifierKeys.Shift) != 0).ContinueWith(_ => Dispatcher.BeginInvoke(() => _search?.RunAsync()), TaskScheduler.Default);
                 e.Handled = true;
             }
             else if (e.Key == Key.C && m == ModifierKeys.Control)
@@ -908,7 +908,12 @@ public partial class PaneView : UserControl
                 BeginRename();
                 e.Handled = true;
                 break;
+            // 탐색기와 같게 (1.23.0): Ctrl+D는 휴지통으로, 작업 완료 표시는 Ctrl+Shift+D
             case Key.D when mods == ModifierKeys.Control:
+                _ = _host.Shell.DeleteSelectionAsync(permanent: false);
+                e.Handled = true;
+                break;
+            case Key.D when mods == (ModifierKeys.Control | ModifierKeys.Shift):
                 ToggleTag(Foldy.Core.Tags.FileTags.Default);
                 e.Handled = true;
                 break;
@@ -1103,7 +1108,7 @@ public partial class PaneView : UserControl
         return tags.Count == 0 ? [] : [.. tags.Select(t => (Foldy.Core.Tags.FileTags.DisplayName(t), TagBrush(Foldy.Core.Tags.FileTags.Def(t).Color)))];
     }
 
-    /// <summary>고른 파일들에 태그를 켜고 끈다 (Ctrl+D = 작업 완료).</summary>
+    /// <summary>고른 파일들에 태그를 켜고 끈다 (Ctrl+Shift+D = 작업 완료).</summary>
     public void ToggleTag(string tag)
     {
         var files = CurrentSelection.Where(i => !i.IsFolder).Select(i => i.FullPath).Where(p => p.Length > 2 && p[1] == ':').ToList();

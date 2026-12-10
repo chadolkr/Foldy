@@ -104,7 +104,7 @@ Choose *where* and *how*. Foldy shows the result first and moves files only when
 [More in the guide](assets/help/index.en.md#tidy-the-desktop-and-downloads)
 </details>
 
-### 6. Folders from a template · Ctrl+Shift+N
+### 6. Folders from a template · Ctrl+Shift+T
 
 Preview and create well-known folder structures: PARA, Johnny.Decimal, household papers, project phases (PMBOK, IT development, construction design).
 

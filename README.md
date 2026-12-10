@@ -115,7 +115,7 @@
 [설명서에서 더 보기](assets/help/index.md#바탕화면다운로드-정리)
 </details>
 
-### 6. 폴더 틀로 한 번에 만들기 · Ctrl+Shift+N
+### 6. 폴더 틀로 한 번에 만들기 · Ctrl+Shift+T
 
 PARA, Johnny.Decimal, 가족 서류, 프로젝트 단계(PMBOK·IT 개발·건설 설계) 같은 잘 알려진 폴더 구조를 미리 보고 한 번에 만들어요.
 

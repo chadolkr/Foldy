@@ -309,8 +309,18 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public Task MoveToOtherAsync() => TransferAsync(move: true);
 
+    /// <summary>한쪽 창만 크게 보는 중이라 반대쪽 창이 접혀 있으면 true (호스트가 정한다).</summary>
+    public bool OtherPaneHidden { get; set; }
+
     private async Task TransferAsync(bool move)
     {
+        if (OtherPaneHidden)
+        {
+            // 안 보이는 창으로 몰래 복사·이동하지 않는다 (1.23.0, 탐색기 습관대로 F5·F6을 눌러도 안전하게)
+            Hint(Foldy.Core.Localization.Loc.T("ops.otherPaneHidden"));
+            return;
+        }
+
         var src = SelectedPaths(ActivePane);
         var dest = OtherPane.ActiveFolder?.Path;
         if (src.Count == 0 || dest is null)

@@ -23,7 +23,7 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 3. [Look without opening](#look-without-opening) · F3
 4. [Free up space](#free-up-space) · folder analysis
 5. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
-6. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+N
+6. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
 7. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
 8. [Notes and locks](#notes-and-locks) · locked notes, vault
 9. [Compare and sync two folders](#compare-and-sync-two-folders)
@@ -102,9 +102,9 @@ Right-click menus, drag and drop, and Ctrl+C·V work just like Windows File Expl
 | To do this | Key |
 | --- | --- |
 | Rename | **F2** (or click twice slowly) |
-| Copy / Move | **F5** / **F6** (to the folder in the other pane) |
-| New folder | **F7** |
-| Recycle Bin / Delete for good | **Delete** / **Shift+Delete** |
+| Copy / Move | **F5** / **F6** (to the folder in the other pane. When only one pane is shown, **F5** refreshes, like File Explorer) |
+| New folder | **F7** or **Ctrl+Shift+N** |
+| Recycle Bin / Delete for good | **Delete** (or **Ctrl+D**) / **Shift+Delete** |
 | Copy · Cut · Paste | **Ctrl+C / X / V** (works with File Explorer) |
 
 - **Drag and drop**: on the same drive it moves, to another drive it copies. Hold **Shift** to move, **Ctrl** to copy. Drop on a folder to put things inside it.
@@ -221,7 +221,7 @@ Move a messy folder by type, by date or into a method like PARA. You see the res
 
 **Set a method per folder**: right-click a folder → **Choose how to manage this folder…** (PARA, Johnny.Decimal, numbers and dates, by date). Foldy checks now and then and tells you in one line when something needs tidying. The choice is kept in a hidden `.foldy.md` in that folder, so it follows the folder.
 
-**Work tags**: select files and press **Ctrl+D** to mark them "Done". Handy when you go through many files one by one. [Next file] at the top jumps to the next one not done yet.
+**Work tags**: select files and press **Ctrl+Shift+D** to mark them "Done". Handy when you go through many files one by one. [Next file] at the top jumps to the next one not done yet.
 
 **A gentle nudge**: when lots of files pile up on the Desktop or in Downloads, Foldy asks in one line when it starts. At most once a week. Turn it off in Settings → General → Tidy reminders.
 
@@ -229,7 +229,7 @@ Move a messy folder by type, by date or into a method like PARA. You see the res
 
 ## Make folders from a template
 
-Ever tried a method like PARA and got stuck making the folders? Click **Make folders from a template** in the left menu (**Ctrl+Shift+N**), pick one, and the folders appear at once, each with a note on what goes inside.
+Ever tried a method like PARA and got stuck making the folders? Click **Make folders from a template** in the left menu (**Ctrl+Shift+T**), pick one, and the folders appear at once, each with a note on what goes inside.
 
 ![Picking a template](images/en/para-template.png)
 
@@ -469,7 +469,7 @@ Every command can be found by name with **Ctrl+Shift+P**. Change keys in Setting
 | **F1** | This guide |
 | **F2** / **F5** / **F6** / **F7** | Rename / Copy / Move / New folder |
 | **F3** | Preview |
-| **Delete** / **Shift+Delete** | Recycle Bin / Delete for good |
+| **Delete** / **Ctrl+D** / **Shift+Delete** | Recycle Bin / Recycle Bin / Delete for good |
 | **Tab** | Other pane |
 | **Ctrl+T** / **Ctrl+W** | New tab / Close tab |
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / Previous tab |
@@ -482,9 +482,10 @@ Every command can be found by name with **Ctrl+Shift+P**. Change keys in Setting
 | **Ctrl+B** | Show the folder list |
 | **Ctrl+Shift+B** | Fold the left menu |
 | **Ctrl+Shift+I** | Images only |
-| **Ctrl+Shift+N** | Make folders from a template |
+| **Ctrl+Shift+N** | New folder |
+| **Ctrl+Shift+T** | Make folders from a template |
 | **Ctrl+Shift+O** | Connect to an SFTP server |
-| **Ctrl+D** | Mark as done |
+| **Ctrl+Shift+D** | Mark as done |
 | **Ctrl+`** / **Ctrl+Shift+`** | Terminal / Administrator terminal |
 | **Ctrl+=** / **Ctrl+-** / **Ctrl+0** | Bigger / Smaller / Follow Windows |
 | **Ctrl+Shift+P** | All commands |

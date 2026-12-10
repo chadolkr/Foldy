@@ -59,7 +59,7 @@ SHELL = [
     ("shell.tidy.template", '폴더 틀로 새 폴더…', "New folder from template…", "Nueva carpeta desde plantilla…", "テンプレートから新規フォルダー…", "用模板新建文件夹…"),
     ("shell.tidy.wizard", '폴더 만들기 도우미…', 'Folder setup helper…', 'Asistente para crear carpetas…', "フォルダーウィザード…", "文件夹向导…"),
     ("shell.tidy.organize", "이 폴더 정리하기…", "Tidy this folder…", "Ordenar esta carpeta…", "このフォルダーを整理…", "整理此文件夹…"),
-    ("shell.tidy.markDone", "작업 완료 표시 (Ctrl+D)", "Mark as done (Ctrl+D)", "Marcar como hecho (Ctrl+D)", "作業完了にする (Ctrl+D)", "标记为已完成（Ctrl+D）"),
+    ("shell.tidy.markDone", "작업 완료 표시 (Ctrl+Shift+D)", "Mark as done (Ctrl+Shift+D)", "Marcar como hecho (Ctrl+Shift+D)", "作業完了にする (Ctrl+Shift+D)", "标记为已完成（Ctrl+Shift+D）"),
     ("shell.tidy.markApplied", "반영 완료 표시", "Mark as applied", "Marcar como aplicado", "反映済みにする", "标记为已应用"),
     ("shell.tidy.method", "이 폴더 관리 방식 정하기…", "Choose how to manage this folder…", "Elegir cómo gestionar esta carpeta…", "このフォルダーの管理方法を決める…", "设定此文件夹的管理方式…"),
     ("shell.tidy.desktop", "바탕화면 정리", "Tidy desktop", "Ordenar escritorio", "デスクトップの整理", "整理桌面"),

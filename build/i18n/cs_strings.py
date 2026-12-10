@@ -92,6 +92,8 @@ CS = [
     ("ops.duplicateUnsupported", "여기서는 같은 폴더에 복사본을 만들 수 없어요.", "Can't make a copy in the same folder here.", "Aquí no se puede hacer una copia en la misma carpeta.", "ここでは同じフォルダーにコピーを作れません。", "此处无法在同一文件夹中创建副本。"),
     ("pane.dropHint.duplicate.title", "놓으면 복사본을 만들어요", "Drop to make a copy", "Suelta para hacer una copia", "ドロップするとコピーを作ります", "松开即可创建副本"),
     ("pane.dropHint.duplicate.tip", "같은 폴더라 탐색기처럼 '이름 - 복사본'으로 복사해요.", "Same folder, so it's copied as 'name - Copy', like File Explorer.", "Es la misma carpeta, así que se copia como 'nombre - copia', como en el Explorador.", "同じフォルダーなので、エクスプローラーと同じく「名前 - コピー」としてコピーします。", "同一文件夹，会像文件资源管理器一样复制为“名称 - 副本”。"),
+    # 한쪽 창만 크게 볼 때 F5·F6·복사 단추 (1.23.0)
+    ("ops.otherPaneHidden", "반대쪽 창이 접혀 있어요. [두 창으로 보기]를 누른 뒤 다시 해 주세요.", "The other pane is hidden. Click [Show both panes] and try again.", "El otro panel está oculto. Pulsa [Mostrar los dos paneles] y vuelve a intentarlo.", "反対側の画面が閉じています。[2 画面で表示] を押してからもう一度お試しください。", "另一侧窗格已收起。请点击 [显示两个窗格] 后再试。"),
     # 관리자 권한이 필요한 지우기·옮기기·복사 (1.21.4)
     ("admin.title", "관리자 권한이 필요해요", "Administrator permission needed", "Se necesita permiso de administrador", "管理者の権限が必要です", "需要管理员权限"),
     ("admin.ask.delete", "이것을 지우려면 관리자 권한이 필요해요.", "You need administrator permission to delete this.", "Necesitas permiso de administrador para eliminar esto.", "これを削除するには管理者の権限が必要です。", "删除此项需要管理员权限。"),

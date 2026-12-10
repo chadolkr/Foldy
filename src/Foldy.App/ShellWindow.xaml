@@ -325,7 +325,7 @@
             <Button Style="{DynamicResource Foldy.SideItem}" HorizontalContentAlignment="Stretch" Click="OnSideGroup" ToolTip="{loc:T shell.group.tidy.tip}" AutomationProperties.Name="{loc:T side.group.tidy}">
               <Button.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="{loc:T shell.tidy.template}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" InputGestureText="Ctrl+Shift+N" />
+                  <MenuItem Header="{loc:T shell.tidy.template}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" InputGestureText="Ctrl+Shift+T" />
                   <MenuItem Header="{loc:T shell.tidy.wizard}" Tag="folder.wizard" Click="OnGroupMenuItem" />
                   <Separator />
                   <MenuItem Header="{loc:T shell.tidy.organize}" Tag="folder.organize" Click="OnGroupMenuItem" />

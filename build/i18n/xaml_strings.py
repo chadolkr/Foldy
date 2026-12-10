@@ -108,7 +108,7 @@ XAML = [
     ("pane.tags.clear", "태그 모두 지우기", "Clear all tags", "Borrar todas las etiquetas", "タグをすべて消す", "清除所有标签"),
     ("pane.tags.clear.tip", "이 폴더 파일들의 태그를 지워요 (파일은 그대로)", "Removes the tags from this folder's files (the files stay)", "Quita las etiquetas de los archivos de esta carpeta (los archivos se quedan)", "このフォルダーのファイルのタグを消します (ファイルはそのまま)", "清除此文件夹中文件的标签（文件保持不变）"),
     ("pane.tags.next", "다음 파일", "Next file", "Siguiente archivo", "次のファイル", "下一个文件"),
-    ("pane.tags.next.tip", "아직 '작업 완료'가 아닌 다음 파일로 (Ctrl+D: 작업 완료 켜고 끄기)", "Go to the next file not yet marked 'done' (Ctrl+D toggles done)", "Ir al siguiente archivo aún no marcado como 'hecho' (Ctrl+D lo activa o desactiva)", "まだ「作業完了」でない次のファイルへ (Ctrl+D: 作業完了のオン/オフ)", "转到下一个尚未标记“已完成”的文件（Ctrl+D 切换已完成）"),
+    ("pane.tags.next.tip", "아직 '작업 완료'가 아닌 다음 파일로 (Ctrl+Shift+D: 작업 완료 켜고 끄기)", "Go to the next file not yet marked 'done' (Ctrl+Shift+D toggles done)", "Ir al siguiente archivo aún no marcado como 'hecho' (Ctrl+Shift+D lo activa o desactiva)", "まだ「作業完了」でない次のファイルへ (Ctrl+Shift+D: 作業完了のオン/オフ)", "转到下一个尚未标记“已完成”的文件（Ctrl+Shift+D 切换已完成）"),
     ("pane.expand", "펼치기/접기", "Expand/collapse", "Expandir/contraer", "展開/折りたたみ", "展开/折叠"),
     ("pane.empty", '빈 폴더예요', "This folder is empty", "Esta carpeta está vacía", "空のフォルダーです", "这是一个空文件夹"),
     ("pane.openExplorer", "탐색기에서 열기", "Open in File Explorer", "Abrir en el Explorador de archivos", "エクスプローラーで開く", "在文件资源管理器中打开"),

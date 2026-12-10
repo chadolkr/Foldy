@@ -235,7 +235,7 @@ public sealed class KeyMap
         new("file.rename", Foldy.Core.Localization.Loc.T("cmd.rename"), "F2"),
         new("file.delete", Foldy.Core.Localization.Loc.T("cmd.recycle"), "Delete"),
         new("file.deletePermanent", Foldy.Core.Localization.Loc.T("cmd.deletePermanent"), "Shift+Delete"),
-        new("folder.fromTemplate", Foldy.Core.Localization.Loc.T("cmd.fromTemplate"), "Ctrl+Shift+N"),
+        new("folder.fromTemplate", Foldy.Core.Localization.Loc.T("cmd.fromTemplate"), "Ctrl+Shift+T"), // Ctrl+Shift+N은 탐색기처럼 새 폴더 (1.23.0)
         new("folder.wizard", Foldy.Core.Localization.Loc.T("cmd.wizard"), null),
         new("folder.organize", Foldy.Core.Localization.Loc.T("cmd.organize"), null),
         new("folder.description", Foldy.Core.Localization.Loc.T("cmd.editDescription"), null),

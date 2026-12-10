@@ -39,7 +39,7 @@ public static class FileTags
         _ => tag,
     };
 
-    /// <summary>Ctrl+D로 켜고 끄는 기본 태그.</summary>
+    /// <summary>Ctrl+Shift+D로 켜고 끄는 기본 태그 (Ctrl+D는 탐색기처럼 휴지통, 1.23.0).</summary>
     public static string Default => Builtin[0].Name;
 
     public const string SectionTitle = "## 파일 상태 태그";

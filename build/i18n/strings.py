@@ -21,7 +21,7 @@ S = {
     "side.tidy": {"ko": "바탕화면, 다운로드, 폴더 정리", "en": "Tidy up folders", "es": "Ordenar carpetas", "ja": "フォルダーを整理", "zh-Hans": "整理文件夹"},
     "side.tidy.tip": {"ko": "정리 도우미: 어디를 · 어떻게 고르면 정리 후 모습을 먼저 보여 줘요 (지우지 않고, 되돌릴 수 있어요)", "en": "Tidy helper: choose where and how, and see the result before anything moves (nothing is deleted, and you can undo)", "es": "Asistente de orden: elige dónde y cómo, y mira el resultado antes de mover nada (no se borra nada y puedes deshacer)", "ja": "整理アシスタント: 場所と方法を選ぶと、動かす前に整理後の姿を見せます (削除なし、元に戻せます)", "zh-Hans": "整理助手：选好位置和方式，先看整理后的样子（不会删除，可以撤销）"},
     "side.template": {"ko": '폴더 틀로 한 번에 만들기', "en": "Folders from a template", "es": "Carpetas con plantilla", "ja": "テンプレートで作成", "zh-Hans": "用模板创建文件夹"},
-    "side.template.tip": {"ko": "PARA·업종별 프로젝트 단계 같은 폴더 틀을 미리 보고 한 번에 만들기 (Ctrl+Shift+N)", "en": "Preview and create a folder structure such as PARA or industry project phases in one go (Ctrl+Shift+N)", "es": "Previsualiza y crea de una vez una estructura como PARA o las fases de un proyecto por sector (Ctrl+Mayús+N)", "ja": "PARA や業種別のプロジェクト工程などのフォルダー構成を確認して一度に作成 (Ctrl+Shift+N)", "zh-Hans": "预览并一次创建 PARA 或各行业项目阶段等文件夹结构（Ctrl+Shift+N）"},
+    "side.template.tip": {"ko": "PARA·업종별 프로젝트 단계 같은 폴더 틀을 미리 보고 한 번에 만들기 (Ctrl+Shift+T)", "en": "Preview and create a folder structure such as PARA or industry project phases in one go (Ctrl+Shift+T)", "es": "Previsualiza y crea de una vez una estructura como PARA o las fases de un proyecto por sector (Ctrl+Mayús+T)", "ja": "PARA や業種別のプロジェクト工程などのフォルダー構成を確認して一度に作成 (Ctrl+Shift+T)", "zh-Hans": "预览并一次创建 PARA 或各行业项目阶段等文件夹结构（Ctrl+Shift+T）"},
 
     # 사이드바: 제목과 묶음
     "side.pinned": {"ko": "자주 쓰는 폴더", "en": "Pinned folders", "es": "Carpetas fijadas", "ja": "よく使うフォルダー", "zh-Hans": "常用文件夹"},
