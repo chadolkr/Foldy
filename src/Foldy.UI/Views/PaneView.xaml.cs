@@ -76,7 +76,15 @@ public partial class PaneView : UserControl
         List.ContextRequested += OnContextRequested;
         List.DragRequested += OnDragRequested;
         List.KeyDown += OnListKeyDown;
+        List.MouseDown += OnListMiddleClick; // 폴더를 가운데 단추로 누르면 새 탭에 (탐색기와 같음, 1.24.0)
+        Tree.MouseDown += OnTreeMiddleClick;
         Crumbs.NavigateRequested += p => _ = _tab?.NavigateAsync(p);
+        // 위치 줄의 폴더 이름 위에 끌어 놓으면 그 폴더로 (탐색기와 같음, 1.24.0)
+        Crumbs.AllowDrop = true;
+        Crumbs.DragOver += OnCrumbsDragOver;
+        Crumbs.DragEnter += OnCrumbsDragOver;
+        Crumbs.DragLeave += OnFolderDragLeave;
+        Crumbs.Drop += OnCrumbsDrop;
         Crumbs.CopyRequested += () =>
         {
             if (CopyPathsToClipboard([Crumbs.Path]))
@@ -1310,6 +1318,12 @@ public partial class PaneView : UserControl
         {
             (Foldy.Core.Localization.Loc.T("pane.menu.copyPath") + "\tCtrl+Shift+C", () => CopyPathsToClipboard(paths.Length > 0 ? paths : [_tab!.Path])),
         };
+        if (oneFolder && _pane is { } pane)
+        {
+            // 탐색기의 "새 탭에서 열기" (1.24.0). 가운데 단추로 눌러도 같다.
+            extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.openNewTab"), () => pane.NewFolderTab(paths[0], activate: false)));
+        }
+
         if (local && oneFile)
         {
             extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.encrypt"), () => host.LockFile(paths[0])));
@@ -1431,6 +1445,8 @@ public partial class PaneView : UserControl
             _dragSourcePane = null;
             List.DropTargetIndex = -1;
             Foldy.UI.Controls.CursorHint.Hide(); // Esc로 그만두거나 Foldy 밖에 놓았을 때
+            DropOutline.Hide();
+            WhenHovered(null, null);
         }
 
         // 다른 곳으로 옮겨졌으면 목록 갱신
@@ -1444,6 +1460,8 @@ public partial class PaneView : UserControl
 
     private void OnListDragOver(object sender, DragEventArgs e)
     {
+        DropOutline.Hide(); // 나무·위치 줄·탭에서 목록으로 왔으면 그쪽 테두리를 지운다
+        WhenHovered(null, null);
         e.Effects = DropEffectFor(e, out var why);
         if (why is { } reason)
         {
@@ -1587,6 +1605,198 @@ public partial class PaneView : UserControl
         await _host.Shell.TransferAsync(files, target, move: effect == DragDropEffects.Move);
     }
 
+    // ───────────── 폴더 나무·위치 줄·탭에 놓기 (1.24.0, 탐색기와 같음) ─────────────
+
+    private DispatcherTimer? _hoverTimer;
+    private object? _hoverKey;
+    private Action? _hoverAction;
+
+    /// <summary>끄는 동안 같은 곳에 잠깐 머무르면 한 번 한다 (닫힌 폴더 펼치기, 탭 열기). 탐색기와 같은 동작.</summary>
+    private void WhenHovered(object? key, Action? action)
+    {
+        if (ReferenceEquals(key, _hoverKey))
+        {
+            return;
+        }
+
+        _hoverKey = key;
+        _hoverAction = action;
+        if (_hoverTimer is null)
+        {
+            _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            _hoverTimer.Tick += (_, _) =>
+            {
+                _hoverTimer.Stop();
+                var a = _hoverAction;
+                _hoverAction = null; // 같은 곳에 계속 있어도 한 번만
+                a?.Invoke();
+            };
+        }
+
+        _hoverTimer.Stop();
+        if (key is not null && action is not null)
+        {
+            _hoverTimer.Start();
+        }
+    }
+
+    /// <summary>
+    /// 목록 밖의 폴더(나무의 폴더, 위치 줄의 폴더 이름, 폴더 탭) 위로 끌 때. 목록에 놓을 때와 같은 규칙
+    /// (같은 드라이브는 옮기기, 다르면 복사, Shift·Ctrl, 자기 안에는 못 놓음)이고, 놓을 곳을 테두리로 보여 준다.
+    /// </summary>
+    private void FolderDragOver(DragEventArgs e, string? folder, FrameworkElement? mark)
+    {
+        e.Handled = true;
+        if (folder is null || _host is null || !e.Data.GetDataPresent(DataFormats.FileDrop))
+        {
+            e.Effects = DragDropEffects.None;
+            DropOutline.Hide();
+            Foldy.UI.Controls.CursorHint.Hide();
+            return;
+        }
+
+        var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+        e.Effects = DropEffectForTarget(e, files, folder, overDragged: false, out var why);
+        DropOutline.Show(e.Effects == DragDropEffects.None ? null : mark);
+        if (why is { } reason)
+        {
+            Foldy.UI.Controls.CursorHint.Show(this, e, Foldy.Core.Localization.Loc.T(reason + ".title"), Foldy.Core.Localization.Loc.T(reason + ".tip"));
+        }
+        else
+        {
+            Foldy.UI.Controls.CursorHint.Hide();
+        }
+    }
+
+    private async Task FolderDropAsync(DragEventArgs e, string? folder)
+    {
+        DropOutline.Hide();
+        Foldy.UI.Controls.CursorHint.Hide();
+        WhenHovered(null, null);
+        if (folder is null || _host is null || e.Data.GetData(DataFormats.FileDrop) is not string[] files)
+        {
+            return;
+        }
+
+        var effect = DropEffectForTarget(e, files, folder, overDragged: false, out _);
+        if (effect == DragDropEffects.None)
+        {
+            return;
+        }
+
+        e.Effects = effect;
+        e.Handled = true;
+        Activate();
+        await _host.Shell.TransferAsync(files, folder, move: effect == DragDropEffects.Move);
+    }
+
+    private void OnFolderDragLeave(object sender, DragEventArgs e)
+    {
+        if (sender is FrameworkElement el && e.GetPosition(el) is var p && p.X >= 0 && p.Y >= 0 && p.X < el.ActualWidth && p.Y < el.ActualHeight)
+        {
+            return; // 안쪽 칸 사이를 지날 때
+        }
+
+        DropOutline.Hide();
+        Foldy.UI.Controls.CursorHint.Hide();
+        WhenHovered(null, null);
+    }
+
+    private void OnCrumbsDragOver(object sender, DragEventArgs e)
+    {
+        var seg = Crumbs.SegmentAt(e.OriginalSource);
+        FolderDragOver(e, seg?.Path, seg?.Element);
+    }
+
+    private async void OnCrumbsDrop(object sender, DragEventArgs e) => await FolderDropAsync(e, Crumbs.SegmentAt(e.OriginalSource)?.Path);
+
+    /// <summary>끌기 이벤트가 일어난 나무의 폴더와 그 줄 (펼치기 단추 말고 이름 칸).</summary>
+    private static (FolderNode Node, TreeViewItem Item)? TreeNodeAt(object? source)
+    {
+        for (var d = source as DependencyObject; d is not null; d = DropOutline.Parent(d))
+        {
+            if (d is TreeViewItem { DataContext: FolderNode n } item)
+            {
+                return string.IsNullOrEmpty(n.Path) ? null : (n, item);
+            }
+        }
+
+        return null;
+    }
+
+    private void OnTreeDragOver(object sender, DragEventArgs e)
+    {
+        var hit = TreeNodeAt(e.OriginalSource);
+        var row = hit is { } h ? h.Item.Template.FindName("Bd", h.Item) as FrameworkElement ?? h.Item : null;
+        FolderDragOver(e, hit?.Node.Path, row);
+        WhenHovered(hit?.Node, hit is { Node: { IsExpanded: false } n } ? () => n.IsExpanded = true : null);
+    }
+
+    private async void OnTreeDrop(object sender, DragEventArgs e) => await FolderDropAsync(e, TreeNodeAt(e.OriginalSource)?.Node.Path);
+
+    // ───────────── 새 탭에서 열기 (1.24.0, 탐색기와 같음) ─────────────
+
+    private void OnListMiddleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != MouseButton.Middle || _pane is null)
+        {
+            return;
+        }
+
+        var i = List.IndexAtPoint(e.GetPosition(List));
+        if (i >= 0 && List.ItemsSource is { } items && i < items.Count && items[i] is FileItem { IsFolder: true } folder)
+        {
+            // 탐색기처럼 뒤에 연다: 보던 폴더는 그대로, 새 탭이 바로 옆에 생긴다
+            _pane.NewFolderTab(folder.FullPath, activate: false);
+            e.Handled = true;
+        }
+    }
+
+    private void OnTreeMiddleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Middle && _pane is not null && TreeNodeAt(e.OriginalSource) is { } hit)
+        {
+            _pane.NewFolderTab(hit.Node.Path, activate: false);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>탭 오른쪽 클릭: 탭 복제, 탭 닫기, 다른 탭 모두 닫기 (탐색기와 같음, 1.24.0).</summary>
+    private void OnTabRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_pane is null || sender is not FrameworkElement { Tag: TabBase tab } el)
+        {
+            return;
+        }
+
+        var pane = _pane;
+        var menu = new ContextMenu { PlacementTarget = el };
+        MenuItem Item(string key, Action run, bool enabled = true)
+        {
+            var m = new MenuItem { Header = Foldy.Core.Localization.Loc.T(key), IsEnabled = enabled };
+            m.Click += (_, _) => run();
+            menu.Items.Add(m);
+            return m;
+        }
+
+        if (tab is FolderTabViewModel folder)
+        {
+            Item("pane.tab.duplicate", () => pane.NewFolderTab(folder.Path, activate: true));
+        }
+
+        Item("pane.tab.closeThis", () => pane.CloseTab(tab), pane.Tabs.Count > 1).InputGestureText = "Ctrl+W";
+        Item("pane.tab.closeOthers", () =>
+        {
+            pane.ActiveTab = tab;
+            foreach (var other in pane.Tabs.Where(t => t != tab).ToList())
+            {
+                pane.CloseTab(other);
+            }
+        }, pane.Tabs.Count > 1);
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
     // ───────────── 탭 줄 ─────────────
 
     private void OnTabMouseDown(object sender, MouseButtonEventArgs e)
@@ -1634,13 +1844,30 @@ public partial class PaneView : UserControl
 
     private void OnTabDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(TabDragFormat) ? DragDropEffects.Move : DragDropEffects.None;
-        e.Handled = true;
+        if (e.Data.GetDataPresent(TabDragFormat))
+        {
+            e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+            return;
+        }
+
+        // 파일을 폴더 탭 위에 놓으면 그 탭의 폴더로, 잠깐 머무르면 그 탭을 연다 (탐색기와 같음, 1.24.0)
+        var tab = (sender as FrameworkElement)?.Tag as FolderTabViewModel;
+        FolderDragOver(e, tab?.Path, sender as FrameworkElement);
+        WhenHovered(tab, tab is not null && _pane is not null && _pane.ActiveTab != tab ? () => _pane.ActiveTab = tab : null);
     }
 
+    private void OnTabDragLeave(object sender, DragEventArgs e) => OnFolderDragLeave(sender, e);
+
     /// <summary>탭을 끌어 순서를 바꾸거나 반대 패널로 옮긴다 (설계서 2장).</summary>
-    private void OnTabDrop(object sender, DragEventArgs e)
+    private async void OnTabDrop(object sender, DragEventArgs e)
     {
+        if (!e.Data.GetDataPresent(TabDragFormat))
+        {
+            await FolderDropAsync(e, ((sender as FrameworkElement)?.Tag as FolderTabViewModel)?.Path);
+            return;
+        }
+
         if (_pane is null || e.Data.GetData(TabDragFormat) is not TabDrag drag || sender is not FrameworkElement { Tag: TabBase target })
         {
             return;

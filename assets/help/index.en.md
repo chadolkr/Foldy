@@ -107,7 +107,7 @@ Right-click menus, drag and drop, and Ctrl+C·V work just like Windows File Expl
 | Recycle Bin / Delete for good | **Delete** (or **Ctrl+D**) / **Shift+Delete** |
 | Copy · Cut · Paste | **Ctrl+C / X / V** (works with File Explorer) |
 
-- **Drag and drop**: on the same drive it moves, to another drive it copies. Hold **Shift** to move, **Ctrl** to copy. Drop on a folder to put things inside it.
+- **Drag and drop**: on the same drive it moves, to another drive it copies. Hold **Shift** to move, **Ctrl** to copy. Drop on a folder to put things inside it. You can also drop on a folder in the folder list on the left, a folder name in the location bar, or a tab. Pause over a closed folder or another tab to open it.
 - **Ctrl+drag into the same folder, or Ctrl+C then Ctrl+V,** to make a copy, just like File Explorer: `Report - Copy.docx`, then `Report - Copy (2).docx`. Works for folders and several items too. A plain drop does nothing.
 - If a file with the same name exists, Foldy asks "Keep both / Replace / Skip" and can do the same for the rest.
 - If there isn't enough free space, Foldy tells you before it starts.
@@ -117,7 +117,7 @@ Right-click menus, drag and drop, and Ctrl+C·V work just like Windows File Expl
 
 - If a file can't be copied because another program is using it, Foldy names that program (for example "Microsoft Excel is using it").
 - Type letters to jump to a file that starts with them.
-- Tabs: **Ctrl+T** new tab, **Ctrl+W** close, drag a tab to reorder or move it to the other pane. Open tabs come back next time.
+- Tabs: **Ctrl+T** new tab, **Ctrl+W** close, drag a tab to reorder or move it to the other pane. Open tabs come back next time. Click a folder with the middle mouse button, or right-click → **Open in new tab**, to open it in a new tab. Right-click a tab for **Duplicate tab** and **Close other tabs**.
 
 </details>
 

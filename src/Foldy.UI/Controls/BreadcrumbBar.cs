@@ -183,6 +183,28 @@ public sealed class BreadcrumbBar : Border
         }
     }
 
+    /// <summary>
+    /// 끌어 놓기 (1.24.0, 탐색기와 같게): 이 요소(끌기 이벤트의 OriginalSource) 위에 있는 폴더 이름 칸과 그 폴더 위치.
+    /// 위치를 직접 입력하는 중이거나 칸 밖이면 null.
+    /// </summary>
+    public (string Path, FrameworkElement Element)? SegmentAt(object? source)
+    {
+        if (IsEditing)
+        {
+            return null;
+        }
+
+        for (var d = source as DependencyObject; d is not null && d != this; d = DropOutline.Parent(d))
+        {
+            if (d is Button { Tag: string path } b && path.Length > 0 && _crumbs.Children.Contains(b))
+            {
+                return (path, b);
+            }
+        }
+
+        return null;
+    }
+
     private void Rebuild()
     {
         _crumbs.Children.Clear();
@@ -207,6 +229,7 @@ public sealed class BreadcrumbBar : Border
                 VerticalAlignment = VerticalAlignment.Stretch,
                 Cursor = Cursors.Hand,
                 ToolTip = target,
+                Tag = target, // 끌어 놓을 폴더 (SegmentAt)
                 Focusable = false,
             };
             b.SetResourceReference(StyleProperty, "Foldy.CrumbButton");

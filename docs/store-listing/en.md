@@ -90,6 +90,9 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 
+1.24.0
+• Drop on a folder in the left folder list, a folder name in the location bar, or a tab to move or copy there. Middle-click a folder to open it in a new tab; right-click a tab for Duplicate tab and Close other tabs.
+
 1.23.0
 • File Explorer shortcuts just work: Ctrl+Shift+N makes a new folder, Ctrl+D sends to the Recycle Bin, and with only one pane shown F5 refreshes. Folders from a template moved to Ctrl+Shift+T, Mark as done to Ctrl+Shift+D.
 
@@ -107,9 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.21.2
 • Updates are faster. Foldy closes right away when you click [Update], and there is less waiting before and after the install.
-
-1.21.1
-• Drag from an empty spot in the file list to select several files with a box. Hold Ctrl or Shift to add to the selection; the list scrolls by itself at the edge.
 
 ## Product features (one per line)
 
