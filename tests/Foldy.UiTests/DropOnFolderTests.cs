@@ -14,7 +14,18 @@ public sealed partial class DropOnFolderTests
     [Fact]
     public void Dropping_a_file_on_a_parent_folder_in_the_location_bar_moves_it_there()
     {
-        var root = Path.Combine(Path.GetTempPath(), "foldy-drop-" + Guid.NewGuid().ToString("N")[..8]);
+        // 위치 줄에 위 폴더 이름이 다 보이게 짧은 위치(드라이브 바로 아래)에 만든다. 못 만들면 임시 폴더
+        var name = "foldy-drop-" + Guid.NewGuid().ToString("N")[..8];
+        var root = Path.Combine(Path.GetPathRoot(Path.GetTempPath())!, name);
+        try
+        {
+            Directory.CreateDirectory(root);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+        {
+            root = Path.Combine(Path.GetTempPath(), name);
+        }
+
         var sub = Path.Combine(root, "sub");
         Directory.CreateDirectory(sub);
         File.WriteAllText(Path.Combine(sub, "a.txt"), "x");
@@ -72,7 +83,7 @@ public sealed partial class DropOnFolderTests
                     }
                 });
             visibleX.Should().BePositive("위치 줄의 위 폴더 이름 칸이 화면에 보여야 한다 " + c);
-            var target = new System.Drawing.Point(visibleX - 6, cy);
+            var target = new System.Drawing.Point(Math.Max(c.Left + 2, visibleX - 6), cy);
             Mouse.MoveTo(new System.Drawing.Point(x, y0));
             Mouse.Down(MouseButton.Left);
             Mouse.MoveTo(new System.Drawing.Point(x + 15, y0 + 5));
