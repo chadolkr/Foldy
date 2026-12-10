@@ -47,7 +47,7 @@ Press Ctrl+Space in any program and type part of a name. **0.003 s** across 2.17
 
 ### 2. Copy and move · two panes
 
-Drag from the left pane to the right, or press **F5** (copy) / **F6** (move). Two kids play basketball while the fast parallel copy runs.
+Drag from the left pane to the right, or press **Ctrl+Shift+F5** (copy) / **F6** (move). Two kids play basketball while the fast parallel copy runs.
 
 <details>
 <summary>Show details</summary>

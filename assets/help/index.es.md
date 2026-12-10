@@ -19,7 +19,7 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 **Contenido**
 
 1. [Buscar cualquier cosa](#buscar-cualquier-cosa) · Ctrl+Space
-2. [Copiar y mover](#copiar-y-mover) · dos paneles, F5·F6
+2. [Copiar y mover](#copiar-y-mover) · dos paneles, Ctrl+Shift+F5·F6
 3. [Ver sin abrir](#ver-sin-abrir) · F3
 4. [Liberar espacio](#liberar-espacio) · análisis de carpetas
 5. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
@@ -90,7 +90,7 @@ Foldy nunca busca en internet. Lo que escribe no sale de su PC.
 
 ## Copiar y mover
 
-Hay dos paneles uno al lado del otro. **Arrastre** de izquierda a derecha o pulse **F5** para copiar, **F6** para mover. **Supr** envía a la Papelera.
+Hay dos paneles uno al lado del otro. **Arrastre** de izquierda a derecha o pulse **Ctrl+Shift+F5** para copiar, **F6** para mover. **F5** actualiza, como en el Explorador. **Supr** envía a la Papelera.
 
 Los menús del clic derecho, arrastrar y soltar y Ctrl+C·V funcionan igual que en el Explorador de archivos.
 
@@ -102,7 +102,7 @@ Los menús del clic derecho, arrastrar y soltar y Ctrl+C·V funcionan igual que 
 | Para | Tecla |
 | --- | --- |
 | Cambiar el nombre | **F2** (o dos clics lentos) |
-| Copiar / Mover | **F5** / **F6** (a la carpeta del otro panel. Con un solo panel a la vista, **F5** actualiza, como en el Explorador) |
+| Copiar / Mover | **Ctrl+Shift+F5** / **F6** (a la carpeta del otro panel. Con un solo panel a la vista, no se envía nada al panel oculto) |
 | Carpeta nueva | **F7** o **Ctrl+Shift+N** |
 | A la Papelera / Borrar del todo | **Supr** (o **Ctrl+D**) / **Mayús+Supr** |
 | Copiar · Cortar · Pegar | **Ctrl+C / X / V** (también con el Explorador) |
@@ -435,7 +435,7 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 2. **Barra de ubicación**: pulse una parte para ir ahí; pulse en vacío o **Ctrl+L** para escribir. Aunque la ventana sea estrecha, el hueco del extremo derecho muestra la ubicación completa, y el botón de copiar que está al lado copia la ruta de la carpeta actual.
 3. **Barra de herramientas**: mostrar u ocultar la lista de carpetas (**Ctrl+B**), atrás·adelante·arriba, cuadro de búsqueda, actualizar, terminal.
 4. **Lista de carpetas | Lista de archivos**: la lista de carpetas sigue a la carpeta en la que está. Arrastre el borde para cambiar el ancho.
-5. Abajo: el **panel de tareas** (progreso de copia), los **botones de archivo** (F2·F3·F5·F6·F7·Supr) y la **barra de estado**.
+5. Abajo: el **panel de tareas** (progreso de copia), los **botones de archivo** (F2·F3·Ctrl+Shift+F5·F6·F7·Supr) y la **barra de estado**.
 
 Para ver un solo panel en grande, use el botón de un panel de la barra. Solo funciona un Foldy a la vez; si lo abre otra vez, la ventana abierta pasa al frente.
 
@@ -469,7 +469,7 @@ Cualquier orden se encuentra por su nombre con **Ctrl+Shift+P**. Cambie las tecl
 | --- | --- |
 | **Ctrl+Space** | Buscar cualquier cosa (desde cualquier programa) |
 | **F1** | Esta guía |
-| **F2** / **F5** / **F6** / **F7** | Cambiar nombre / Copiar / Mover / Carpeta nueva |
+| **F2** / **Ctrl+Shift+F5** / **F6** / **F7** | Cambiar nombre / Copiar / Mover / Carpeta nueva |
 | **F3** | Vista previa |
 | **Supr** / **Ctrl+D** / **Mayús+Supr** | A la Papelera / A la Papelera / Borrar del todo |
 | **Tab** | Otro panel |
@@ -480,7 +480,7 @@ Cualquier orden se encuentra por su nombre con **Ctrl+Shift+P**. Cambie las tecl
 | **Ctrl+Z** | Deshacer lo último que hizo |
 | **Ctrl+Shift+C** | Copiar ruta (archivos y carpetas elegidos o, si no hay ninguno, la carpeta actual) |
 | **Ctrl+F** | Buscar en esta carpeta |
-| **Ctrl+R** | Actualizar |
+| **F5** / **Ctrl+R** | Actualizar |
 | **Ctrl+H** | Mostrar archivos ocultos |
 | **Ctrl+B** | Mostrar la lista de carpetas |
 | **Ctrl+Shift+B** | Plegar el menú izquierdo |

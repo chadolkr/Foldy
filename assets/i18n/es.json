@@ -1929,7 +1929,7 @@
   "tl.noWizard": "wizard.json no está incluido.",
   "tour.ai.s": "Un clic para conectar Claude, Codex y más · \"busca los presupuestos del año pasado\" · solo lectura",
   "tour.ai.t": "Pregúntale a tu IA y Foldy lo encuentra",
-  "tour.copy.s": "Arrastra entre los dos paneles o pulsa F5 · F6 para mover",
+  "tour.copy.s": "Arrastra entre los dos paneles o pulsa Ctrl+Shift+F5 · F6 para mover",
   "tour.copy.t": "Arrastra y suelta para copiar",
   "tour.desk.s": "A una carpeta de archivo por mes y tipo · un deshacer lo devuelve todo",
   "tour.desk.t": "Ordena un escritorio desordenado de una vez",

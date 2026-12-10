@@ -1929,7 +1929,7 @@
   "tl.noWizard": "wizard.json isn't included.",
   "tour.ai.s": "One click to connect Claude, Codex and more · \"find last year's quotes\" · read-only",
   "tour.ai.t": "Ask your AI, Foldy finds it",
-  "tour.copy.s": "Drag between the two panes or press F5 · F6 to move",
+  "tour.copy.s": "Drag between the two panes or press Ctrl+Shift+F5 · F6 to move",
   "tour.copy.t": "Drag and drop to copy",
   "tour.desk.s": "Into an archive folder by month and type · one undo puts it all back",
   "tour.desk.t": "Clear a cluttered desktop in one go",

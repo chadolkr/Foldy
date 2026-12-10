@@ -70,7 +70,7 @@ public class KeyMapTests : IDisposable
         new KeyMap().FindConflicts().Should().BeEmpty();
         var map = new KeyMap();
         map.GetGesture("terminal.open").Should().Be("Ctrl+`");
-        map.GetGesture("file.copy").Should().Be("F5");
+        map.GetGesture("file.copy").Should().Be("Ctrl+Shift+F5");
         KeyGesture.TryParse("Ctrl+Shift+P", out var g).Should().BeTrue();
         map.Resolve(g).Should().Be("app.palette");
     }
@@ -81,7 +81,7 @@ public class KeyMapTests : IDisposable
     {
         var map = new KeyMap();
         map.GetGesture("folder.fromTemplate").Should().Be("Ctrl+Shift+T");
-        foreach (var key in new[] { "Ctrl+Shift+N", "Ctrl+D", "Ctrl+Shift+D" })
+        foreach (var key in new[] { "F5", "Ctrl+Shift+N", "Ctrl+D", "Ctrl+Shift+D" })
         {
             KeyGesture.TryParse(key, out var g).Should().BeTrue();
             map.Resolve(g).Should().BeNull(key + "는 비워 둔다");
@@ -296,7 +296,7 @@ public class SettingsViewModelTests
         vm.TrySetGesture("file.copy", "F9");
         vm.Cancel();
         vm.Theme.Should().Be("system");
-        vm.KeyBindings.Single(k => k.Id == "file.copy").Gesture.Should().Be("F5");
+        vm.KeyBindings.Single(k => k.Id == "file.copy").Gesture.Should().Be("Ctrl+Shift+F5");
         vm.IsDirty.Should().BeFalse();
         cancelled.Should().BeTrue();
     }

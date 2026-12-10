@@ -19,7 +19,7 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 **Contents**
 
 1. [Find anything](#find-anything) · Ctrl+Space
-2. [Copy and move](#copy-and-move) · two panes, F5·F6
+2. [Copy and move](#copy-and-move) · two panes, Ctrl+Shift+F5·F6
 3. [Look without opening](#look-without-opening) · F3
 4. [Free up space](#free-up-space) · folder analysis
 5. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
@@ -90,7 +90,7 @@ Foldy never searches the internet. What you type never leaves your PC.
 
 ## Copy and move
 
-Two panes sit side by side. **Drag** from left to right or press **F5** to copy, **F6** to move. **Delete** sends to the Recycle Bin.
+Two panes sit side by side. **Drag** from left to right or press **Ctrl+Shift+F5** to copy, **F6** to move. **F5** refreshes, like File Explorer. **Delete** sends to the Recycle Bin.
 
 Right-click menus, drag and drop, and Ctrl+C·V work just like Windows File Explorer.
 
@@ -102,7 +102,7 @@ Right-click menus, drag and drop, and Ctrl+C·V work just like Windows File Expl
 | To do this | Key |
 | --- | --- |
 | Rename | **F2** (or click twice slowly) |
-| Copy / Move | **F5** / **F6** (to the folder in the other pane. When only one pane is shown, **F5** refreshes, like File Explorer) |
+| Copy / Move | **Ctrl+Shift+F5** / **F6** (to the folder in the other pane. Nothing is sent to a hidden pane when only one pane is shown) |
 | New folder | **F7** or **Ctrl+Shift+N** |
 | Recycle Bin / Delete for good | **Delete** (or **Ctrl+D**) / **Shift+Delete** |
 | Copy · Cut · Paste | **Ctrl+C / X / V** (works with File Explorer) |
@@ -435,7 +435,7 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 2. **Location bar**: click a part to go there; click empty space or press **Ctrl+L** to type. Even when the window is narrow, the blank spot at the right end shows the full location, and the copy button next to it copies the current folder's path.
 3. **Toolbar**: show or hide the folder list (**Ctrl+B**), back·forward·up, search box, refresh, terminal.
 4. **Folder list | File list**: the folder list follows the folder you're in. Drag the edge to change its width.
-5. At the bottom: the **jobs pane** (copy progress), the **file action buttons** (F2·F3·F5·F6·F7·Del) and the **status bar**.
+5. At the bottom: the **jobs pane** (copy progress), the **file action buttons** (F2·F3·Ctrl+Shift+F5·F6·F7·Del) and the **status bar**.
 
 To make one pane big, use the single-pane button in the toolbar. Only one Foldy runs at a time; starting it again brings the open window to the front.
 
@@ -469,7 +469,7 @@ Every command can be found by name with **Ctrl+Shift+P**. Change keys in Setting
 | --- | --- |
 | **Ctrl+Space** | Find anything (from any program) |
 | **F1** | This guide |
-| **F2** / **F5** / **F6** / **F7** | Rename / Copy / Move / New folder |
+| **F2** / **Ctrl+Shift+F5** / **F6** / **F7** | Rename / Copy / Move / New folder |
 | **F3** | Preview |
 | **Delete** / **Ctrl+D** / **Shift+Delete** | Recycle Bin / Recycle Bin / Delete for good |
 | **Tab** | Other pane |
@@ -480,7 +480,7 @@ Every command can be found by name with **Ctrl+Shift+P**. Change keys in Setting
 | **Ctrl+Z** | Undo what you just did |
 | **Ctrl+Shift+C** | Copy path (selected files and folders, or the current folder if nothing is selected) |
 | **Ctrl+F** | Search this folder |
-| **Ctrl+R** | Refresh |
+| **F5** / **Ctrl+R** | Refresh |
 | **Ctrl+H** | Show hidden files |
 | **Ctrl+B** | Show the folder list |
 | **Ctrl+Shift+B** | Fold the left menu |

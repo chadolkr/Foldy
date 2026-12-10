@@ -1929,7 +1929,7 @@
   "tl.noWizard": "wizard.json が含まれていません。",
   "tour.ai.s": "Claude・Codex などにワンクリックで接続 · 「去年の見積書を探して」· 読み取りのみ",
   "tour.ai.t": "AI に聞けば Foldy が探します",
-  "tour.copy.s": "2 つの画面の間でドラッグか F5 · 移動は F6",
+  "tour.copy.s": "2 つの画面の間でドラッグか Ctrl+Shift+F5 · 移動は F6",
   "tour.copy.t": "ドラッグ＆ドロップでコピー完了",
   "tour.desk.s": "保管フォルダーに月別・種類別に · 一回の元に戻すで元どおり",
   "tour.desk.t": "散らかったデスクトップを一度に整理",
