@@ -107,7 +107,7 @@ Los menús del clic derecho, arrastrar y soltar y Ctrl+C·V funcionan igual que 
 | A la Papelera / Borrar del todo | **Supr** (o **Ctrl+D**) / **Mayús+Supr** |
 | Copiar · Cortar · Pegar | **Ctrl+C / X / V** (también con el Explorador) |
 
-- **Arrastrar y soltar**: en la misma unidad mueve, a otra unidad copia. **Mayús** mueve, **Ctrl** copia. Si lo suelta sobre una carpeta, va dentro de ella.
+- **Arrastrar y soltar**: en la misma unidad mueve, a otra unidad copia. **Mayús** mueve, **Ctrl** copia. Si lo suelta sobre una carpeta, va dentro de ella. También puede soltar sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña. Si se detiene sobre una carpeta cerrada u otra pestaña, se abre.
 - **Si arrastra con Ctrl a la misma carpeta, o hace Ctrl+C y Ctrl+V,** se crea una copia como en el Explorador: `Informe - copia.docx`, luego `Informe - copia (2).docx`. También con carpetas y varios elementos. Si lo suelta sin más, no pasa nada.
 - Si ya existe un archivo con el mismo nombre, Foldy pregunta "Conservar ambos / Reemplazar / Omitir" y puede hacer lo mismo con el resto.
 - Si no hay espacio libre suficiente, se lo dice antes de empezar.
@@ -117,7 +117,7 @@ Los menús del clic derecho, arrastrar y soltar y Ctrl+C·V funcionan igual que 
 
 - Si un archivo no se puede copiar porque otro programa lo está usando, Foldy dice qué programa es (por ejemplo "Microsoft Excel lo está usando").
 - Escriba letras para saltar a un archivo que empiece por ellas.
-- Pestañas: **Ctrl+T** nueva, **Ctrl+W** cerrar; arrastre una pestaña para reordenarla o pasarla al otro panel. Las pestañas abiertas vuelven la próxima vez.
+- Pestañas: **Ctrl+T** nueva, **Ctrl+W** cerrar; arrastre una pestaña para reordenarla o pasarla al otro panel. Las pestañas abiertas vuelven la próxima vez. Haga clic en una carpeta con el botón central del ratón, o clic derecho → **Abrir en una pestaña nueva**, para abrirla en otra pestaña. Clic derecho en una pestaña: **Duplicar pestaña** y **Cerrar las demás pestañas**.
 
 </details>
 

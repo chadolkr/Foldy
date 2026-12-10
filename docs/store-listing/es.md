@@ -90,6 +90,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 ## Novedades de esta versión
 
 
+1.24.0
+• Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para mover o copiar allí. Botón central en una carpeta: nueva pestaña; clic derecho en una pestaña: Duplicar y Cerrar las demás.
+
 1.23.0
 • Los atajos del Explorador funcionan igual: Ctrl+Mayús+N crea una carpeta, Ctrl+D envía a la Papelera y, con un solo panel a la vista, F5 actualiza. Crear carpetas con una plantilla pasa a Ctrl+Mayús+T y Marcar como hecho a Ctrl+Mayús+D.
 
@@ -104,12 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.21.3
 • Instalar una actualización es unos 4 segundos más rápido. Foldy cierra el Foldy de conexión con IA sin PowerShell.
-
-1.21.2
-• Las actualizaciones son más rápidas. Foldy se cierra enseguida al pulsar [Actualizar] y hay menos espera antes y después de instalar.
-
-1.21.1
-• Arrastra desde un hueco vacío de la lista para seleccionar varios archivos con un recuadro. Con Ctrl o Mayús se añaden; la lista se desplaza sola en el borde.
 
 ## Características del producto (una por línea)
 
