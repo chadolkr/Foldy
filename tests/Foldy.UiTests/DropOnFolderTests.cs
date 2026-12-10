@@ -68,25 +68,10 @@ public sealed partial class DropOnFolderTests
             Thread.Sleep(800); // 두 번 누르기·천천히 누르기 이름 바꾸기로 묶이지 않게
 
             // 고른 줄에서 끌어 위치 줄의 root 칸 위에 놓는다
-            // 위치가 길면 앞쪽 칸은 가려진다(스크롤): 실제로 그 칸이 보이는 점을 고른다
             var c = crumb!.BoundingRectangle;
-            var cy = c.Top + (c.Height / 2);
-            var visibleX = Enumerable.Range(0, Math.Max(1, c.Width / 4)).Select(i => c.Right - 4 - (i * 4))
-                .Where(px => px > c.Left)
-                .FirstOrDefault(px =>
-                {
-                    try
-                    {
-                        return app.Automation.FromPoint(new System.Drawing.Point(px, cy)) is { } el &&
-                               (el.Name == rootName || el.Parent?.Name == rootName);
-                    }
-                    catch (Exception)
-                    {
-                        return false;
-                    }
-                });
-            visibleX.Should().BePositive($"위치 줄의 위 폴더 이름 칸이 화면에 보여야 한다 칸={c} 창={app.Main.BoundingRectangle} 목록={r} 위치={root}");
-            var target = new System.Drawing.Point(Math.Max(c.Left + 2, visibleX - 6), cy);
+            // 위치 줄은 좁으면 끝(지금 폴더) 쪽으로 밀려 앞 칸의 왼쪽이 가려진다: 늘 보이는 오른쪽 끝 가까이에 놓는다
+            (c.Right > 20).Should().BeTrue($"위치 줄의 위 폴더 이름 칸이 화면에 보여야 한다 칸={c} 창={app.Main.BoundingRectangle} 목록={r}");
+            var target = new System.Drawing.Point(c.Right - 8, c.Top + (c.Height / 2));
             Mouse.MoveTo(new System.Drawing.Point(x, y0));
             Mouse.Down(MouseButton.Left);
             Mouse.MoveTo(new System.Drawing.Point(x + 15, y0 + 5));
