@@ -69,9 +69,11 @@ public sealed class FileOperationsTests : IDisposable
         Directory.CreateDirectory(sub);
         File.WriteAllText(Path.Combine(sub, "a.jpg"), "그림");
 
-        var r = await Run(new FileOpRequest(FileOpKind.Copy, [file, sub], folder));
+        // 묻는 창이 뜨면 시험이 멈추므로 시간 제한을 둔다 (창이 뜨면 실패)
+        var limit = TimeSpan.FromSeconds(60);
+        var r = await Run(new FileOpRequest(FileOpKind.Copy, [file, sub], folder, RenameOnCollision: true)).WaitAsync(limit, TestContext.Current.CancellationToken);
         r.Succeeded.Should().BeTrue(r.Error);
-        var r2 = await Run(new FileOpRequest(FileOpKind.Copy, [file], folder));
+        var r2 = await Run(new FileOpRequest(FileOpKind.Copy, [file], folder, RenameOnCollision: true)).WaitAsync(limit, TestContext.Current.CancellationToken);
         r2.Succeeded.Should().BeTrue(r2.Error);
 
         var files = Directory.GetFiles(folder).Select(Path.GetFileName).ToArray();

@@ -84,9 +84,9 @@ public sealed class ShellFileOperationService(Func<IntPtr> owner) : IFileOperati
     public async Task<FileOpResult> NewFolderAsync(string parent, string name, CancellationToken ct) =>
         Map(await FileOperations.RunAsync(new FileOpRequest(FileOpKind.NewFolder, [parent], parent, name), owner(), null, ct));
 
-    /// <summary>제 폴더로 복사하면 IFileOperation이 탐색기와 같은 이름("- 복사본")을 Windows 언어로 붙인다.</summary>
+    /// <summary>제 폴더로 복사하면 IFileOperation이 탐색기와 같은 이름("- 복사본")을 Windows 언어로 붙인다 (묻는 창 없이, FOF_RENAMEONCOLLISION).</summary>
     public async Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
-        Map(await FileOperations.RunAsync(new FileOpRequest(FileOpKind.Copy, sources, folder), owner(), Cb(progress), ct));
+        Map(await FileOperations.RunAsync(new FileOpRequest(FileOpKind.Copy, sources, folder, RenameOnCollision: true), owner(), Cb(progress), ct));
 }
 
 public sealed class ShellOpenFileService : IOpenFileService
