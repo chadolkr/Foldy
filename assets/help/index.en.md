@@ -263,6 +263,8 @@ Ever tried a method like PARA and got stuck making the folders? Click **Make fol
 
 ## Undo mistakes
 
+Press **Ctrl+Z** to undo what you just did in Foldy. A rename goes back to the old name, moved items go back to their folder, copies and new folders go to the Recycle Bin, and items sent to the Recycle Bin come back. Press it again to go further back (up to 30 steps; forgotten when Foldy closes). Anything changed in the meantime is left alone.
+
 Files you delete in Foldy go to the **Recycle Bin**. Its size shows at the bottom of the left menu; click to open it.
 
 If you **overwrite** a file with the same name while copying in Foldy, the original is kept for 7 days. Right-click the file → **Previous versions…** to bring it back.
@@ -475,6 +477,7 @@ Every command can be found by name with **Ctrl+Shift+P**. Change keys in Setting
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Next / Previous tab |
 | **Alt+←** / **Alt+→** / **Alt+↑** | Back / Forward / Up |
 | **Ctrl+L** | Type a location |
+| **Ctrl+Z** | Undo what you just did |
 | **Ctrl+Shift+C** | Copy path (selected files and folders, or the current folder if nothing is selected) |
 | **Ctrl+F** | Search this folder |
 | **Ctrl+R** | Refresh |

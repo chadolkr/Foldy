@@ -263,6 +263,8 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 ## Deshacer errores
 
+Pulse **Ctrl+Z** para deshacer lo último que hizo en Foldy. Un cambio de nombre vuelve al nombre anterior, lo movido vuelve a su carpeta, las copias y carpetas nuevas van a la Papelera, y lo enviado a la Papelera vuelve a su sitio. Púlselo otra vez para retroceder más (hasta 30 pasos; se olvida al cerrar Foldy). Lo que cambió mientras tanto no se toca.
+
 Lo que borra en Foldy va a la **Papelera**. Su tamaño se ve abajo del menú izquierdo; púlsela para abrirla.
 
 Si al copiar en Foldy **sobrescribe** un archivo con el mismo nombre, el original se guarda 7 días. Clic derecho en el archivo → **Versiones anteriores…** para recuperarlo.
@@ -475,6 +477,7 @@ Cualquier orden se encuentra por su nombre con **Ctrl+Shift+P**. Cambie las tecl
 | **Ctrl+Tab** / **Ctrl+Shift+Tab** | Pestaña siguiente / anterior |
 | **Alt+←** / **Alt+→** / **Alt+↑** | Atrás / Adelante / Arriba |
 | **Ctrl+L** | Escribir una ubicación |
+| **Ctrl+Z** | Deshacer lo último que hizo |
 | **Ctrl+Shift+C** | Copiar ruta (archivos y carpetas elegidos o, si no hay ninguno, la carpeta actual) |
 | **Ctrl+F** | Buscar en esta carpeta |
 | **Ctrl+R** | Actualizar |

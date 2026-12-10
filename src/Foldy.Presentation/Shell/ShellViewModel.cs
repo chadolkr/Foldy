@@ -370,8 +370,13 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         var job = StartJob(Foldy.Core.Localization.Loc.F("ops.job.duplicate", JobViewModel.Describe(src)), Mascot.JobKind.Copy);
         job.Retry = () => DuplicateAsync(src, folder);
+        var before = UndoHistory.IsLocal(folder) ? await Task.Run(() => NamesIn(folder)) : null;
         var r = await _services.FileOps.DuplicateAsync(src, folder, job, job.Token);
         FinishJob(job, r, src);
+        if (before is not null && await Task.Run(() => NamesIn(folder)) is { } after)
+        {
+            Undo.Push(new UndoStep(UndoKind.Create, Foldy.Core.Localization.Loc.F("undo.copy", JobViewModel.Describe(src)), UndoHistory.NewNames(folder, before, after), [], DateTime.UtcNow));
+        }
         if (r.Succeeded && src.Count == 1 && r.CreatedPath is { } created
             && string.Equals((PathUtil.Parent(created) ?? "").TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
             && await Task.Run(() => Stat(created)) is { } entry)
@@ -389,10 +394,18 @@ public sealed partial class ShellViewModel : ObservableObject
         var verb = move ? Foldy.Core.Localization.Loc.T("ops.move") : Foldy.Core.Localization.Loc.T("ops.copy");
         var job = StartJob($"{JobViewModel.Describe(src)} {verb} → {PathUtil.DisplayName(dest)}", move ? Mascot.JobKind.Move : Mascot.JobKind.Copy);
         job.Retry = () => RunTransferAsync(src, dest, move);
+        var plan = await Task.Run(() => UndoHistory.PlanTransfer(src, dest, Exists));
         var r = move
             ? await _services.FileOps.MoveAsync(src, dest, job, job.Token)
             : await _services.FileOps.CopyAsync(src, dest, job, job.Token);
         FinishJob(job, r, src);
+        if (plan.Count > 0 && await Task.Run(() => UndoHistory.Done(plan, move, Exists)) is { Count: > 0 } done)
+        {
+            var desc = Foldy.Core.Localization.Loc.F(move ? "undo.move" : "undo.copy", JobViewModel.Describe(src));
+            Undo.Push(move
+                ? new UndoStep(UndoKind.Move, desc, [], done, DateTime.UtcNow)
+                : new UndoStep(UndoKind.Create, desc, [.. done.Select(d => d.To)], [], DateTime.UtcNow));
+        }
         await ReflectTransferAsync(src, dest, move);
         await RefreshFoldersAsync([dest, .. src.Select(s => PathUtil.Parent(s) ?? s)]);
     }
@@ -406,8 +419,10 @@ public sealed partial class ShellViewModel : ObservableObject
         }
 
         var job = StartJob(Foldy.Core.Localization.Loc.F("ops.job.recycle", JobViewModel.Describe(paths)), Mascot.JobKind.Delete);
+        var started = DateTime.UtcNow;
         var r = await _services.FileOps.DeleteAsync(paths, recycle: true, job, job.Token);
         FinishJob(job, r, paths);
+        await RememberRecycledAsync(paths, started);
         await ReflectGoneAsync(paths);
         await RefreshFoldersAsync(paths.Select(s => PathUtil.Parent(s) ?? s));
         return r.Succeeded;
@@ -491,8 +506,13 @@ public sealed partial class ShellViewModel : ObservableObject
         }
 
         var job = StartJob($"{JobViewModel.Describe(src)} {(permanent ? Foldy.Core.Localization.Loc.T("cmd.deletePermanent") : Foldy.Core.Localization.Loc.T("ops.toRecycle"))}", permanent ? Mascot.JobKind.DeletePermanent : Mascot.JobKind.Delete);
+        var started = DateTime.UtcNow;
         var r = await _services.FileOps.DeleteAsync(src, recycle: !permanent, job, job.Token);
         FinishJob(job, r, src);
+        if (!permanent)
+        {
+            await RememberRecycledAsync(src, started);
+        }
         await ReflectGoneAsync(src);
         await RefreshFoldersAsync(src.Select(s => PathUtil.Parent(s) ?? s));
     }
@@ -560,6 +580,10 @@ public sealed partial class ShellViewModel : ObservableObject
             ? item.FullPath[..(item.FullPath.LastIndexOf('/') + 1)] + newName
             : Path.Combine(Path.GetDirectoryName(item.FullPath) ?? "", newName);
         Foldy.Core.Tags.FileTags.Moved(item.FullPath, newPath);
+        if (UndoHistory.IsLocal(newPath))
+        {
+            Undo.Push(new UndoStep(UndoKind.Rename, Foldy.Core.Localization.Loc.F("undo.rename", item.Name), [], [(item.FullPath, newPath)], DateTime.UtcNow));
+        }
 
         // 드라이브 알림·새로 고침을 기다리지 않고 목록을 바로 고친다 (느린 드라이브는 새로 고침해도 한동안 옛 이름을 돌려준다, 2026-11-24)
         var renamed = item.Entry with { Name = newName, Path = item.Entry.Path with { Value = newPath } };
@@ -586,9 +610,182 @@ public sealed partial class ShellViewModel : ObservableObject
         var full = r.CreatedPath ?? (PathUtil.IsSftp(tab.Path) ? tab.Path.TrimEnd('/') + "/" + created : Path.Combine(tab.Path, created));
         var now = DateTime.UtcNow;
         var entry = new FsEntry(created, PathUtil.IsSftp(full) ? new FsPath(ProviderId.Sftp, full) : FsPath.Local(full), FsKind.Folder, 0, null, now, now, FileAttributes.Directory, null);
+        if (UndoHistory.IsLocal(full))
+        {
+            Undo.Push(new UndoStep(UndoKind.Create, Foldy.Core.Localization.Loc.F("undo.newFolder", created), [full], [], now));
+        }
         ReflectLocal(tab.Path, [], [entry], tab, created);
         _ = RefreshFoldersAsync([tab.Path]);
         return created;
+    }
+
+    // ───────────── Ctrl+Z 되돌리기 (1.25.0, 탐색기와 같음) ─────────────
+
+    /// <summary>Foldy에서 한 파일 작업 기록 (켜 있는 동안만).</summary>
+    public UndoHistory Undo { get; } = new();
+
+    /// <summary>
+    /// 휴지통에서 되살리기 (UI가 연결한다): 원래 위치들과 "이 시각 뒤에 지운 것" → 되살린 원래 위치들.
+    /// 없으면 휴지통으로 보낸 것은 기록하지 않는다.
+    /// </summary>
+    public Func<IReadOnlyList<string>, DateTime, Task<IReadOnlyList<string>>>? RestoreFromRecycleBinAsync { get; set; }
+
+    private static bool Exists(string p) => File.Exists(p) || Directory.Exists(p);
+
+    /// <summary>폴더 안 이름들 (복사본 만들기 전후 비교용). 너무 크거나 못 읽으면 null.</summary>
+    private static HashSet<string>? NamesIn(string folder)
+    {
+        try
+        {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in Directory.EnumerateFileSystemEntries(folder))
+            {
+                set.Add(Path.GetFileName(p));
+                if (set.Count > 50_000)
+                {
+                    return null;
+                }
+            }
+
+            return set;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private async Task RememberRecycledAsync(IReadOnlyList<string> paths, DateTime startedUtc)
+    {
+        if (RestoreFromRecycleBinAsync is null)
+        {
+            return;
+        }
+
+        var gone = await Task.Run(() => paths.Where(UndoHistory.IsLocal).Where(p => !Exists(p)).ToList());
+        if (gone.Count > 0)
+        {
+            Undo.Push(new UndoStep(UndoKind.Recycle, Foldy.Core.Localization.Loc.F("undo.recycle", JobViewModel.Describe(gone)), gone, [], startedUtc));
+        }
+    }
+
+    /// <summary>
+    /// 마지막 작업을 되돌린다 (Ctrl+Z). 이름 바꾸기는 옛 이름으로, 새로 생긴 것(새 폴더·복사·복사본)은 휴지통으로,
+    /// 옮긴 것은 원래 폴더로, 휴지통으로 보낸 것은 휴지통에서 되살린다. 그사이 바뀐 것은 건드리지 않는다.
+    /// </summary>
+    public async Task UndoAsync()
+    {
+        if (Jobs.Any(j => !j.IsFinished))
+        {
+            Hint(Foldy.Core.Localization.Loc.T("undo.busy"));
+            return;
+        }
+
+        if (Undo.Pop() is not { } step)
+        {
+            Hint(Foldy.Core.Localization.Loc.T("undo.nothing"));
+            return;
+        }
+
+        var job = StartJob(Foldy.Core.Localization.Loc.F("undo.job", step.Description), step.Kind == UndoKind.Create ? Mascot.JobKind.Delete : Mascot.JobKind.Move);
+        var undone = 0;
+        var skipped = 0;
+        var r = FileOpResult.Ok();
+        switch (step.Kind)
+        {
+            case UndoKind.Rename:
+                foreach (var (from, to) in step.Moves)
+                {
+                    if (!await Task.Run(() => Exists(to) && !Exists(from)))
+                    {
+                        skipped++;
+                        continue;
+                    }
+
+                    r = await _services.FileOps.RenameAsync(to, Path.GetFileName(from), job.Token);
+                    if (!r.Succeeded)
+                    {
+                        break;
+                    }
+
+                    undone++;
+                    Foldy.Core.Tags.FileTags.Moved(to, from);
+                    var parent = PathUtil.Parent(from) ?? from;
+                    var back = await Task.Run(() => Stat(from));
+                    FsEntry[] added = back is null ? [] : [back];
+                    ReflectLocal(parent, [Path.GetFileName(to)], added, ActivePane.ActiveFolder, Path.GetFileName(from));
+                }
+
+                break;
+
+            case UndoKind.Create:
+                {
+                    var here = await Task.Run(() => step.Paths.Where(Exists).ToList());
+                    skipped = step.Paths.Count - here.Count;
+                    if (here.Count > 0)
+                    {
+                        r = await _services.FileOps.DeleteAsync(here, recycle: true, job, job.Token);
+                        undone = here.Count;
+                        await ReflectGoneAsync(here);
+                    }
+
+                    break;
+                }
+
+            case UndoKind.Move:
+                {
+                    var plan = await Task.Run(() => UndoHistory.PlanMoveBack(step.Moves, Exists));
+                    skipped = step.Moves.Count - plan.Sum(p => p.Items.Count);
+                    foreach (var (folder, items) in plan)
+                    {
+                        r = await _services.FileOps.MoveAsync(items, folder, job, job.Token);
+                        await ReflectTransferAsync(items, folder, move: true);
+                        if (!r.Succeeded)
+                        {
+                            break;
+                        }
+
+                        undone += items.Count;
+                    }
+
+                    break;
+                }
+
+            case UndoKind.Recycle:
+                {
+                    IReadOnlyList<string> restored = RestoreFromRecycleBinAsync is { } restore ? await restore(step.Paths, step.AtUtc.AddSeconds(-5)) : [];
+                    skipped = step.Paths.Count - restored.Count;
+                    undone = restored.Count;
+                    foreach (var g in restored.GroupBy(p => PathUtil.Parent(p) ?? p, StringComparer.OrdinalIgnoreCase))
+                    {
+                        var entries = await Task.Run(() => g.Select(Stat).OfType<FsEntry>().ToArray());
+                        ReflectLocal(g.Key, [], entries);
+                    }
+
+                    break;
+                }
+        }
+
+        if (!r.Succeeded)
+        {
+            FinishJob(job, r);
+            if (!r.Aborted)
+            {
+                Hint(Foldy.Core.Localization.Loc.F("undo.failed", r.Error ?? ""));
+            }
+        }
+        else
+        {
+            FinishJob(job, FileOpResult.Ok());
+            Hint(undone == 0
+                ? Foldy.Core.Localization.Loc.F("undo.gone", step.Description)
+                : skipped > 0
+                    ? Foldy.Core.Localization.Loc.F("undo.partial", step.Description, skipped)
+                    : Foldy.Core.Localization.Loc.F("undo.done", step.Description));
+        }
+
+        var folders = step.Paths.Concat(step.Moves.SelectMany(m => new[] { m.From, m.To })).Select(p => PathUtil.Parent(p) ?? p);
+        await RefreshFoldersAsync([.. folders.Distinct(StringComparer.OrdinalIgnoreCase)]);
     }
 
     // ───────────── Foldy가 한 바꾸기를 목록에 바로 (드라이브 알림을 기다리지 않는다) ─────────────

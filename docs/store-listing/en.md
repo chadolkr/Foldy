@@ -90,6 +90,9 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 
+1.25.0
+• Ctrl+Z undoes what you just did: renaming, moving, copying, new folders and sending to the Recycle Bin, one step at a time. Anything changed in the meantime is left alone.
+
 1.24.0
 • Drop on a folder in the left folder list, a folder name in the location bar, or a tab to move or copy there. Middle-click a folder to open it in a new tab; right-click a tab for Duplicate tab and Close other tabs.
 
@@ -107,9 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.21.3
 • Installing an update is about 4 seconds faster. Foldy now closes AI-connection Foldy without PowerShell.
-
-1.21.2
-• Updates are faster. Foldy closes right away when you click [Update], and there is less waiting before and after the install.
 
 ## Product features (one per line)
 

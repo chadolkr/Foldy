@@ -310,3 +310,78 @@ public class RecycleBinTests
     public void Query_returns_totals() =>
         Foldy.Platform.Shell.RecycleBin.Query().Should().NotBeNull("SHQueryRecycleBin은 휴지통이 비어 있어도 성공한다");
 }
+
+/// <summary>1.25.0 Ctrl+Z: 휴지통에서 되살리기 ($I 이름표 읽기, 원래 자리로 옮기기, 진짜 휴지통까지).</summary>
+public sealed class RecycleRestoreTests : IDisposable
+{
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "foldy-rr-" + Guid.NewGuid().ToString("N"));
+
+    public RecycleRestoreTests() => Directory.CreateDirectory(_dir);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_dir))
+        {
+            Directory.Delete(_dir, true);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    private static byte[] InfoV2(string original, DateTime deletedUtc)
+    {
+        var name = System.Text.Encoding.Unicode.GetBytes(original + "\0");
+        var b = new byte[28 + name.Length];
+        BitConverter.GetBytes(2L).CopyTo(b, 0);
+        BitConverter.GetBytes(3L).CopyTo(b, 8);
+        BitConverter.GetBytes(deletedUtc.ToFileTimeUtc()).CopyTo(b, 16);
+        BitConverter.GetBytes(name.Length / 2).CopyTo(b, 24);
+        name.CopyTo(b, 28);
+        return b;
+    }
+
+    [Fact]
+    public void Info_file_is_read()
+    {
+        var when = new DateTime(2026, 12, 10, 1, 2, 3, DateTimeKind.Utc);
+        var parsed = RecycleRestore.ParseInfo(InfoV2(@"C:\문서\보고서.docx", when));
+        parsed.Should().NotBeNull();
+        parsed!.Value.OriginalPath.Should().Be(@"C:\문서\보고서.docx");
+        parsed.Value.DeletedUtc.Should().Be(when);
+        RecycleRestore.ParseInfo(new byte[10]).Should().BeNull();
+    }
+
+    [Fact]
+    public void Newest_matching_item_goes_back_and_an_existing_file_is_not_overwritten()
+    {
+        var bin = Path.Combine(_dir, "bin");
+        Directory.CreateDirectory(bin);
+        var target = Path.Combine(_dir, "home", "a.txt");
+        var now = DateTime.UtcNow;
+        File.WriteAllBytes(Path.Combine(bin, "$IOLD.txt"), InfoV2(target, now.AddMinutes(-10)));
+        File.WriteAllText(Path.Combine(bin, "$ROLD.txt"), "old");
+        File.WriteAllBytes(Path.Combine(bin, "$INEW.txt"), InfoV2(target, now));
+        File.WriteAllText(Path.Combine(bin, "$RNEW.txt"), "new");
+
+        RecycleRestore.Restore([target], now.AddMinutes(-1), _ => bin).Should().Equal(target);
+        File.ReadAllText(target).Should().Be("new", "지운 시각 뒤의 가장 최근 것");
+        File.Exists(Path.Combine(bin, "$INEW.txt")).Should().BeFalse();
+
+        RecycleRestore.Restore([target], now.AddHours(-1), _ => bin).Should().BeEmpty("같은 이름이 이미 있으면 덮어쓰지 않는다");
+        File.ReadAllText(target).Should().Be("new");
+    }
+
+    [Fact]
+    public async Task A_file_sent_to_the_real_recycle_bin_comes_back()
+    {
+        var file = Path.Combine(_dir, "되살리기.txt");
+        File.WriteAllText(file, "내용");
+        var since = DateTime.UtcNow.AddSeconds(-5);
+        var r = await FileOperations.RunAsync(new FileOpRequest(FileOpKind.Recycle, [file], NoConfirm: true), IntPtr.Zero, null, TestContext.Current.CancellationToken);
+        r.Succeeded.Should().BeTrue(r.Error);
+        File.Exists(file).Should().BeFalse();
+
+        RecycleRestore.Restore([file], since).Should().Equal(file);
+        File.ReadAllText(file).Should().Be("내용");
+    }
+}

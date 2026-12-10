@@ -232,6 +232,7 @@ public sealed class KeyMap
         new("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), "F5"),
         new("file.move", Foldy.Core.Localization.Loc.T("cmd.moveOther"), "F6"),
         new("file.newFolder", Foldy.Core.Localization.Loc.T("cmd.newFolder"), "F7"),
+        new("edit.undo", Foldy.Core.Localization.Loc.T("cmd.undo"), "Ctrl+Z"),
         new("file.rename", Foldy.Core.Localization.Loc.T("cmd.rename"), "F2"),
         new("file.delete", Foldy.Core.Localization.Loc.T("cmd.recycle"), "Delete"),
         new("file.deletePermanent", Foldy.Core.Localization.Loc.T("cmd.deletePermanent"), "Shift+Delete"),

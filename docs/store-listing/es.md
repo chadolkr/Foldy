@@ -90,6 +90,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 ## Novedades de esta versión
 
 
+1.25.0
+• Ctrl+Z deshace lo último que hiciste: cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.
+
 1.24.0
 • Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para mover o copiar allí. Botón central en una carpeta: nueva pestaña; clic derecho en una pestaña: Duplicar y Cerrar las demás.
 
@@ -104,9 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.21.4
 • Si eliminar, mover o copiar un archivo necesita permiso de administrador, Foldy ahora pregunta como el Explorador en lugar de fallar, y sigue al pulsar [Continuar].
-
-1.21.3
-• Instalar una actualización es unos 4 segundos más rápido. Foldy cierra el Foldy de conexión con IA sin PowerShell.
 
 ## Características del producto (una por línea)
 
