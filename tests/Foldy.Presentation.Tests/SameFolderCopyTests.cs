@@ -2,6 +2,7 @@ using Foldy.Core.FileSystem;
 using Foldy.Presentation.Navigation;
 using Foldy.Presentation.Services;
 using Foldy.Presentation.Shell;
+using Foldy.Presentation.Tabs;
 
 namespace Foldy.Presentation.Tests;
 
