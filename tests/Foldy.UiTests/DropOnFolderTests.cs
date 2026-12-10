@@ -32,6 +32,9 @@ public sealed partial class DropOnFolderTests
         try
         {
             using var app = FoldyApp.Start(openPath: sub);
+            // CI 화면(1024x768)에서는 창 일부가 화면 밖에 걸쳐 위치 줄이 좁다: 화면 가득 채워 위 폴더 칸이 보이게
+            app.Main.Patterns.Window.Pattern.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Maximized);
+            Thread.Sleep(500);
             var list = Retry.WhileNull(
                 () => app.Main.FindAllDescendants(app.By.ByClassName("FastFileList")).OrderBy(l => l.BoundingRectangle.Left).FirstOrDefault(),
                 TimeSpan.FromSeconds(15), ignoreException: true).Result;
