@@ -43,15 +43,15 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.21.0: copia de una vez la ruta completa de archivos y carpetas",
-    eyebrow: 'Foldy 1.21.0',
+    badge: "Nuevo en la 1.22.0: suelta en la misma carpeta para crear una copia 'nombre (1)'",
+    eyebrow: 'Foldy 1.22.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
+      { icon: 'pointer', title: 'Soltar en la misma carpeta para copiar', text: 'Suelta o pega archivos y carpetas en la misma carpeta y se crea una copia, como en el Explorador. Se llama "Informe (1).docx", y si ya existe, (2), (3)…. También con varios elementos y carpetas.' },
       { icon: 'pointer', title: 'Copiar la ruta completa', text: 'Con [Copiar ruta] arriba del menú del botón derecho, o Ctrl+Mayús+C, copias la ruta completa de archivos y carpetas, una por línea. El botón de copiar al final de la barra de ubicación copia la carpeta actual y, aunque la ventana sea estrecha, el hueco de al lado deja seleccionar toda la ubicación.' },
       { icon: 'heart', title: "Una guía de uso nueva", text: "Reescrita con frases cortas y sencillas, empezando por lo más usado. Pulsa [Ver detalles] solo en lo que te interese. Se abre con F1, en los cinco idiomas." },
       { icon: 'update', title: 'Instalar sin administrador', text: 'En un PC del trabajo sin permisos de administrador, el instalador solo para mí pone Foldy solo en tu cuenta, y las actualizaciones también se instalan sin pedir administrador. Al recopilar por primera vez un disco externo o USB, Foldy muestra cuánto lleva, como "Aprox. 40% hecho".' },
-      { icon: 'search', title: 'Los cambios, nada más abrir', text: 'La versión de la Store encuentra al abrir los archivos que cambiaron mientras Foldy estaba cerrado. Lee el registro de cambios de Windows sin permisos de administrador y vuelve a leer solo las carpetas que cambiaron. Mientras crea la lista por primera vez, avisa de que es solo esa vez, y lo ya listado se puede buscar enseguida.' },
     ],
     link: 'Ver todos los cambios',
   },

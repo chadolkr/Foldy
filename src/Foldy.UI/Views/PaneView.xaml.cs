@@ -1473,12 +1473,20 @@ public partial class PaneView : UserControl
     /// 놓을 폴더: 커서 아래 줄이 폴더면 그 폴더 (같은 창 안에서 하위 폴더로 옮기기), 아니면 지금 연 폴더.
     /// <paramref name="row"/>는 놓을 폴더 줄 번호 (지금 연 폴더면 -1).
     /// </summary>
-    private string DropTargetFor(DragEventArgs e, string[]? files, out int row)
+    private string DropTargetFor(DragEventArgs e, string[]? files, out int row, out bool overDragged)
     {
         row = -1;
+        overDragged = false;
         var current = _tab!.Path;
         var i = List.IndexAtPoint(e.GetPosition(List));
-        if (i < 0 || List.ItemsSource is not { } items || i >= items.Count || items[i] is not FileItem { IsFolder: true } item)
+        if (i < 0 || List.ItemsSource is not { } items || i >= items.Count || items[i] is not FileItem fi)
+        {
+            return current;
+        }
+
+        // 끌고 있는 것 바로 위 (끌기를 시작한 자리에 도로 놓기): 같은 폴더 복사본을 만들지 않는다
+        overDragged = files is { Length: > 0 } && files.Any(f => string.Equals(f.TrimEnd('\\'), fi.FullPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
+        if (fi is not { IsFolder: true } item)
         {
             return current;
         }
@@ -1504,13 +1512,13 @@ public partial class PaneView : UserControl
         }
 
         var files = e.Data.GetData(DataFormats.FileDrop) as string[];
-        target = DropTargetFor(e, files, out var row);
-        var effect = DropEffectForTarget(e, files, target, out why);
+        target = DropTargetFor(e, files, out var row, out var overDragged);
+        var effect = DropEffectForTarget(e, files, target, overDragged, out why);
         List.DropTargetIndex = effect == DragDropEffects.None ? -1 : row;
         return effect;
     }
 
-    private DragDropEffects DropEffectForTarget(DragEventArgs e, string[]? files, string target, out string? why)
+    private DragDropEffects DropEffectForTarget(DragEventArgs e, string[]? files, string target, bool overDragged, out string? why)
     {
         why = null;
         if (Foldy.Presentation.Navigation.DropRules.IntoItself(files, target))
@@ -1522,10 +1530,18 @@ public partial class PaneView : UserControl
 
         if (Foldy.Presentation.Navigation.DropRules.AllAlreadyIn(files, _dragSourceFolder, target))
         {
-            // 같은 폴더에 놓기는 아무것도 하지 않는다 (탐색기와 같음).
-            // 다만 반대쪽 창이 같은 폴더를 보고 있으면 금지 표시만으로는 왜 안 되는지 모르므로 쉬운 말로 알려 준다.
+            // 같은 폴더에 놓으면 "이름 (1)" 복사본을 만든다 (1.22.0, 사용자 요청 2026-12-10, 탐색기의 Ctrl+끌기와 같은 일).
+            // 끌기를 시작한 그 항목 위에 도로 놓거나(마음을 바꿔 놓은 것) Shift(옮기기)면 아무것도 하지 않는다.
+            var copy = Foldy.Presentation.Navigation.DropRules.SameFolderCopy(overDragged, (e.KeyStates & DragDropKeyStates.ShiftKey) != 0, files, target);
+            if (copy && (e.AllowedEffects & DragDropEffects.Copy) != 0)
+            {
+                why = "pane.dropHint.duplicate";
+                return DragDropEffects.Copy;
+            }
+
+            // 반대쪽 창이 같은 폴더를 보고 있으면 금지 표시만으로는 왜 안 되는지 모르므로 쉬운 말로 알려 준다.
             // 끌기를 막 시작한 자기 창 위에서는 알리지 않는다.
-            if (_dragSourcePane != this)
+            if (_dragSourcePane != this && !overDragged)
             {
                 why = "pane.dropHint.sameFolder";
             }

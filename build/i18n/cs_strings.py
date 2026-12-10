@@ -87,6 +87,11 @@ CS = [
     ("ops.cantOpenTerminal", '터미널을 열 수 없어요: {0}', "Can't open the terminal: {0}", "No se puede abrir la terminal: {0}", "ターミナルを開けません: {0}", "无法打开终端：{0}"),
     ("ops.job.recycle", "{0} 휴지통으로", "{0} to Recycle Bin", "{0} a la papelera", "{0} をごみ箱へ", "{0} 移到回收站"),
     ("ops.err.locked", '다른 프로그램이 쓰고 있거나 옮길 수 없게 막힌 파일이 있어서 다 옮기지 못했어요. 쓰고 있는 프로그램을 닫고 다시 해 보세요.', "Some files are in use by another program or need permission, so not everything was moved. Close the program using them and try again.", "Algunos archivos están en uso por otro programa o necesitan permiso, así que no se movió todo. Cierra el programa que los usa y vuelve a intentarlo.", "ほかのプログラムが使っているか権限がないファイルがあり、すべては移せませんでした。使っているプログラムを閉じてもう一度お試しください。", "有些文件正被其他程序使用或没有权限，未能全部移动。请关闭正在使用它们的程序后再试一次。"),
+    # 같은 폴더에 끌어 놓기·붙여넣기 → "이름 (1)" 복사본 (1.22.0)
+    ("ops.job.duplicate", "{0} 복사본 만들기", "Make a copy of {0}", "Hacer una copia de {0}", "{0} のコピーを作成", "创建 {0} 的副本"),
+    ("ops.duplicateUnsupported", "여기서는 같은 폴더에 복사본을 만들 수 없어요.", "Can't make a copy in the same folder here.", "Aquí no se puede hacer una copia en la misma carpeta.", "ここでは同じフォルダーにコピーを作れません。", "此处无法在同一文件夹中创建副本。"),
+    ("pane.dropHint.duplicate.title", "놓으면 복사본을 만들어요", "Drop to make a copy", "Suelta para hacer una copia", "ドロップするとコピーを作ります", "松开即可创建副本"),
+    ("pane.dropHint.duplicate.tip", "같은 폴더라 '이름 (1)'처럼 새 이름으로 복사해요.", "Same folder, so it's copied with a new name like 'name (1)'.", "Es la misma carpeta, así que se copia con un nombre nuevo como 'nombre (1)'.", "同じフォルダーなので「名前 (1)」のような新しい名前でコピーします。", "同一文件夹，会以“名称 (1)”这样的新名称复制。"),
     # 관리자 권한이 필요한 지우기·옮기기·복사 (1.21.4)
     ("admin.title", "관리자 권한이 필요해요", "Administrator permission needed", "Se necesita permiso de administrador", "管理者の権限が必要です", "需要管理员权限"),
     ("admin.ask.delete", "이것을 지우려면 관리자 권한이 필요해요.", "You need administrator permission to delete this.", "Necesitas permiso de administrador para eliminar esto.", "これを削除するには管理者の権限が必要です。", "删除此项需要管理员权限。"),

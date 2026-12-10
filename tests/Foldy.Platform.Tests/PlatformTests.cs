@@ -56,6 +56,24 @@ public sealed class FileOperationsTests : IDisposable
         File.Exists(Path.Combine(_dir, "src", "바뀜.txt")).Should().BeFalse();
     }
 
+    /// <summary>같은 폴더에 복사본 만들기 (1.22.0): 새 이름을 주면 그 이름으로, 폴더는 안의 것까지.</summary>
+    [Fact]
+    public async Task Copy_into_the_same_folder_with_new_names()
+    {
+        var folder = Path.Combine(_dir, "src");
+        var file = Path.Combine(folder, "한글.txt");
+        var sub = Path.Combine(folder, "사진");
+        Directory.CreateDirectory(sub);
+        File.WriteAllText(Path.Combine(sub, "a.jpg"), "그림");
+
+        var r = await Run(new FileOpRequest(FileOpKind.Copy, [file, sub], folder, NoConfirm: true, NewNames: ["한글 (1).txt", "사진 (1)"]));
+        r.Succeeded.Should().BeTrue(r.Error);
+        File.ReadAllText(Path.Combine(folder, "한글 (1).txt")).Should().Be("내용");
+        File.ReadAllText(Path.Combine(folder, "사진 (1)", "a.jpg")).Should().Be("그림");
+        File.ReadAllText(file).Should().Be("내용", "원본은 그대로");
+        Directory.GetFileSystemEntries(folder).Should().HaveCount(4, "탐색기식 '- 복사본' 이름은 생기지 않는다");
+    }
+
     [Fact]
     public async Task Missing_source_reports_error_without_throwing()
     {

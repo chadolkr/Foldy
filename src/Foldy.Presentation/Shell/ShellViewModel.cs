@@ -322,12 +322,65 @@ public sealed partial class ShellViewModel : ObservableObject
         await TransferAsync(src, dest, move);
     }
 
-    /// <summary>붙여넣기·드롭·F5/F6 공통.</summary>
+    /// <summary>
+    /// 붙여넣기·드롭·F5/F6 공통. 이미 <paramref name="dest"/>에 있는 것은 복사면 "이름 (1)" 복사본을 만들고
+    /// (같은 폴더에 끌어 놓기·붙여넣기, 1.22.0 사용자 요청), 옮기기면 그대로 둔다 (제자리로 옮길 수는 없다).
+    /// </summary>
     public async Task TransferAsync(IReadOnlyList<string> src, string dest, bool move)
+    {
+        var (same, other) = CopyNames.SplitByFolder(src, dest);
+        if (same.Count > 0)
+        {
+            if (!move)
+            {
+                await DuplicateAsync(same, dest);
+            }
+
+            if (other.Count == 0)
+            {
+                if (move)
+                {
+                    Status = Foldy.Core.Localization.Loc.T("pane.dropHint.sameFolder.title");
+                }
+
+                return;
+            }
+
+            src = other;
+        }
+
+        await RunTransferAsync(src, dest, move);
+    }
+
+    /// <summary>
+    /// 같은 폴더에 복사본 만들기: "보고서.docx" → "보고서 (1).docx" (이미 있으면 (2), (3)…). 폴더·여러 개도 된다.
+    /// 하나만 만들었으면 지금 창에서 새 복사본을 골라 둔다 (탐색기처럼 바로 이름 바꾸기 등을 할 수 있게).
+    /// </summary>
+    public async Task DuplicateAsync(IReadOnlyList<string> src, string folder)
+    {
+        var names = await Task.Run(() => CopyNames.ForDuplicates(src, folder, p => File.Exists(p) || Directory.Exists(p), Directory.Exists));
+        var job = StartJob(Foldy.Core.Localization.Loc.F("ops.job.duplicate", JobViewModel.Describe(src)), Mascot.JobKind.Copy);
+        job.Retry = () => DuplicateAsync(src, folder);
+        var r = await _services.FileOps.DuplicateAsync(src, names, folder, job, job.Token);
+        FinishJob(job, r, src);
+        if (names.Count <= MaxReflect)
+        {
+            var arrived = await Task.Run(() => names.Select(n => Stat(Path.Combine(folder, n))).OfType<FsEntry>().ToArray());
+            var here = ActivePane.ActiveTab as FolderTabViewModel;
+            var focus = arrived.Length == 1 && here is not null && string.Equals(here.Path.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+                ? arrived[0].Name
+                : null;
+            ReflectLocal(folder, [], arrived, focus is null ? null : here, focus);
+        }
+
+        await RefreshFoldersAsync([folder]);
+    }
+
+    private async Task RunTransferAsync(IReadOnlyList<string> src, string dest, bool move)
     {
         var verb = move ? Foldy.Core.Localization.Loc.T("ops.move") : Foldy.Core.Localization.Loc.T("ops.copy");
         var job = StartJob($"{JobViewModel.Describe(src)} {verb} → {PathUtil.DisplayName(dest)}", move ? Mascot.JobKind.Move : Mascot.JobKind.Copy);
-        job.Retry = () => TransferAsync(src, dest, move);
+        job.Retry = () => RunTransferAsync(src, dest, move);
         var r = move
             ? await _services.FileOps.MoveAsync(src, dest, job, job.Token)
             : await _services.FileOps.CopyAsync(src, dest, job, job.Token);
