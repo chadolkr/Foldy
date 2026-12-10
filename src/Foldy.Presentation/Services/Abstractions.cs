@@ -32,10 +32,10 @@ public interface IFileOperationService
     Task<FileOpResult> NewFolderAsync(string parent, string name, CancellationToken ct);
 
     /// <summary>
-    /// 같은 폴더에 복사본 만들기: <paramref name="sources"/>[i]를 <paramref name="folder"/> 안에 <paramref name="newNames"/>[i] 이름으로 복사한다
-    /// (이름은 부른 쪽이 <see cref="Navigation.CopyNames"/>로 정한다, 1.22.0). 못 하는 구현은 실패를 돌려준다.
+    /// 같은 폴더에 복사본 만들기: <paramref name="folder"/>에 이미 있는 <paramref name="sources"/>를 그 폴더에 복사한다.
+    /// 이름은 Windows가 탐색기와 똑같이 짓는다 ("보고서 - 복사본.docx", 영어 Windows "Report - Copy.docx", 1.22.1). 못 하는 구현은 실패를 돌려준다.
     /// </summary>
-    Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, IReadOnlyList<string> newNames, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
+    Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
         Task.FromResult(FileOpResult.Fail(Foldy.Core.Localization.Loc.T("ops.duplicateUnsupported")));
 }
 

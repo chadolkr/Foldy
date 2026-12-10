@@ -1484,7 +1484,7 @@ public partial class PaneView : UserControl
             return current;
         }
 
-        // 끌고 있는 것 바로 위 (끌기를 시작한 자리에 도로 놓기): 같은 폴더 복사본을 만들지 않는다
+        // 끌고 있는 것 바로 위 (끌기를 시작한 자리): 반대쪽 창의 "같은 폴더" 안내를 띄우지 않는다
         overDragged = files is { Length: > 0 } && files.Any(f => string.Equals(f.TrimEnd('\\'), fi.FullPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
         if (fi is not { IsFolder: true } item)
         {
@@ -1530,9 +1530,10 @@ public partial class PaneView : UserControl
 
         if (Foldy.Presentation.Navigation.DropRules.AllAlreadyIn(files, _dragSourceFolder, target))
         {
-            // 같은 폴더에 놓으면 "이름 (1)" 복사본을 만든다 (1.22.0, 사용자 요청 2026-12-10, 탐색기의 Ctrl+끌기와 같은 일).
-            // 끌기를 시작한 그 항목 위에 도로 놓거나(마음을 바꿔 놓은 것) Shift(옮기기)면 아무것도 하지 않는다.
-            var copy = Foldy.Presentation.Navigation.DropRules.SameFolderCopy(overDragged, (e.KeyStates & DragDropKeyStates.ShiftKey) != 0, files, target);
+            // 탐색기와 같다 (1.22.1, 사용자 2026-12-10 "윈도우 탐색기와 동일하게"): Ctrl을 누르고 같은 폴더에 놓으면
+            // Windows가 "이름 - 복사본"으로 복사본을 만들고, 그냥 놓거나 Shift(옮기기)면 아무것도 하지 않는다.
+            var copy = Foldy.Presentation.Navigation.DropRules.SameFolderCopy(
+                (e.KeyStates & DragDropKeyStates.ControlKey) != 0, (e.KeyStates & DragDropKeyStates.ShiftKey) != 0, files, target);
             if (copy && (e.AllowedEffects & DragDropEffects.Copy) != 0)
             {
                 why = "pane.dropHint.duplicate";

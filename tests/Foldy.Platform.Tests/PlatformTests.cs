@@ -56,9 +56,12 @@ public sealed class FileOperationsTests : IDisposable
         File.Exists(Path.Combine(_dir, "src", "바뀜.txt")).Should().BeFalse();
     }
 
-    /// <summary>같은 폴더에 복사본 만들기 (1.22.0): 새 이름을 주면 그 이름으로, 폴더는 안의 것까지.</summary>
+    /// <summary>
+    /// 같은 폴더에 복사본 만들기 (1.22.1): 제 폴더로 복사하면 Windows가 탐색기와 똑같이 "이름 - 복사본"(Windows 언어)을 붙인다.
+    /// 묻는 창 없이, 두 번 하면 두 개. 폴더는 안의 것까지.
+    /// </summary>
     [Fact]
-    public async Task Copy_into_the_same_folder_with_new_names()
+    public async Task Copy_into_its_own_folder_gets_explorer_copy_name()
     {
         var folder = Path.Combine(_dir, "src");
         var file = Path.Combine(folder, "한글.txt");
@@ -66,12 +69,22 @@ public sealed class FileOperationsTests : IDisposable
         Directory.CreateDirectory(sub);
         File.WriteAllText(Path.Combine(sub, "a.jpg"), "그림");
 
-        var r = await Run(new FileOpRequest(FileOpKind.Copy, [file, sub], folder, NoConfirm: true, NewNames: ["한글 (1).txt", "사진 (1)"]));
+        var r = await Run(new FileOpRequest(FileOpKind.Copy, [file, sub], folder));
         r.Succeeded.Should().BeTrue(r.Error);
-        File.ReadAllText(Path.Combine(folder, "한글 (1).txt")).Should().Be("내용");
-        File.ReadAllText(Path.Combine(folder, "사진 (1)", "a.jpg")).Should().Be("그림");
+        var r2 = await Run(new FileOpRequest(FileOpKind.Copy, [file], folder));
+        r2.Succeeded.Should().BeTrue(r2.Error);
+
+        var files = Directory.GetFiles(folder).Select(Path.GetFileName).ToArray();
+        files.Should().HaveCount(3).And.Contain("한글.txt");
+        files.Where(n => n != "한글.txt").Should().OnlyContain(n => n!.StartsWith("한글 - ", StringComparison.Ordinal) && n.EndsWith(".txt", StringComparison.Ordinal),
+            "탐색기와 같은 \"이름 - 복사본.확장자\" (영어 Windows는 \"- Copy\")");
+        var dirs = Directory.GetDirectories(folder).Select(Path.GetFileName).ToArray();
+        dirs.Should().HaveCount(2);
+        var copied = Path.Combine(folder, dirs.Single(n => n != "사진")!);
+        copied.Should().StartWith(Path.Combine(folder, "사진 - "));
+        File.ReadAllText(Path.Combine(copied, "a.jpg")).Should().Be("그림");
         File.ReadAllText(file).Should().Be("내용", "원본은 그대로");
-        Directory.GetFileSystemEntries(folder).Should().HaveCount(4, "탐색기식 '- 복사본' 이름은 생기지 않는다");
+        r2.CreatedPath.Should().NotBeNull().And.NotBe(file, "새로 생긴 복사본을 알려 줘야 골라 둘 수 있다");
     }
 
     [Fact]

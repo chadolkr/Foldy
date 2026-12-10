@@ -76,8 +76,8 @@ public sealed class AdminFileOperationService(IFileOperationService inner, Admin
     public Task<FileOpResult> NewFolderAsync(string parent, string name, CancellationToken ct) => inner.NewFolderAsync(parent, name, ct);
 
     /// <summary>복사본 만들기는 Windows 파일 작업(IFileOperation)이 하므로 권한이 모자라면 Windows가 직접 UAC로 묻는다.</summary>
-    public Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, IReadOnlyList<string> newNames, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
-        inner.DuplicateAsync(sources, newNames, folder, progress, ct);
+    public Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
+        inner.DuplicateAsync(sources, folder, progress, ct);
 
     /// <summary>묻고, [계속]이면 관리자 권한으로. [그만두기]면 그만둔 것으로 (앞서 실패했으면 그 실패를 그대로 알린다).</summary>
     private async Task<FileOpResult> AskAndRunAsync(AdminRequest req, IProgress<FileOpProgress>? progress, CancellationToken ct, FileOpResult? earlier = null)

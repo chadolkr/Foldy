@@ -43,12 +43,12 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.22.0: suelta en la misma carpeta para crear una copia 'nombre (1)'",
+    badge: "Nuevo en la 1.22: copias en la misma carpeta, igual que en el Explorador",
     eyebrow: 'Foldy 1.22.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
-      { icon: 'pointer', title: 'Soltar en la misma carpeta para copiar', text: 'Suelta o pega archivos y carpetas en la misma carpeta y se crea una copia, como en el Explorador. Se llama "Informe (1).docx", y si ya existe, (2), (3)…. También con varios elementos y carpetas.' },
+      { icon: 'pointer', title: 'Copias en la misma carpeta', text: 'Como en el Explorador, arrastra con Ctrl a la misma carpeta o usa Ctrl+C y Ctrl+V para obtener "Informe - copia.docx". El nombre lo pone Windows. También con varios elementos y carpetas.' },
       { icon: 'pointer', title: 'Copiar la ruta completa', text: 'Con [Copiar ruta] arriba del menú del botón derecho, o Ctrl+Mayús+C, copias la ruta completa de archivos y carpetas, una por línea. El botón de copiar al final de la barra de ubicación copia la carpeta actual y, aunque la ventana sea estrecha, el hueco de al lado deja seleccionar toda la ubicación.' },
       { icon: 'heart', title: "Una guía de uso nueva", text: "Reescrita con frases cortas y sencillas, empezando por lo más usado. Pulsa [Ver detalles] solo en lo que te interese. Se abre con F1, en los cinco idiomas." },
       { icon: 'update', title: 'Instalar sin administrador', text: 'En un PC del trabajo sin permisos de administrador, el instalador solo para mí pone Foldy solo en tu cuenta, y las actualizaciones también se instalan sin pedir administrador. Al recopilar por primera vez un disco externo o USB, Foldy muestra cuánto lleva, como "Aprox. 40% hecho".' },

@@ -57,11 +57,11 @@ public static class DropRules
     }
 
     /// <summary>
-    /// 이미 그 폴더에 있는 것을 놓을 때 복사본을 만들지 (1.22.0). 끌기를 시작한 항목 위에 도로 놓았거나(마음을 바꿈)
-    /// Shift(옮기기)를 누르고 있거나 SFTP면 만들지 않는다. 그 밖에는 탐색기의 Ctrl+끌기처럼 "이름 (1)" 복사본.
+    /// 이미 그 폴더에 있는 것을 놓을 때 복사본을 만들지. 탐색기와 같다 (1.22.1): **Ctrl**을 누르고 놓을 때만 복사본,
+    /// 그냥 놓거나 Shift(옮기기)면 아무것도 하지 않는다. 탐색기처럼 끌던 항목 위에 Ctrl로 놓아도 복사본. SFTP는 만들지 않는다.
     /// </summary>
-    public static bool SameFolderCopy(bool overDragged, bool shift, IReadOnlyList<string>? files, string target) =>
-        !overDragged && !shift && files is { Count: > 0 } && !PathUtil.IsSftp(target) && !files.Any(PathUtil.IsSftp);
+    public static bool SameFolderCopy(bool ctrl, bool shift, IReadOnlyList<string>? files, string target) =>
+        ctrl && !shift && files is { Count: > 0 } && !PathUtil.IsSftp(target) && !files.Any(PathUtil.IsSftp);
 
     private static string Trim(string p) => (PathUtil.Normalize(p) ?? p).TrimEnd('\\', '/');
 

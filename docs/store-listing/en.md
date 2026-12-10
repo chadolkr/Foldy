@@ -90,8 +90,8 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 
-1.22.0
-• Drop or paste files and folders into the same folder to make a copy, like File Explorer. It's named 'Report (1).docx', then (2), (3)… if taken. Works for several items and folders too.
+1.22.1
+• Copies in the same folder now work exactly like File Explorer: Ctrl+drag into the same folder or Ctrl+C then Ctrl+V to get 'Report - Copy.docx'. Windows picks the name. Works for several items and folders too.
 
 1.21.5
 • Opening Folder analysis again now shows the last result first, then analyzes again right away so folders you copied, moved or deleted since then show up. Foldy uses the right method for each kind of drive.
