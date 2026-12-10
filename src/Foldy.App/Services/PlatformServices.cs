@@ -83,6 +83,9 @@ public sealed class ShellFileOperationService(Func<IntPtr> owner) : IFileOperati
 
     public async Task<FileOpResult> NewFolderAsync(string parent, string name, CancellationToken ct) =>
         Map(await FileOperations.RunAsync(new FileOpRequest(FileOpKind.NewFolder, [parent], parent, name), owner(), null, ct));
+
+    public async Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, IReadOnlyList<string> newNames, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
+        Map(await FileOperations.RunAsync(new FileOpRequest(FileOpKind.Copy, sources, folder, NewNames: newNames), owner(), Cb(progress), ct));
 }
 
 public sealed class ShellOpenFileService : IOpenFileService

@@ -89,6 +89,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+
+1.22.0
+• Suelta o pega archivos y carpetas en la misma carpeta para hacer una copia, como en el Explorador. Se llama 'Informe (1).docx', y si ya existe (2), (3)…. También con varios elementos y carpetas.
+
 1.21.5
 • Al volver a abrir el análisis de carpetas, Foldy muestra primero el último resultado y enseguida vuelve a analizar, así aparecen las carpetas copiadas, movidas o eliminadas desde entonces. Usa el método adecuado para cada tipo de unidad.
 
@@ -107,9 +111,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.21.0
 • Copia la ruta completa de archivos y carpetas: [Copiar ruta] arriba del menú del botón derecho, o Ctrl+Mayús+C. Si son varios, se copia uno por línea.
 • El botón de copiar al final de la barra de ubicación copia la ruta de la carpeta actual. Aunque la ventana sea estrecha, el hueco de al lado muestra la ubicación completa.
-
-1.20.0
-• La guía de uso (F1) está reescrita: lo más usado primero, con frases cortas y sencillas. Pulsa [Ver detalles] solo en lo que te interese. Al buscar en la guía también se abren las partes plegadas.
 
 ## Características del producto (una por línea)
 

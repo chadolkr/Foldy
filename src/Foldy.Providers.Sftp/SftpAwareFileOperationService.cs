@@ -90,6 +90,12 @@ public sealed class SftpAwareFileOperationService(
         }
     }
 
+    /// <summary>같은 폴더에 복사본 만들기는 내 PC 폴더만 (SFTP는 부르는 쪽이 나누지 않는다).</summary>
+    public Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, IReadOnlyList<string> newNames, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
+        TransferRouting.TouchesSftp([.. sources, folder])
+            ? Task.FromResult(FileOpResult.Fail(Foldy.Core.Localization.Loc.T("ops.duplicateUnsupported")))
+            : local.DuplicateAsync(sources, newNames, folder, progress, ct);
+
     public async Task<FileOpResult> RenameAsync(string path, string newName, CancellationToken ct)
     {
         if (!PathUtil.IsSftp(path))

@@ -89,6 +89,10 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+
+1.22.0
+• Drop or paste files and folders into the same folder to make a copy, like File Explorer. It's named 'Report (1).docx', then (2), (3)… if taken. Works for several items and folders too.
+
 1.21.5
 • Opening Folder analysis again now shows the last result first, then analyzes again right away so folders you copied, moved or deleted since then show up. Foldy uses the right method for each kind of drive.
 
@@ -107,9 +111,6 @@ It is off by default, read-only when on, and only works inside this computer.
 1.21.0
 • Copy the full path of files and folders: [Copy path] at the top of the right-click menu, or Ctrl+Shift+C. Several items are copied one per line.
 • The copy button at the right end of the location bar copies the current folder's path. Even in a narrow window, the blank spot next to it shows the full location.
-
-1.20.0
-• The user guide (F1) is rewritten: most-used features first, in short plain words. Press [Show details] only for what interests you. Searching the guide opens folded parts too.
 
 ## Product features (one per line)
 

@@ -78,6 +78,10 @@ public sealed class NativeCopyFileOperationService(
 
     public Task<FileOpResult> NewFolderAsync(string parent, string name, CancellationToken ct) => fallback.NewFolderAsync(parent, name, ct);
 
+    /// <summary>같은 폴더에 새 이름으로 복사하기는 엔진이 모르므로 Windows 파일 작업에 맡긴다 (되돌리기 기록도 남는다).</summary>
+    public Task<FileOpResult> DuplicateAsync(IReadOnlyList<string> sources, IReadOnlyList<string> newNames, string folder, IProgress<FileOpProgress>? progress, CancellationToken ct) =>
+        fallback.DuplicateAsync(sources, newNames, folder, progress, ct);
+
     private async Task<FileOpResult> RunAsync(CopyMode mode, IReadOnlyList<string> sources, string dest, IProgress<FileOpProgress>? progress, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(sources);

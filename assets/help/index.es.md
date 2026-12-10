@@ -108,6 +108,7 @@ Los menús del clic derecho, arrastrar y soltar y Ctrl+C·V funcionan igual que 
 | Copiar · Cortar · Pegar | **Ctrl+C / X / V** (también con el Explorador) |
 
 - **Arrastrar y soltar**: en la misma unidad mueve, a otra unidad copia. **Mayús** mueve, **Ctrl** copia. Si lo suelta sobre una carpeta, va dentro de ella.
+- **Si lo suelta o pega en la misma carpeta**, se crea una copia: `Informe.docx` → `Informe (1).docx`, luego `(2)`, `(3)`…. También con carpetas y varios elementos. Si lo suelta sobre el mismo elemento que arrastraba, no pasa nada.
 - Si ya existe un archivo con el mismo nombre, Foldy pregunta "Conservar ambos / Reemplazar / Omitir" y puede hacer lo mismo con el resto.
 - Si no hay espacio libre suficiente, se lo dice antes de empezar.
 - Cuando copiar tarda más de 1,5 segundos, dos niños juegan al baloncesto en el panel de tareas. ¿Terminado? ¡Triple! Se puede desactivar en Ajustes.
