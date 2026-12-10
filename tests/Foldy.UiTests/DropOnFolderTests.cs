@@ -34,6 +34,11 @@ public sealed partial class DropOnFolderTests
             using var app = FoldyApp.Start(openPath: sub);
             // CI 화면(1024x768)에서는 창 일부가 화면 밖에 걸쳐 위치 줄이 좁다: 화면 가득 채워 위 폴더 칸이 보이게
             app.Main.Patterns.Window.Pattern.SetWindowVisualState(FlaUI.Core.Definitions.WindowVisualState.Maximized);
+            // 두 창이면 위치 줄이 좁아 위 폴더 칸이 가려진다: 왼쪽 창만 크게 본다
+            AutomationElement[] singles() => app.Main.FindAllDescendants(app.By.ByAutomationId("PaneSingleButton"));
+            Retry.WhileFalse(() => singles().Length == 2, TimeSpan.FromSeconds(15), ignoreException: true);
+            singles().OrderBy(b => b.BoundingRectangle.Left).First().AsButton().Invoke();
+            Retry.WhileFalse(() => singles().Length == 1, TimeSpan.FromSeconds(5), ignoreException: true);
             Thread.Sleep(500);
             var list = Retry.WhileNull(
                 () => app.Main.FindAllDescendants(app.By.ByClassName("FastFileList")).OrderBy(l => l.BoundingRectangle.Left).FirstOrDefault(),
