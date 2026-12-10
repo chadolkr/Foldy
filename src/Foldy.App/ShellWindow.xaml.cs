@@ -123,6 +123,8 @@ public partial class ShellWindow : Window, IPaneHost
             ConfirmAsync = msg => Task.FromResult(Foldy.UI.Dialogs.FoldyDialog.Confirm(this, Foldy.Core.Localization.Loc.T("dlg.ok"), msg, Foldy.Core.Localization.Loc.T("sw.deleteYes"), danger: true)), // SFTP 삭제처럼 되살릴 수 없는 일
             OpenSpecial = p => SecureFlows.TryOpen(this, p, Shell!),
             AskBigDeleteAsync = q => DeleteFlows.AskBigDeleteAsync(this, q),
+            // Ctrl+Z로 휴지통으로 보낸 것 되살리기 (1.25.0)
+            RestoreFromRecycleBinAsync = (paths, since) => Task.Run<IReadOnlyList<string>>(() => Foldy.Platform.Shell.RecycleRestore.Restore(paths, since)),
             FreeUpSpace = root => OpenAnalysis(root), // 공간이 모자라 멈춘 작업의 [공간 늘리기]
         };
 
@@ -1617,6 +1619,8 @@ public partial class ShellWindow : Window, IPaneHost
         }, Key.F5);
         Add("file.move", Foldy.Core.Localization.Loc.T("cmd.moveOther"), () => _ = Shell.MoveToOtherAsync(), Key.F6);
         Add("file.newFolder", Foldy.Core.Localization.Loc.T("cmd.newFolder"), NewFolder, Key.F7);
+        // 되돌리기 (1.25.0, 탐색기와 같음). 글 입력 칸에서는 그 칸의 되돌리기가 먼저다.
+        Add("edit.undo", Foldy.Core.Localization.Loc.T("cmd.undo"), () => _ = Shell.UndoAsync(), Key.Z, ModifierKeys.Control);
         Add("folder.fromTemplate", Foldy.Core.Localization.Loc.T("sw.c.fromTemplate"), NewFromTemplate, Key.T, ModifierKeys.Control | ModifierKeys.Shift);
         Add("folder.wizard", Foldy.Core.Localization.Loc.T("sw.c.wizard"), OpenWizard);
         Add("folder.organize", Foldy.Core.Localization.Loc.T("sw.c.organize"), () => OpenOrganize(Shell.ActivePane.ActiveFolder?.Path));
