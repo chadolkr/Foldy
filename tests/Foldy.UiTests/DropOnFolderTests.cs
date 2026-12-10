@@ -54,8 +54,25 @@ public sealed partial class DropOnFolderTests
             Thread.Sleep(800); // 두 번 누르기·천천히 누르기 이름 바꾸기로 묶이지 않게
 
             // 고른 줄에서 끌어 위치 줄의 root 칸 위에 놓는다
+            // 위치가 길면 앞쪽 칸은 가려진다(스크롤): 실제로 그 칸이 보이는 점을 고른다
             var c = crumb!.BoundingRectangle;
-            var target = new System.Drawing.Point(c.Left + (c.Width / 2), c.Top + (c.Height / 2));
+            var cy = c.Top + (c.Height / 2);
+            var visibleX = Enumerable.Range(0, Math.Max(1, c.Width / 4)).Select(i => c.Right - 4 - (i * 4))
+                .Where(px => px > c.Left)
+                .FirstOrDefault(px =>
+                {
+                    try
+                    {
+                        return app.Automation.FromPoint(new System.Drawing.Point(px, cy)) is { } el &&
+                               (el.Name == rootName || el.Parent?.Name == rootName);
+                    }
+                    catch (Exception)
+                    {
+                        return false;
+                    }
+                });
+            visibleX.Should().BePositive("위치 줄의 위 폴더 이름 칸이 화면에 보여야 한다 " + c);
+            var target = new System.Drawing.Point(visibleX - 6, cy);
             Mouse.MoveTo(new System.Drawing.Point(x, y0));
             Mouse.Down(MouseButton.Left);
             Mouse.MoveTo(new System.Drawing.Point(x + 15, y0 + 5));
