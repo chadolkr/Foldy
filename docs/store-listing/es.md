@@ -90,8 +90,8 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 ## Novedades de esta versión
 
 
-1.22.0
-• Suelta o pega archivos y carpetas en la misma carpeta para hacer una copia, como en el Explorador. Se llama 'Informe (1).docx', y si ya existe (2), (3)…. También con varios elementos y carpetas.
+1.22.1
+• Las copias en la misma carpeta funcionan igual que en el Explorador: arrastra con Ctrl a la misma carpeta o usa Ctrl+C y Ctrl+V para obtener 'Informe - copia.docx'. El nombre lo pone Windows. También con varios elementos y carpetas.
 
 1.21.5
 • Al volver a abrir el análisis de carpetas, Foldy muestra primero el último resultado y enseguida vuelve a analizar, así aparecen las carpetas copiadas, movidas o eliminadas desde entonces. Usa el método adecuado para cada tipo de unidad.

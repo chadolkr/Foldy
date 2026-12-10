@@ -7,8 +7,9 @@ public enum FileOpKind { Copy, Move, Delete, Recycle, Rename, NewFolder }
 
 /// <summary>IFileOperation 요청 하나.</summary>
 /// <param name="NoConfirm">확인 창 없이 실행 (테스트·자동화 전용, 화면에서는 쓰지 않는다).</param>
-/// <param name="NewNames">복사할 때 Sources와 같은 순서로 줄 새 이름 (같은 폴더에 복사본 만들기, 1.22.0). null이면 원래 이름.</param>
-public sealed record FileOpRequest(FileOpKind Kind, IReadOnlyList<string> Sources, string? Destination = null, string? NewName = null, bool NoConfirm = false, IReadOnlyList<string>? NewNames = null);
+/// <param name="RenameOnCollision">복사할 때 같은 이름이 있으면 묻지 않고 Windows가 새 이름을 붙인다. 같은 폴더에 복사본 만들기(1.22.1)에서
+/// 탐색기와 같은 "이름 - 복사본"을 받으려고 쓴다 (이 플래그가 없으면 제 폴더 복사에도 충돌 창이 뜬다).</param>
+public sealed record FileOpRequest(FileOpKind Kind, IReadOnlyList<string> Sources, string? Destination = null, string? NewName = null, bool NoConfirm = false, bool RenameOnCollision = false);
 
 /// <param name="ErrorCode">실패했을 때 Windows 오류 코드(HRESULT, 없으면 0). 쉬운 말을 고르는 데 쓴다 (FileOpErrors).</param>
 public sealed record FileOpOutcome(bool Succeeded, bool Aborted, string? Error, string? CreatedPath, int ErrorCode = 0);
@@ -87,6 +88,11 @@ public static class FileOperations
                 FileOpKind.NewFolder => FOF_RENAMEONCOLLISION | FOF_ALLOWUNDO,
                 _ => FOF_ALLOWUNDO,
             };
+            if (req.RenameOnCollision)
+            {
+                flags |= FOF_RENAMEONCOLLISION;
+            }
+
             if (req.NoConfirm)
             {
                 flags |= FOF_NOCONFIRMATION;
@@ -108,17 +114,12 @@ public static class FileOperations
                     case FileOpKind.Move:
                     {
                         var dest = Native.ShellItem(req.Destination ?? throw new ArgumentException("대상 폴더가 없습니다"));
-                        if (req.NewNames is { } names && names.Count != req.Sources.Count)
+                        foreach (var s in req.Sources)
                         {
-                            throw new ArgumentException("새 이름 수가 맞지 않습니다");
-                        }
-
-                        for (var i = 0; i < req.Sources.Count; i++)
-                        {
-                            var item = Native.ShellItem(req.Sources[i]);
+                            var item = Native.ShellItem(s);
                             if (req.Kind == FileOpKind.Copy)
                             {
-                                op.CopyItem(item, dest, req.NewNames?[i], null);
+                                op.CopyItem(item, dest, null, null);
                             }
                             else
                             {

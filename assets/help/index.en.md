@@ -108,7 +108,7 @@ Right-click menus, drag and drop, and Ctrl+C·V work just like Windows File Expl
 | Copy · Cut · Paste | **Ctrl+C / X / V** (works with File Explorer) |
 
 - **Drag and drop**: on the same drive it moves, to another drive it copies. Hold **Shift** to move, **Ctrl** to copy. Drop on a folder to put things inside it.
-- **Drop or paste into the same folder** to make a copy: `Report.docx` → `Report (1).docx`, then `(2)`, `(3)`…. Works for folders and several items too. Dropping back on the item you dragged does nothing.
+- **Ctrl+drag into the same folder, or Ctrl+C then Ctrl+V,** to make a copy, just like File Explorer: `Report - Copy.docx`, then `Report - Copy (2).docx`. Works for folders and several items too. A plain drop does nothing.
 - If a file with the same name exists, Foldy asks "Keep both / Replace / Skip" and can do the same for the rest.
 - If there isn't enough free space, Foldy tells you before it starts.
 - When copying takes more than 1.5 seconds, two kids play basketball in the jobs pane. Done? Three-pointer! You can turn this off in Settings.

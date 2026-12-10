@@ -76,7 +76,7 @@ B4 = [
     ("qi.file.copyPath", "경로 복사 위치 복사 전체 경로 주소 복사 파일 경로 path", "copy path full path copy as path file location address", "copiar ruta ruta completa copiar como ruta ubicación dirección", "パスをコピー フルパス パスのコピー 場所 アドレス", "复制路径 完整路径 复制文件地址 位置 地址"),
     ("pane.clipWrite", '복사하지 못했어요: ', "Can't write to the clipboard: ", "No se puede escribir en el portapapeles: ", "クリップボードに書き込めません: ", "无法写入剪贴板："),
     ("pane.dropHint.sameFolder.title", "이미 이 폴더에 있어요", "Already in this folder", "Ya está en esta carpeta", "すでにこのフォルダーにあります", "已经在此文件夹中"),
-    ("pane.dropHint.sameFolder.tip", "두 창이 같은 폴더예요. 한쪽에서 다른 폴더를 열어 주세요.", "Both panes show the same folder. Open another folder in one.", "Los dos paneles muestran la misma carpeta. Abre otra en uno de ellos.", "両方の画面が同じフォルダーです。片方で別のフォルダーを開いてください。", "两侧是同一个文件夹，请在一侧打开其他文件夹。"),
+    ("pane.dropHint.sameFolder.tip", "두 창이 같은 폴더예요. Ctrl을 누르고 놓으면 복사본을 만들어요.", "Both panes show the same folder. Hold Ctrl when you drop to make a copy.", "Los dos paneles muestran la misma carpeta. Mantén Ctrl al soltar para hacer una copia.", "両方の画面が同じフォルダーです。Ctrl を押しながらドロップするとコピーを作ります。", "两侧是同一个文件夹。按住 Ctrl 松开即可创建副本。"),
     ("pane.dropHint.intoItself.title", "폴더를 자기 안에 넣을 수 없어요", "Can't put a folder inside itself", "No se puede poner una carpeta dentro de sí misma", "フォルダーをそれ自身の中には入れられません", "不能把文件夹放进它自己里面"),
     ("pane.dropHint.intoItself.tip", "다른 폴더에 놓아 주세요.", "Drop it in a different folder.", "Suéltala en otra carpeta.", "別のフォルダーにドロップしてください。", "请放到其他文件夹。"),
     ("pane.clipRead", '복사해 둔 것을 붙여 넣지 못했어요: ', "Can't read the clipboard: ", "No se puede leer el portapapeles: ", "クリップボードを読めません: ", "无法读取剪贴板："),

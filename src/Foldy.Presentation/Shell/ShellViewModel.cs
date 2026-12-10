@@ -323,8 +323,8 @@ public sealed partial class ShellViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 붙여넣기·드롭·F5/F6 공통. 이미 <paramref name="dest"/>에 있는 것은 복사면 "이름 (1)" 복사본을 만들고
-    /// (같은 폴더에 끌어 놓기·붙여넣기, 1.22.0 사용자 요청), 옮기기면 그대로 둔다 (제자리로 옮길 수는 없다).
+    /// 붙여넣기·드롭·F5/F6 공통. 이미 <paramref name="dest"/>에 있는 것은 복사면 탐색기처럼 "이름 - 복사본" 복사본을 만들고
+    /// (같은 폴더에 Ctrl+끌기·붙여넣기, 1.22.1), 옮기기면 그대로 둔다 (제자리로 옮길 수는 없다, 탐색기와 같음).
     /// </summary>
     public async Task TransferAsync(IReadOnlyList<string> src, string dest, bool move)
     {
@@ -353,24 +353,22 @@ public sealed partial class ShellViewModel : ObservableObject
     }
 
     /// <summary>
-    /// 같은 폴더에 복사본 만들기: "보고서.docx" → "보고서 (1).docx" (이미 있으면 (2), (3)…). 폴더·여러 개도 된다.
-    /// 하나만 만들었으면 지금 창에서 새 복사본을 골라 둔다 (탐색기처럼 바로 이름 바꾸기 등을 할 수 있게).
+    /// 같은 폴더에 복사본 만들기. 이름은 Windows가 탐색기와 똑같이 짓는다: "보고서 - 복사본.docx", 또 하면 "보고서 - 복사본 (2).docx"
+    /// (Windows 언어를 따름). 파일 하나를 복사했으면 지금 창에서 새 복사본을 골라 둔다 (탐색기처럼 바로 이름 바꾸기 등을 할 수 있게).
     /// </summary>
     public async Task DuplicateAsync(IReadOnlyList<string> src, string folder)
     {
-        var names = await Task.Run(() => CopyNames.ForDuplicates(src, folder, p => File.Exists(p) || Directory.Exists(p), Directory.Exists));
         var job = StartJob(Foldy.Core.Localization.Loc.F("ops.job.duplicate", JobViewModel.Describe(src)), Mascot.JobKind.Copy);
         job.Retry = () => DuplicateAsync(src, folder);
-        var r = await _services.FileOps.DuplicateAsync(src, names, folder, job, job.Token);
+        var r = await _services.FileOps.DuplicateAsync(src, folder, job, job.Token);
         FinishJob(job, r, src);
-        if (names.Count <= MaxReflect)
+        if (r.Succeeded && src.Count == 1 && r.CreatedPath is { } created
+            && string.Equals((PathUtil.Parent(created) ?? "").TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+            && await Task.Run(() => Stat(created)) is { } entry)
         {
-            var arrived = await Task.Run(() => names.Select(n => Stat(Path.Combine(folder, n))).OfType<FsEntry>().ToArray());
             var here = ActivePane.ActiveTab as FolderTabViewModel;
-            var focus = arrived.Length == 1 && here is not null && string.Equals(here.Path.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
-                ? arrived[0].Name
-                : null;
-            ReflectLocal(folder, [], arrived, focus is null ? null : here, focus);
+            var focus = here is not null && string.Equals(here.Path.TrimEnd('\\'), folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            ReflectLocal(folder, [], [entry], focus ? here : null, focus ? entry.Name : null);
         }
 
         await RefreshFoldersAsync([folder]);
