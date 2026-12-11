@@ -229,7 +229,7 @@ public sealed class KeyMap
     /// <summary>Foldy가 기본으로 제공하는 명령과 단축키. 호스트의 명령 팔레트 ID와 같다.</summary>
     public static IReadOnlyList<CommandDefinition> DefaultCommands { get; } =
     [
-        new("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), "F5"),
+        new("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), "Ctrl+Shift+F5"),
         new("file.move", Foldy.Core.Localization.Loc.T("cmd.moveOther"), "F6"),
         new("file.newFolder", Foldy.Core.Localization.Loc.T("cmd.newFolder"), "F7"),
         new("edit.undo", Foldy.Core.Localization.Loc.T("cmd.undo"), "Ctrl+Z"),

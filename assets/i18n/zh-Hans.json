@@ -1929,7 +1929,7 @@
   "tl.noWizard": "未包含 wizard.json。",
   "tour.ai.s": "一键连接 Claude、Codex 等 · “找一下去年的报价单” · 只读",
   "tour.ai.t": "问 AI，Foldy 帮你找",
-  "tour.copy.s": "在两个窗格间拖动或按 F5 · 移动按 F6",
+  "tour.copy.s": "在两个窗格间拖动或按 Ctrl+Shift+F5 · 移动按 F6",
   "tour.copy.t": "拖放即可复制",
   "tour.desk.s": "按月份和类型放进归档文件夹 · 一次撤销即可还原",
   "tour.desk.t": "一次整理杂乱的桌面",

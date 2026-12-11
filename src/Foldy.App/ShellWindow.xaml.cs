@@ -1605,18 +1605,8 @@ public partial class ShellWindow : Window, IPaneHost
             _commands.Add(new PaletteCommand(id, title, gesture ?? Gesture(key, mods), run, key, mods, inText));
 
         var activeTab = () => Shell.ActivePane.ActiveFolder;
-        // 한쪽 창만 크게 볼 때 F5는 탐색기처럼 새로 고침 (안 보이는 창으로 복사하지 않게, 1.23.0). 두 창이면 반대쪽으로 복사.
-        Add("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), () =>
-        {
-            if (_singlePane is not null)
-            {
-                _ = activeTab()?.RefreshAsync();
-            }
-            else
-            {
-                _ = Shell.CopyToOtherAsync();
-            }
-        }, Key.F5);
+        // 반대쪽 창으로 복사는 Ctrl+Shift+F5. F5는 탐색기처럼 늘 새로 고침 (AddExplorerHabits, 사용자 결정 2026-12-10, 1.25.1)
+        Add("file.copy", Foldy.Core.Localization.Loc.T("cmd.copyOther"), () => _ = Shell.CopyToOtherAsync(), Key.F5, ModifierKeys.Control | ModifierKeys.Shift);
         Add("file.move", Foldy.Core.Localization.Loc.T("cmd.moveOther"), () => _ = Shell.MoveToOtherAsync(), Key.F6);
         Add("file.newFolder", Foldy.Core.Localization.Loc.T("cmd.newFolder"), NewFolder, Key.F7);
         // 되돌리기 (1.25.0, 탐색기와 같음). 글 입력 칸에서는 그 칸의 되돌리기가 먼저다.
@@ -1796,6 +1786,8 @@ public partial class ShellWindow : Window, IPaneHost
     private void AddExplorerHabits()
     {
         _commands.Add(new PaletteCommand("file.newFolder.explorer", Foldy.Core.Localization.Loc.T("cmd.newFolder"), "Ctrl+Shift+N", NewFolder, Key.N, ModifierKeys.Control | ModifierKeys.Shift));
+        // F5는 탐색기처럼 늘 새로 고침 (사용자 결정 2026-12-10). 사용자가 F5를 다른 명령에 붙였으면 그쪽이 먼저다.
+        _commands.Add(new PaletteCommand("nav.refresh.explorer", Foldy.Core.Localization.Loc.T("cmd.refresh"), "F5", () => _ = Shell.ActivePane.ActiveFolder?.RefreshAsync(), Key.F5));
     }
 
     /// <summary>keymap.json의 재지정을 명령 단축키에 반영한다. KeyMap이 모르는 명령은 기본값 그대로.</summary>

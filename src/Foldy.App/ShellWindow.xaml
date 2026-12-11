@@ -529,7 +529,7 @@
           <TextBlock><Run Text="F3 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.preview}" /></TextBlock>
         </Button>
         <Button Click="OnFnCopy" ToolTip="{loc:T shell.fn.copy.tip}">
-          <TextBlock><Run Text="F5 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.copy}" /></TextBlock>
+          <TextBlock><Run Text="Ctrl+Shift+F5 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.copy}" /></TextBlock>
         </Button>
         <Button Click="OnFnMove" ToolTip="{loc:T shell.fn.move.tip}">
           <TextBlock><Run Text="F6 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.move}" /></TextBlock>

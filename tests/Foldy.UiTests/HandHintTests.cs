@@ -29,7 +29,7 @@ public sealed class HandHintTests
             using var app = FoldyApp.Start(openPath: empty);
             app.Main.Patterns.Window.Pattern.SetWindowVisualState(WindowVisualState.Maximized);
             var copy = Retry.WhileNull(
-                () => app.Main.FindAllDescendants(app.By.ByControlType(ControlType.Button)).FirstOrDefault(b => b.Name.StartsWith("F5", StringComparison.Ordinal)),
+                () => app.Main.FindAllDescendants(app.By.ByControlType(ControlType.Button)).FirstOrDefault(b => b.Name.StartsWith("Ctrl+Shift+F5", StringComparison.Ordinal)),
                 TimeSpan.FromSeconds(15), ignoreException: true).Result;
             copy.Should().NotBeNull("[F5 복사] 단추가 있다");
             var point = copy!.GetClickablePoint();
