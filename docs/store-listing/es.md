@@ -90,6 +90,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 ## Novedades de esta versión
 
 
+1.25.2
+• Cuando otra aplicación cambia archivos de una carpeta, Foldy lo muestra al instante, sin F5. Al volver a una pestaña ves la lista al día, y las unidades de red y NAS se actualizan antes.
+
 1.25.0
 • Ctrl+Z deshace lo último que hiciste: cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.
 
@@ -104,9 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.21.5
 • Al volver a abrir el análisis de carpetas, Foldy muestra primero el último resultado y enseguida vuelve a analizar, así aparecen las carpetas copiadas, movidas o eliminadas desde entonces. Usa el método adecuado para cada tipo de unidad.
-
-1.21.4
-• Si eliminar, mover o copiar un archivo necesita permiso de administrador, Foldy ahora pregunta como el Explorador en lugar de fallar, y sigue al pulsar [Continuar].
 
 ## Características del producto (una por línea)
 

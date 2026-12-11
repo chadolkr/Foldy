@@ -13,6 +13,12 @@ public enum LoadState { Idle, Loading, Refreshing, Error }
 public interface IFolderWatchService
 {
     IDisposable? Watch(string folder, Action changed);
+
+    /// <summary>
+    /// 알림이 늘 온다고 믿을 수 없는 드라이브(네트워크·NAS·회사 보안 드라이브)에서 덤으로 받는 변경 알림.
+    /// 화면을 막지 않게 뒤에서 켜고, 안 되면 조용히 아무것도 하지 않는다. 폴더 시각 확인과 함께 쓴다.
+    /// </summary>
+    IDisposable? WatchBestEffort(string folder, Action changed) => null;
 }
 
 /// <summary>폴더의 Git 상태 (저장소 안일 때만). 브랜치 칩 문구와 항목별 배지.</summary>
@@ -67,6 +73,15 @@ public sealed partial class FolderTabViewModel : TabBase
 
     // 시각 확인 스레드가 읽는 "보이는 탭인가" (_active와 같이 바꾼다)
     private volatile bool _seen;
+
+    // 읽는 중에 바뀜 알림이 왔다: 다 읽은 뒤 한 번 더 새로 고친다 (읽는 사이 바뀐 것을 놓치지 않게)
+    private bool _changedWhileBusy;
+
+    // 숨어 있던(다른 탭이 보이던) 사이엔 감시를 끄므로, 다시 보일 때 한 번 새로 고친다
+    private bool _hiddenAfterLoad;
+
+    // 몰려오는 알림을 모으기 시작한 때 (계속 바뀌어도 1초 안에는 한 번 보여 준다)
+    private DateTime _pendingSince;
 
     [ObservableProperty]
     private string _path = "";
@@ -201,6 +216,12 @@ public sealed partial class FolderTabViewModel : TabBase
         else
         {
             StartWatching();
+            if (_hiddenAfterLoad)
+            {
+                // 숨어 있던 사이 바뀐 것은 알림을 받지 못했다 (탐색기처럼 다시 보면 최신 목록)
+                _hiddenAfterLoad = false;
+                ScheduleRefresh();
+            }
         }
     }
 
@@ -209,6 +230,10 @@ public sealed partial class FolderTabViewModel : TabBase
         _active = false;
         _seen = false;
         StopWatching();
+        if (IsLoaded)
+        {
+            _hiddenAfterLoad = true;
+        }
     }
 
     public override void Close()
@@ -236,6 +261,7 @@ public sealed partial class FolderTabViewModel : TabBase
         Error = null;
         IsBusy = true;
         State = LoadState.Loading;
+        _changedWhileBusy = false; // 이 읽기가 지금부터 읽으므로 앞서 온 알림은 이 읽기에 담긴다
 
         if (!refresh && _env.Cache.TryGet(target) is { } cached)
         {
@@ -345,6 +371,12 @@ public sealed partial class FolderTabViewModel : TabBase
             if (_active)
             {
                 StartWatching();
+            }
+
+            if (_changedWhileBusy)
+            {
+                _changedWhileBusy = false;
+                ScheduleRefresh();
             }
         }
         catch (OperationCanceledException)
@@ -469,6 +501,12 @@ public sealed partial class FolderTabViewModel : TabBase
             IsSlowDrive = _env.Speed.IsSlow(target);
             Title = PathUtil.DisplayName(target);
             Selection = [];
+        }
+
+        // 읽는 동안 바뀐 것도 놓치지 않게 다 읽기 전에 감시를 켠다 (읽는 중 알림은 다 읽은 뒤 한 번 더 새로 고침)
+        if (_active)
+        {
+            StartWatching();
         }
 
         RaiseHistory();
@@ -648,8 +686,10 @@ public sealed partial class FolderTabViewModel : TabBase
             else
             {
                 // 네트워크·회사 클라우드 드라이브: 보고 있는 폴더의 수정 시각만 1초마다 물어 파일이 생기거나 지워지면 바로 새로 고친다 (2026-11-24)
+                // 드라이브가 변경 알림을 주면(대부분의 NAS·Windows 공유) 내용만 바뀐 파일도 곧바로 보인다 (2026-12-11)
                 var poller = new FolderTimePoller(Path, () => _seen, () => _env.Ui.Post(ScheduleRefresh));
-                _watch = new Both(full, poller);
+                var notify = _env.Watcher.WatchBestEffort(Path, () => _env.Ui.Post(ScheduleRefresh));
+                _watch = notify is null ? new Both(full, poller) : new Both(new Both(full, poller), notify);
             }
         }
     }
@@ -670,17 +710,47 @@ public sealed partial class FolderTabViewModel : TabBase
         _watch = null;
     }
 
-    /// <summary>변경 알림이 몰려와도 300ms에 한 번만 새로 고친다.</summary>
+    /// <summary>바뀜 알림이 몰려와도 조용해진 뒤 300ms에 한 번만 새로 고친다. 큰 파일을 쓰는 중처럼 알림이 끊이지 않아도 1초 안에는 한 번 새로 고친다.</summary>
+    public static TimeSpan RefreshQuiet { get; set; } = TimeSpan.FromMilliseconds(300);
+
+    /// <summary>알림이 계속 와도 이 시간이 지나면 새로 고친다.</summary>
+    public static TimeSpan RefreshMaxWait { get; set; } = TimeSpan.FromSeconds(1);
+
     private void ScheduleRefresh()
     {
+        var now = DateTime.UtcNow;
+        var pending = _debounceCts is { IsCancellationRequested: false };
+        if (!pending)
+        {
+            _pendingSince = now;
+        }
+
+        var wait = RefreshQuiet;
+        var left = RefreshMaxWait - (now - _pendingSince);
+        if (left < wait)
+        {
+            wait = left < TimeSpan.Zero ? TimeSpan.Zero : left;
+        }
+
         _debounceCts?.Cancel();
         var cts = _debounceCts = new CancellationTokenSource();
-        _ = Task.Delay(300, cts.Token).ContinueWith(
+        _ = Task.Delay(wait, cts.Token).ContinueWith(
             _ => _env.Ui.Post(() =>
             {
-                if (!cts.IsCancellationRequested && State is LoadState.Idle or LoadState.Error)
+                if (cts.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                cts.Cancel(); // 이 예약은 끝났다 (다음 알림은 새로 모으기 시작)
+                if (State is LoadState.Idle or LoadState.Error)
                 {
                     _ = RefreshAsync();
+                }
+                else
+                {
+                    // 읽는 중이면 버리지 않고 다 읽은 뒤 한 번 더 (전에는 여기서 알림을 버려 F5를 눌러야 보였다)
+                    _changedWhileBusy = true;
                 }
             }),
             cts.Token,

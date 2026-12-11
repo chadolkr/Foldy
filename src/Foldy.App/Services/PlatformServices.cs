@@ -192,6 +192,80 @@ public sealed class FolderWatchService : IFolderWatchService
             return null;
         }
     }
+
+    /// <summary>
+    /// 네트워크 드라이브·UNC 공유(NAS·Windows 공유)에도 변경 알림을 청한다. 대부분의 SMB 서버는 알려 주지만 안 주는 곳도 있어
+    /// 폴더 시각 확인과 함께 쓴다. 끊긴 드라이브에서 화면이 멈추지 않게 켜는 일은 뒤에서 한다 (2026-12-11).
+    /// </summary>
+    public IDisposable? WatchBestEffort(string folder, Action changed)
+    {
+        var network = (folder.StartsWith(@"\\", StringComparison.Ordinal) && !folder.StartsWith(@"\\?\", StringComparison.Ordinal))
+            || (folder.Length >= 3 && folder[1] == ':' && Drives.TypeOf(folder[..3]) == NativeDriveType.Remote);
+        return network ? new BackgroundWatcher(folder, changed) : null;
+    }
+
+    /// <summary>FileSystemWatcher를 스레드 풀에서 켠다. 켜는 사이 꺼지면 켠 것을 바로 닫는다.</summary>
+    private sealed class BackgroundWatcher : IDisposable
+    {
+        private readonly object _gate = new();
+        private FileSystemWatcher? _w;
+        private bool _disposed;
+
+        public BackgroundWatcher(string folder, Action changed)
+        {
+            _ = Task.Run(() =>
+            {
+                FileSystemWatcher? w = null;
+                try
+                {
+                    w = new FileSystemWatcher(folder)
+                    {
+                        IncludeSubdirectories = false,
+                        NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.Size | NotifyFilters.LastWrite,
+                        InternalBufferSize = 64 * 1024,
+                    };
+                    FileSystemEventHandler h = (_, _) => changed();
+                    w.Created += h;
+                    w.Deleted += h;
+                    w.Changed += h;
+                    w.Renamed += (_, _) => changed();
+
+                    // 알림이 끊겨도(연결 끊김·서버가 안 줌) 폴더 시각 확인이 남아 있으니 여기선 그냥 끈다
+                    w.Error += (_, _) => Dispose();
+                    w.EnableRaisingEvents = true;
+                }
+                catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+                {
+                    w?.Dispose();
+                    return;
+                }
+
+                lock (_gate)
+                {
+                    if (!_disposed)
+                    {
+                        _w = w;
+                        return;
+                    }
+                }
+
+                w?.Dispose();
+            });
+        }
+
+        public void Dispose()
+        {
+            FileSystemWatcher? w;
+            lock (_gate)
+            {
+                _disposed = true;
+                w = _w;
+                _w = null;
+            }
+
+            w?.Dispose();
+        }
+    }
 }
 
 public static class TypeNames
