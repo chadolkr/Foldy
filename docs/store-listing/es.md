@@ -89,6 +89,8 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.25.3
+• Foldy ya no aparece delante por sí solo mientras trabajas en otras aplicaciones. Se corrigió la ventana que se abría al actualizar en segundo plano la lista de unidades en equipos que se ejecutan como administrador.
 
 1.25.2
 • Cuando otra aplicación cambia archivos de una carpeta, Foldy lo muestra al instante, sin F5. Al volver a una pestaña ves la lista al día, y las unidades de red y NAS se actualizan antes.
@@ -104,9 +106,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.22.1
 • Las copias en la misma carpeta funcionan igual que en el Explorador: arrastra con Ctrl a la misma carpeta o usa Ctrl+C y Ctrl+V para obtener 'Informe - copia.docx'. El nombre lo pone Windows. También con varios elementos y carpetas.
-
-1.21.5
-• Al volver a abrir el análisis de carpetas, Foldy muestra primero el último resultado y enseguida vuelve a analizar, así aparecen las carpetas copiadas, movidas o eliminadas desde entonces. Usa el método adecuado para cada tipo de unidad.
 
 ## Características del producto (una por línea)
 
