@@ -89,6 +89,8 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.25.3
+• Foldy no longer pops up in front by itself while you work in other apps. Fixed the window appearing when Foldy refreshed drive lists in the background on PCs that run as administrator.
 
 1.25.2
 • When another app changes files in a folder, Foldy shows it right away without F5. Switching back to a tab shows the latest list, and network drives and NAS keep up faster.
@@ -107,10 +109,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.21.5
 • Opening Folder analysis again now shows the last result first, then analyzes again right away so folders you copied, moved or deleted since then show up. Foldy uses the right method for each kind of drive.
-
-1.21.4
-• When deleting, moving or copying a file needs administrator permission, Foldy now asks like File Explorer instead of failing, and carries on when you press [Continue].
-
 
 ## Product features (one per line)
 

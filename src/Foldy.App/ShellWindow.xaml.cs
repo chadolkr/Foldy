@@ -4376,10 +4376,19 @@ public partial class ShellWindow : Window, IPaneHost
 
         if (options.QuickSearch && options.OpenPath is null)
         {
+            Log.Information("단축키로 무엇이든 찾기: 주 창도 앞으로");
             ShowQuickSearch(); // 단축키 도우미: 주 창을 앞으로 가져오고 그 위에 찾기 창 (1.14.2)
             return;
         }
 
+        if (options.OpenPath is null && args.Length > 0)
+        {
+            // 사람이 Foldy를 다시 켠 것(인자 없음)도, 폴더를 연 것도 아니다: 다른 프로그램이 띄운 실행은 창을 앞으로 끌어오지 않는다 (2026-12-16)
+            Log.Information("다른 실행에서 넘어온 인자 {Args}: 창은 그대로 둡니다", (object)args);
+            return;
+        }
+
+        Log.Information("Foldy를 다시 켰거나 폴더를 열었다: 주 창을 앞으로");
         var path = options.OpenPath;
         if (!string.IsNullOrWhiteSpace(path) && File.Exists(path) && SecureFlows.TryOpen(this, path, Shell))
         {

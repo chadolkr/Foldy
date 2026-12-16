@@ -98,7 +98,9 @@ public partial class App : Application
             return;
         }
 
-        Options = AppOptions.Parse(e.Args);
+        // 관리자로 시작돼 탐색기를 거쳐 다시 떴으면 처음 받은 인자를 되찾는다 (--gather가 빠져 주 창이 저절로 뜨던 문제, 2026-12-16)
+        var args = Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is { Length: > 0 } ? e.Args : Diagnostics.Deelevate.RestoreArgs(e.Args);
+        Options = AppOptions.Parse(args);
         ApplyLanguage();
         if (Options.DocShots is not null || Options.IsCapture)
         {
@@ -117,7 +119,7 @@ public partial class App : Application
         }
 
         // 데이터 폴더를 따로 쓰는 시험 실행(UI 자동 테스트 등)은 관리자 러너에서도 같은 프로세스로 둔다 (다시 띄우면 시험이 놓친다)
-        if (!Options.IsBench && !Options.IsCapture && Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is not { Length: > 0 } && Diagnostics.Deelevate.RelaunchIfElevated(e.Args))
+        if (!Options.IsBench && !Options.IsCapture && Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is not { Length: > 0 } && Diagnostics.Deelevate.RelaunchIfElevated(args))
         {
             Shutdown(0);
             return;
@@ -139,7 +141,7 @@ public partial class App : Application
                 formatProvider: System.Globalization.CultureInfo.InvariantCulture)
             .WriteTo.Sink(new Diagnostics.ErrorReportSink())
             .CreateLogger();
-        Log.Information("Foldy {Version} 시작, 인자: {Args}", typeof(App).Assembly.GetName().Version, e.Args);
+        Log.Information("Foldy {Version} 시작, 인자: {Args}", typeof(App).Assembly.GetName().Version, args);
 
         // 단일 인스턴스: 이미 Foldy가 떠 있으면 그 창을 앞으로 가져오고(경로 인자는 새 탭), 이 프로세스는 끝낸다.
         // 벤치·스크린샷 같은 시험 실행은 따로 뜬다. 앞의 Foldy가 3초 안에 답하지 않으면 그냥 새로 띄운다.
@@ -153,7 +155,7 @@ public partial class App : Application
             _instance = Foldy.Platform.SystemInfo.SingleInstance.Acquire(key);
             if (!_instance.IsFirst)
             {
-                if (_instance.TrySendToFirst(ForwardArgs(e.Args), TimeSpan.FromSeconds(3)))
+                if (_instance.TrySendToFirst(ForwardArgs(args), TimeSpan.FromSeconds(3)))
                 {
                     Log.Information("이미 실행 중인 Foldy로 넘기고 끝냅니다");
                     _instance.Dispose();
@@ -242,7 +244,7 @@ public partial class App : Application
             {
                 _ = main.RunBenchAsync(Options);
             }
-            _instance?.StartServer(args => Dispatcher.BeginInvoke(() => main.ActivateFromOtherInstance(args)));
+            _instance?.StartServer(fwd => Dispatcher.BeginInvoke(() => main.ActivateFromOtherInstance(fwd)));
             if (!(Options.QuickSearch || Options.Gather) || Options.BenchShell)
             {
                 CrashConsentPrompt.ScheduleOnIdle(main, () => main.AutoSendReports, v => main.AutoSendReports = v);
