@@ -7,6 +7,8 @@
   -Mode status  : 아무것도 바꾸지 않고 Store에 올린 MSI 주소(버전)와 진행 중인 제출만 찍는다.
   -Mode submit  : -Version의 MSI 주소로 바꾸고 인증에 낸다.
   -Mode catch-up: Store의 MSI 버전이 -Version보다 낮을 때만 submit처럼 낸다 (store.yml이 정해진 시각마다 부른다).
+  -LastSubmissionId: 지난번에 낸 제출 번호 (store.yml이 지난 실행 기록에서 찾아 넘긴다). 있으면 그 제출이 공개됐는지·실패했는지 찍고,
+                  catch-up은 Store 초안이 최신이어도 그 제출이 실패했으면 오류로 끝난다 (2026-12-20: 초안 주소만 보고 "이미 최신"이라 하던 것).
   -CheckOnly    : 네트워크 없이 "새로운 기능" 글(docs/store-listing/*.md 셋째 칸)만 확인한다 (CI).
   진행 중인 제출이 있으면 아무것도 바꾸지 않고 끝난다. 건드리면 인증이 처음부터 다시 시작한다 (2026-11-29 MSIX 판에서 겪음).
 
@@ -16,6 +18,7 @@ param(
     [ValidateSet('status', 'submit', 'catch-up')] [string] $Mode = 'status',
     [string] $Version,
     [string] $ProductId = '37758fb8-570f-4c1f-921c-b16fa570ef12',   # Partner Center ID (Store ID XP8M2DSPH17Z14)
+    [string] $LastSubmissionId,
     [string] $ListingDir = (Join-Path $PSScriptRoot '../../docs/store-listing'),
     [switch] $CheckOnly
 )
@@ -85,9 +88,21 @@ if ($status.ongoingSubmissionId) {
     return
 }
 Write-Host '진행 중인 제출 없음'
+
+# 지난 제출이 실제로 공개됐는지 (초안의 패키지 주소는 실패한 제출이어도 그 버전으로 남는다)
+$last = $null
+if ($LastSubmissionId -match '^\d+$') {
+    try {
+        $last = Invoke-Api '지난 제출 상태 읽기' Get "/submission/$LastSubmissionId/status"
+        Write-Host "지난 제출 $LastSubmissionId : $($last.publishingStatus) (hasFailed=$($last.hasFailed))"
+    } catch { Write-Host "::warning::$_" }
+}
 if ($Mode -eq 'status') { return }
 
 if ($Mode -eq 'catch-up' -and $currentVersion -and [version] $currentVersion -ge [version] $Version) {
+    if ($last -and ($last.hasFailed -or "$($last.publishingStatus)" -eq 'FAILED')) {
+        throw "Store 초안은 $currentVersion 이지만 지난 제출 $LastSubmissionId 이 실패함 ($($last.publishingStatus)). Partner Center에서 실패 이유를 확인해야 함"
+    }
     Write-Host "Store가 이미 $currentVersion (최신 $Version): 낼 것 없음"
     return
 }
