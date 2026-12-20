@@ -151,3 +151,5 @@ Wait-Ready '등록 정보 바꾸기'
 
 $sub = Invoke-Api '인증에 내기' Post '/submit' $null
 Write-Host "인증에 냄: 제출 $($sub.submissionId) (Foldy Desktop $Version)"
+# 다음 실행이 이 제출이 공개됐는지 보려고 번호를 알림 표시로 남긴다 (store.yml "Last submission")
+Write-Host "::notice title=Store submission::$($sub.submissionId) (Foldy Desktop $Version)"
