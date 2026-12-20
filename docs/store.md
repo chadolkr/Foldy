@@ -9,6 +9,8 @@
 > **새 버전 내기(자동)**: release.yml 끝 → `store.yml` mode `submit` → `build/store/submit-desktop.ps1`이 Store 제출 API(MSI/EXE용)로
 > 패키지 주소만 `https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi`로 바꾸고, 5개 언어 "새로운 기능"(`docs/store-listing` 셋째 칸)을 넣어 인증에 낸다.
 > 사이트에 그 MSI가 올라올 때까지(pages.yml) 최대 30분 기다린다. 진행 중인 제출이 있으면 건드리지 않고, 3시간마다 도는 `catch-up`이 나중에 최신을 낸다.
+> 지난 제출이 실제로 공개됐는지는 초안의 패키지 주소로 알 수 없다(실패해도 초안은 그 버전으로 남는다). 그래서 store.yml이 지난 실행 기록에서 마지막 제출 번호를 찾아 넘기고,
+> 스크립트가 제출 상태 API(`/submission/{id}/status`: INPROGRESS·PUBLISHED·FAILED)를 찍는다. catch-up은 그 제출이 실패했으면 빨간 실패로 끝나 눈에 띄게 한다 (2026-12-20).
 > 상태만 보기: Actions → Store → mode `status`. 멈추기: 저장소 변수 `STORE_AUTO_SUBMIT=false`. 인증 값은 MSIX 때와 같은 `store` 환경 시크릿 4개.
 > 설명·스크린샷 같은 다른 글은 Partner Center에서 손으로 고친다(원본은 노트북 `store-upload\foldy-desktop\`).
 
