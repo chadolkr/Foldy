@@ -30,6 +30,7 @@ public sealed class AppUpdater : IDisposable
     private readonly string _current;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Timer? _timer;
+    private volatile bool _disposed;
 
     public AppUpdater(string currentVersion)
     {
@@ -69,7 +70,7 @@ public sealed class AppUpdater : IDisposable
     /// </summary>
     public async Task<bool> CheckAsync(CancellationToken ct)
     {
-        if (!await _gate.WaitAsync(0, ct))
+        if (_disposed || !await _gate.WaitAsync(0, ct))
         {
             return false;
         }
@@ -121,7 +122,7 @@ public sealed class AppUpdater : IDisposable
             Log.Information("업데이트 {Version} 설치 준비됨: {Msi}", version, msi);
             return true;
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or JsonException or TaskCanceledException or CryptographicException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or JsonException or TaskCanceledException or ObjectDisposedException or CryptographicException or System.ComponentModel.Win32Exception)
         {
             // 네트워크·GitHub 장애는 조용히 다음 주기에 다시 (설계서 10.5 실패 대비)
             LastError = ex is HttpRequestException { StatusCode: { } code } ? $"HTTP {(int)code} {code}: {ex.Message}" : ex.Message;
@@ -130,8 +131,19 @@ public sealed class AppUpdater : IDisposable
         }
         finally
         {
-            _gate.Release();
-            Changed?.Invoke();
+            try
+            {
+                _gate.Release();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Dispose closed the gate while this check was still in flight.
+            }
+
+            if (!_disposed)
+            {
+                Changed?.Invoke();
+            }
         }
     }
 
@@ -308,6 +320,12 @@ public sealed class AppUpdater : IDisposable
 
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         _timer?.Dispose();
         _http.Dispose();
         _gate.Dispose();
