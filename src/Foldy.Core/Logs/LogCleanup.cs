@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
+using Foldy.Core.Safety;
 
 namespace Foldy.Core.Logs;
 
@@ -17,7 +18,10 @@ public sealed record LogGroup(string Folder, string Month, IReadOnlyList<LogFile
     public long EstimatedSaving => (long)(Size * LogPlanner.SavingRatio);
 }
 
-/// <summary>로그 정리 대상 고르기: 7일 넘게 바뀌지 않은 *.log만, Windows 폴더와 시스템 폴더는 뺀다.</summary>
+/// <summary>
+/// 로그 정리 대상 고르기: 7일 넘게 바뀌지 않은 *.log만, Windows 폴더와 시스템 폴더는 뺀다.
+/// 데이터베이스가 쓰는 로그와 글이 아닌 파일은 절대 고르지 않는다 (<see cref="DataFileGuard"/>).
+/// </summary>
 public static class LogPlanner
 {
     public const int MinAgeDays = 7;
@@ -30,6 +34,7 @@ public static class LogPlanner
     private static readonly string[] RootSkip = ["\\windows\\", "\\windows.old\\"];
     private static readonly string[] AnywhereSkip = ["\\$recycle.bin\\", "\\system volume information\\"];
 
+    /// <summary>이름·날짜·위치만 본다 (디스크를 읽지 않는다). 옆 파일과 내용은 <see cref="Plan"/>이 본다.</summary>
     public static bool IsCandidate(LogFile f, DateTime nowUtc)
     {
         if (!f.Path.EndsWith(".log", StringComparison.OrdinalIgnoreCase) || f.Size <= 0)
@@ -46,17 +51,47 @@ public static class LogPlanner
         var p = f.Path.Replace('/', '\\');
         var rel = p.Length > 2 && p[1] == ':' ? p[2..] : p;
         return !RootSkip.Any(s => rel.StartsWith(s, StringComparison.OrdinalIgnoreCase))
-            && !AnywhereSkip.Any(s => rel.Contains(s, StringComparison.OrdinalIgnoreCase));
+            && !AnywhereSkip.Any(s => rel.Contains(s, StringComparison.OrdinalIgnoreCase))
+            && !IsDatabaseLog(p);
     }
 
-    /// <summary>폴더별·달별로 묶는다. 큰 묶음이 먼저.</summary>
-    public static IReadOnlyList<LogGroup> Plan(IEnumerable<LogFile> files, DateTime nowUtc) =>
-        files.Where(f => IsCandidate(f, nowUtc))
+    internal static bool IsDatabaseLog(string path) =>
+        DataFileGuard.InDatabaseFolder(path) || DataFileGuard.IsDatabaseFileName(path[(path.LastIndexOfAny(['\\', '/']) + 1)..]);
+
+    /// <summary>
+    /// 폴더별·달별로 묶는다. 큰 묶음이 먼저. 폴더마다 옆에 데이터베이스 파일이 있는지, 파일마다 내용이 글인지 디스크에서 확인하므로
+    /// 화면 스레드에서 부르지 않는다.
+    /// </summary>
+    /// <param name="kept">오래됐지만 데이터베이스가 쓰거나 글이 아니어서 그대로 두는 로그를 담는다.</param>
+    public static IReadOnlyList<LogGroup> Plan(IEnumerable<LogFile> files, DateTime nowUtc, ICollection<LogFile>? kept = null, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var keepFolder = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        bool Safe(LogFile f)
+        {
+            ct.ThrowIfCancellationRequested();
+            var folder = System.IO.Path.GetDirectoryName(f.Path) ?? "";
+            if (!keepFolder.TryGetValue(folder, out var keep))
+            {
+                keepFolder[folder] = keep = folder.Length == 0 || DataFileGuard.KeepsLogsOf(folder);
+            }
+
+            if (!keep && DataFileGuard.IsTextFile(f.Path))
+            {
+                return true;
+            }
+
+            kept?.Add(f);
+            return false;
+        }
+
+        return files.Where(f => IsCandidate(f, nowUtc) && Safe(f))
             .GroupBy(f => (Folder: System.IO.Path.GetDirectoryName(f.Path) ?? "", Month: f.ModifiedUtc.ToLocalTime().ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)))
             .Where(g => g.Key.Folder.Length > 0)
             .Select(g => new LogGroup(g.Key.Folder, g.Key.Month, g.OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList()))
             .OrderByDescending(g => g.Size)
             .ToList();
+    }
 
     /// <summary>
     /// 압축하기 전에 볼 공간 (사용자 원칙 2026-11-22). 원본은 휴지통으로 가서 바로 비워지지 않으므로 새 zip 크기를 다 더하고,
@@ -151,6 +186,14 @@ public static class LogArchiver
 
                     using (src)
                     {
+                        // 마지막 확인: 처음부터 끝까지 글이어야 한다 (고를 때는 앞·가운데·끝만 봤다)
+                        if (LogPlanner.IsDatabaseLog(f.Path) || !DataFileGuard.IsText(src, whole: true))
+                        {
+                            skipped.Add((f.Path, Foldy.Core.Localization.Loc.T("lc.notText")));
+                            continue;
+                        }
+
+                        src.Position = 0;
                         var entryName = UniqueName(names, System.IO.Path.GetFileName(f.Path));
                         var entry = zip.CreateEntry(entryName, CompressionLevel.Optimal);
                         entry.LastWriteTime = File.GetLastWriteTime(f.Path);

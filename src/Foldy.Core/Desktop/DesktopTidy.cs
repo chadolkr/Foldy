@@ -64,6 +64,11 @@ public static class DesktopTidy
                 continue;
             }
 
+            if (Foldy.Core.Safety.DataFileGuard.MustNotTouch(f.FullName))
+            {
+                continue; // 데이터베이스 파일, 글이 아닌 .log
+            }
+
             var group = FileTypeGroups.GroupOf(f.Name);
             var dir = Path.Combine(archiveRoot, month, FileTypeGroups.FolderName(group, Path.Combine(archiveRoot, month)));
             var dst = Unique(dir, f.Name, planned);

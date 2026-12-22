@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.25.4
+• Log cleanup never compresses, moves or deletes database logs (such as Oracle) or files that aren't text. Folder, desktop and downloads tidying follow the same rule, and Folder analysis no longer suggests deleting Oracle backups (.dmp).
+
 1.25.3
 • Foldy no longer pops up in front by itself while you work in other apps. Fixed the window appearing when Foldy refreshed drive lists in the background on PCs that run as administrator.
 
@@ -106,9 +109,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.22.1
 • Copies in the same folder now work exactly like File Explorer: Ctrl+drag into the same folder or Ctrl+C then Ctrl+V to get 'Report - Copy.docx'. Windows picks the name. Works for several items and folders too.
-
-1.21.5
-• Opening Folder analysis again now shows the last result first, then analyzes again right away so folders you copied, moved or deleted since then show up. Foldy uses the right method for each kind of drive.
 
 ## Product features (one per line)
 

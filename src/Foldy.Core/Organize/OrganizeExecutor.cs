@@ -157,6 +157,12 @@ public static class OrganizeExecutor
                     continue;
                 }
 
+                // 예전 버전이 저장해 둔 계획에도 데이터베이스 파일이 있을 수 있다: 옮기기 직전에 한 번 더 본다
+                if (m.IsFolder ? Foldy.Core.Safety.DataFileGuard.DatabaseInside(m.Source, ct) : Foldy.Core.Safety.DataFileGuard.MustNotTouch(m.Source))
+                {
+                    throw new IOException(Foldy.Core.Localization.Loc.T("os.databaseFile"));
+                }
+
                 if (m.IsFolder && !ops.IsSameVolume(m.Source, m.Destination))
                 {
                     throw new IOException(Foldy.Core.Localization.Loc.T("oe.crossDrive"));

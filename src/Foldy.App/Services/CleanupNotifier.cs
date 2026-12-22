@@ -57,7 +57,15 @@ public static class CleanupNotifier
                 break; // 색인이 없으면 백그라운드에서는 훑지 않는다
             }
 
-            var groups = LogPlanner.Plan(files, DateTime.UtcNow);
+            // 먼저 목록만으로 셈하고, 알릴 만큼 많을 때만 디스크에서 내용을 확인한다 (갑작스런 부하를 주지 않게)
+            var now = DateTime.UtcNow;
+            var rough = files.Where(f => LogPlanner.IsCandidate(f, now)).Sum(f => (long)(f.Size * LogPlanner.SavingRatio));
+            if (!LogPlanner.IsSerious(rough, d.AvailableFreeSpace))
+            {
+                continue;
+            }
+
+            var groups = await Task.Run(() => LogPlanner.Plan(files, now, ct: ct), ct);
             var saving = groups.Sum(g => g.EstimatedSaving);
             if (LogPlanner.IsSerious(saving, d.AvailableFreeSpace))
             {

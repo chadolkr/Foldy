@@ -278,7 +278,7 @@ public static class RebuildableFolders
             foreach (var (path, name, attr) in dirs)
             {
                 ct.ThrowIfCancellationRequested();
-                if (byName.TryGetValue(name, out var kind) && Matches(files, dirs, path, kind))
+                if (byName.TryGetValue(name, out var kind) && Matches(files, dirs, path, kind) && !Foldy.Core.Safety.DataFileGuard.InDataFolder(path))
                 {
                     counter.Look(path);
                     var f = Describe(path, kind, nowUtc, sizeOf, ct);

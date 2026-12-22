@@ -208,7 +208,7 @@ No tira nada por su cuenta. Le dice dónde dejó cada cosa, y **[Deshacer]** lo 
 
 Envíe lo elegido **[A la Papelera]** o **[Archivar]** (Descargas\Archivo\año-mes).
 
-**Limpiar registros**: los `.log` antiguos que llegan a ocupar gigas se guardan en zip mensuales en la misma carpeta (normalmente un 85 % menos). Los originales van a la Papelera solo después de comprobar que el zip coincide.
+**Limpiar registros**: los `.log` antiguos que llegan a ocupar gigas se guardan en zip mensuales en la misma carpeta (normalmente un 85 % menos). Los originales van a la Papelera solo después de comprobar que el zip coincide. **Los registros que usa una base de datos (como Oracle) y los archivos que no son texto nunca se comprimen, mueven ni eliminan, aunque se llamen `.log`.**
 
 **Ordenar una carpeta a su manera**
 

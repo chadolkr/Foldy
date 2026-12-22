@@ -40,7 +40,7 @@ public static class DownloadsPlanner
     public static IReadOnlyList<DownloadItem> Plan(string folder, Func<string, string?> installedName, DateTime nowUtc, bool findDuplicates, CancellationToken ct = default)
     {
         var files = new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint })
-            .Where(f => f.Length > 0 && !IsPartial(f.Name))
+            .Where(f => f.Length > 0 && !IsPartial(f.Name) && !Foldy.Core.Safety.DataFileGuard.MustNotTouch(f.FullName))
             .ToList();
         var dirs = new HashSet<string>(
             new DirectoryInfo(folder).EnumerateDirectories().Select(d => d.Name), StringComparer.OrdinalIgnoreCase);

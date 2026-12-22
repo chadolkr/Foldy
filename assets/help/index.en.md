@@ -208,7 +208,7 @@ Nothing is thrown away by itself. Foldy tells you where things went, and **[Undo
 
 Send what you picked **[To Recycle Bin]** or **[Archive]** (Downloads\Archive\year-month).
 
-**Log cleanup**: old `.log` files that pile up to gigabytes are packed into monthly zips in the same folder (usually 85% smaller). Originals go to the Recycle Bin only after the zip is checked to match.
+**Log cleanup**: old `.log` files that pile up to gigabytes are packed into monthly zips in the same folder (usually 85% smaller). Originals go to the Recycle Bin only after the zip is checked to match. **Logs used by a database (such as Oracle) and files that aren't text are never compressed, moved or deleted, even if they are named `.log`.**
 
 **Tidy a folder your way**
 

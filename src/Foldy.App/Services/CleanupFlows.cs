@@ -89,7 +89,19 @@ public static class CleanupFlows
             return;
         }
 
-        var groups = LogPlanner.Plan(files, DateTime.UtcNow);
+        // 데이터베이스 로그(Oracle 리두 로그 등)와 글이 아닌 파일은 여기서 빠진다 (사용자 2026-12-22). 디스크를 읽으므로 화면 밖에서
+        var kept = new List<LogFile>();
+        var groups = await Task.Run(() => LogPlanner.Plan(files, DateTime.UtcNow, kept));
+        if (w.IsClosed)
+        {
+            return;
+        }
+
+        if (kept.Count > 0)
+        {
+            w.Say(Foldy.Core.Localization.Loc.F("cf.log.kept", kept.Count));
+        }
+
         if (groups.Count == 0)
         {
             await w.AskAsync(Foldy.Core.Localization.Loc.T("cf.log.none"), C("close", Foldy.Core.Localization.Loc.T("cf.close")));

@@ -1,4 +1,5 @@
 using Foldy.Core.Descriptions;
+using Foldy.Core.Safety;
 
 namespace Foldy.Core.Organize;
 
@@ -77,6 +78,11 @@ public static class OrganizeScanner
         if (FolderDescriptionService.IsSystemFolder(full))
         {
             return Foldy.Core.Localization.Loc.T("os.system");
+        }
+
+        if (DataFileGuard.IsDatabaseRoot(full))
+        {
+            return Foldy.Core.Localization.Loc.T("os.database");
         }
 
         if (!allowProject && IsProjectFolder(full))
@@ -289,6 +295,12 @@ public static class OrganizeScanner
                     }
 
                     var (sub, error) = List(info.FullPath);
+                    if (DataFileGuard.InDataFolder(info.FullPath) || (sub is not null && DataFileGuard.HasLiveDatabase(sub.Select(i => i.Name))))
+                    {
+                        skipped.Add(new(info.FullPath, Foldy.Core.Localization.Loc.T("os.database")));
+                        continue;
+                    }
+
                     var project = sub is not null && HasProjectMarker(info.FullPath, sub);
                     if (isTop || project)
                     {
@@ -317,6 +329,13 @@ public static class OrganizeScanner
                 {
                     files++;
                     bytes += info.Length;
+                    if (DataFileGuard.IsDatabaseFileName(info.Name)
+                        || (info.Name.EndsWith(".log", StringComparison.OrdinalIgnoreCase) && DataFileGuard.MustNotTouch(info.FullPath)))
+                    {
+                        skipped.Add(new(info.FullPath, Foldy.Core.Localization.Loc.T("os.databaseFile")));
+                        continue;
+                    }
+
                     entries.Add(new OrganizeEntry
                     {
                         FullPath = info.FullPath, Name = info.Name, Size = info.Length,
