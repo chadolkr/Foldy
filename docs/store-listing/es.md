@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.25.4
+• La limpieza de registros nunca comprime, mueve ni elimina registros de bases de datos (como Oracle) ni archivos que no son texto. Lo mismo al ordenar carpetas, escritorio y descargas. El análisis ya no propone borrar copias de Oracle (.dmp).
+
 1.25.3
 • Foldy ya no aparece delante por sí solo mientras trabajas en otras aplicaciones. Se corrigió la ventana que se abría al actualizar en segundo plano la lista de unidades en equipos que se ejecutan como administrador.
 
@@ -103,9 +106,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.23.0
 • Los atajos del Explorador funcionan igual: Ctrl+Mayús+N crea una carpeta, Ctrl+D envía a la Papelera y, con un solo panel a la vista, F5 actualiza. Crear carpetas con una plantilla pasa a Ctrl+Mayús+T y Marcar como hecho a Ctrl+Mayús+D.
-
-1.22.1
-• Las copias en la misma carpeta funcionan igual que en el Explorador: arrastra con Ctrl a la misma carpeta o usa Ctrl+C y Ctrl+V para obtener 'Informe - copia.docx'. El nombre lo pone Windows. También con varios elementos y carpetas.
 
 ## Características del producto (una por línea)
 

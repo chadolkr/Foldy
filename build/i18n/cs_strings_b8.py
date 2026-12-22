@@ -62,6 +62,7 @@ B8 = [
     ("mm.failed", '그림을 그리지 못했어요: ', "Couldn't draw the diagram: ", "No se pudo dibujar el diagrama: ", "図を描けませんでした: ", "无法绘制图表："),
     # LogCleanup
     ("lc.inUse", "다른 프로그램이 쓰는 중", "In use by another program", "En uso por otro programa", "ほかのプログラムが使用中", "被其他程序占用"),
+    ("lc.notText", "글로 된 로그가 아니거나 데이터베이스가 쓰는 로그", "Not a text log, or used by a database", "No es un registro de texto o lo usa una base de datos", "テキストのログではない、またはデータベースが使うログ", "不是文本日志，或由数据库使用"),
     ("lc.noPermission", '열 수 없게 막혀 있음', "No permission", "Sin permiso", "権限なし", "没有权限"),
     ("lc.countMismatch", "새 zip의 항목 수가 맞지 않음", "The new zip's entry count doesn't match", "El número de elementos del nuevo zip no coincide", "新しい zip の項目数が合いません", "新 zip 的条目数不一致"),
     ("lc.verifyFailed", "압축 확인 실패 (원본은 그대로 둠)", "Couldn't verify the zip (originals left as is)", "No se pudo verificar el zip (los originales siguen igual)", "圧縮の確認に失敗 (元はそのまま)", "压缩验证失败（原件保持不变）"),

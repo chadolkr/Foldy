@@ -323,7 +323,7 @@ public sealed partial class AnalysisTabViewModel : TabBase
                 ToExtItems(db.ExtensionStats().Take(TopN).Select(e => (e.Ext.Length == 0 ? Foldy.Core.Localization.Loc.T("an.noExt") : "." + e.Ext, e.Files, e.Alloc, GroupName(ExtensionGroups.GroupOf(e.Ext)))), scan.TotalAlloc),
                 ToExtItems(db.GroupStats().Select(g => (GroupName(g.Group), g.Files, g.Alloc, string.Join(", ", g.Extensions.Select(x => x.Length == 0 ? "-" : "." + x)))), scan.TotalAlloc),
                 LoadOldFiles(db),
-                db.Candidates());
+                [.. db.Candidates().Where(IsSafeToSuggest)]);
             return r;
         });
         if (loaded is null)
@@ -555,6 +555,21 @@ public sealed partial class AnalysisTabViewModel : TabBase
             Candidates.Remove(item);
             UpdateReclaimText();
         }
+    }
+
+    /// <summary>
+    /// 규칙은 이름·날짜만 본다. 보여 주기 전에 디스크에서 한 번 더: 충돌 덤프는 진짜 Windows 덤프일 때만(Oracle 백업도 .dmp),
+    /// 데이터베이스 파일이나 데이터베이스가 든 임시 폴더는 제안하지 않는다 (사용자 2026-12-22).
+    /// </summary>
+    internal static bool IsSafeToSuggest(CandidateRow c)
+    {
+        if (c.Kind != "dir")
+        {
+            return !Foldy.Core.Safety.DataFileGuard.MustNotTouch(c.Path)
+                && (!c.Path.EndsWith(".dmp", StringComparison.OrdinalIgnoreCase) || Foldy.Core.Safety.DataFileGuard.IsWindowsCrashDump(c.Path));
+        }
+
+        return !Foldy.Core.Safety.DataFileGuard.InDataFolder(c.Path) && (c.Rule != "temp-named" || !Foldy.Core.Safety.DataFileGuard.DatabaseInside(c.Path));
     }
 
     private void UpdateReclaimText()

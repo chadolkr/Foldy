@@ -126,6 +126,11 @@ public static class ManagedFolders
     /// <summary>이 폴더에 방법을 정할 수 없는 이유 (Git·개발 프로젝트 폴더이거나 그 안). 정할 수 있으면 null.</summary>
     public static string? CannotManage(string folder)
     {
+        if (Foldy.Core.Safety.DataFileGuard.IsDatabaseRoot(folder))
+        {
+            return Foldy.Core.Localization.Loc.T("os.database");
+        }
+
         for (var d = new DirectoryInfo(folder); d is not null; d = d.Parent)
         {
             if (OrganizeScanner.IsProjectFolder(d.FullName))
@@ -218,9 +223,15 @@ public static class ManagedFolders
     public static IReadOnlyList<ManagedSuggestion> Suggest(string root, FolderMethod method, DateTime nowUtc)
     {
         var list = new List<ManagedSuggestion>();
+        if (Foldy.Core.Safety.DataFileGuard.IsDatabaseRoot(root))
+        {
+            return list;
+        }
+
         var dir = new DirectoryInfo(root);
         var loose = dir.EnumerateFiles("*", new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint })
-            .Where(f => !NeverMove.Contains(f.Extension) && !f.Name.Equals(FileName, StringComparison.OrdinalIgnoreCase))
+            .Where(f => !NeverMove.Contains(f.Extension) && !f.Name.Equals(FileName, StringComparison.OrdinalIgnoreCase)
+                && !Foldy.Core.Safety.DataFileGuard.MustNotTouch(f.FullName))
             .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
@@ -276,7 +287,7 @@ public static class ManagedFolders
         {
             var last = LastTouched(d);
             var days = (int)(nowUtc - last).TotalDays;
-            if (days >= StaleDays)
+            if (days >= StaleDays && !Foldy.Core.Safety.DataFileGuard.DatabaseInside(d.FullName))
             {
                 var note = OrganizeScanner.IsProjectFolder(d.FullName) ? Foldy.Core.Localization.Loc.T("mf.repoNote") : "";
                 yield return new ManagedSuggestion(Foldy.Core.Localization.Loc.F("mf.stale", fromLabel, d.Name, days, toLabel, note),

@@ -45,7 +45,7 @@ public static class ContextHints
         }
 
         var logs = list.Count(i => !i.IsFolder && i.Name.EndsWith(".log", StringComparison.OrdinalIgnoreCase));
-        if (logs >= 20)
+        if (logs >= 20 && !Foldy.Core.Safety.DataFileGuard.InDatabaseFolder(folder) && !list.Any(i => Foldy.Core.Safety.DataFileGuard.IsDatabaseFileName(i.Name)))
         {
             return Make("logs", Foldy.Core.Localization.Loc.F("hint.logs", logs), Foldy.Core.Localization.Loc.T("sw.logs.title"), "logs", Path.GetPathRoot(folder)!);
         }

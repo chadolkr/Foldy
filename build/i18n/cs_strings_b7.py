@@ -139,6 +139,8 @@ B7 = [
     ("os.link", '다른 곳을 가리키는 폴더(바로 가기 폴더)는 건너뛰어요.', "Link and junction folders aren't followed.", "No se siguen las carpetas de vínculo ni de unión.", "リンク・ジャンクションのフォルダーはたどりません。", "不跟随链接和联接文件夹。"),
     ("os.cantOpen", "열 수 없음: ", "Can't open: ", "No se puede abrir: ", "開けません: ", "无法打开："),
     ("os.linkSkip", '다른 곳을 가리키는 폴더는 건너뜀', "Symbolic links and junctions aren't followed", "No se siguen enlaces simbólicos ni uniones", "シンボリック リンク・ジャンクションはたどらない", "不跟随符号链接和联接"),
+    ("os.database", "데이터베이스(Oracle 등)가 쓰는 폴더라 정리하지 않아요. 파일을 옮기면 데이터베이스가 열리지 않을 수 있어요.", "This folder is used by a database (such as Oracle), so it isn't tidied. Moving its files could stop the database from opening.", "Esta carpeta la usa una base de datos (como Oracle), así que no se ordena. Mover sus archivos podría impedir que se abra.", "データベース (Oracle など) が使うフォルダーなので整理しません。ファイルを移すとデータベースが開かなくなることがあります。", "这是数据库（如 Oracle）使用的文件夹，不会整理。移动其中的文件可能导致数据库无法打开。"),
+    ("os.databaseFile", "데이터베이스가 쓰는 파일일 수 있어 그대로 둬요", "Left alone: it may be used by a database", "Se deja como está: puede usarlo una base de datos", "データベースが使うファイルかもしれないので、そのままにします", "可能是数据库使用的文件，保持不动"),
     ("os.systemFile", "시스템 파일", "System file", "Archivo de sistema", "システム ファイル", "系统文件"),
     ("os.hiddenFile", "숨김 파일", "Hidden file", "Archivo oculto", "隠しファイル", "隐藏文件"),
     # PreviewHandlerSession
