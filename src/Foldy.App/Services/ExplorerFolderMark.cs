@@ -24,15 +24,7 @@ public static class ExplorerFolderMark
             return Foldy.Core.Localization.Loc.F("sync.warn", "Google Drive");
         }
 
-        foreach (var v in new[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" })
-        {
-            if (Environment.GetEnvironmentVariable(v) is { Length: > 0 } od && folder.StartsWith(od, StringComparison.OrdinalIgnoreCase))
-            {
-                return Foldy.Core.Localization.Loc.F("sync.warn", "OneDrive");
-            }
-        }
-
-        return null;
+        return Foldy.Core.FileSystem.OneDriveFolders.Contains(folder) ? Foldy.Core.Localization.Loc.F("sync.warn", "OneDrive") : null;
     }
 
     private static bool Allowed(string folder) =>

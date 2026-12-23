@@ -91,7 +91,7 @@ public static class OrganizeScanner
         }
 
         var attrs = File.GetAttributes(full);
-        if ((attrs & FileAttributes.ReparsePoint) != 0)
+        if (Foldy.Core.FileSystem.CloudFiles.IsLink(full, attrs))
         {
             return Foldy.Core.Localization.Loc.T("os.link");
         }
@@ -266,7 +266,7 @@ public static class OrganizeScanner
             {
                 ct.ThrowIfCancellationRequested();
                 var a = info.Attributes;
-                if ((a & FileAttributes.ReparsePoint) != 0)
+                if (Foldy.Core.FileSystem.CloudFiles.IsLink(info.FullPath, a))
                 {
                     skipped.Add(new(info.FullPath, Foldy.Core.Localization.Loc.T("os.linkSkip")));
                     continue;
