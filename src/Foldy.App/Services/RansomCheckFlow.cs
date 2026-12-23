@@ -9,6 +9,7 @@ using System.Windows.Media;
 using Foldy.Core.Localization;
 using Foldy.Core.Safety;
 using Foldy.Platform.SystemInfo;
+using Foldy.Presentation.Shell;
 
 namespace Foldy.App.Services;
 
@@ -21,7 +22,7 @@ public static class RansomCheckFlow
 {
     private const int MaxShown = 20;
 
-    public static async Task RunAsync(Window owner)
+    public static async Task RunAsync(Window owner, ShellViewModel shell)
     {
         var w = new GuideWindow(Loc.T("rc.title")) { Owner = owner };
         w.Height = Math.Min(w.Height * 1.25, SystemParameters.WorkArea.Height - 40); // 할 일이 한눈에 들어오게
@@ -63,6 +64,11 @@ public static class RansomCheckFlow
                     w.Close();
                 }
 
+                if (choice == "backup")
+                {
+                    await BackupFlow.RunAsync(owner, shell);
+                }
+
                 return;
             }
         }
@@ -100,7 +106,7 @@ public static class RansomCheckFlow
 
     internal static (string, string)[] Choices(ShareReport report) => report.Open.Count > 0
         ? [("password", Loc.T("rc.btn.password")), ("again", Loc.T("rc.btn.again")), ("hit", Loc.T("rc.btn.hit")), ("close", Loc.T("cf.close"))]
-        : [("close", Loc.T("cf.close")), ("hit", Loc.T("rc.btn.hit"))];
+        : [("backup", Loc.T("bk.title")), ("close", Loc.T("cf.close")), ("hit", Loc.T("rc.btn.hit"))];
 
     /// <summary>폴더마다 이름, 위치, 손님이 할 수 있는 일, [공유 끄는 창 열기].</summary>
     private static StackPanel List(GuideWindow w, IReadOnlyList<SharedFolder> folders, bool guests)

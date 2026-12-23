@@ -43,11 +43,12 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.27: busca carpetas compartidas sin contraseña",
-    eyebrow: 'Foldy 1.27.0',
+    badge: "Nuevo en la 1.28: copia en un disco externo",
+    eyebrow: 'Foldy 1.28.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
+      { icon: 'shield', title: 'Copia de seguridad en un disco externo', text: 'Conecta un disco y pulsa Hacer copia. Solo se copia lo que cambió. No se borra nada de la copia y se conservan las anteriores. Al terminar, Foldy te recuerda desconectar el disco.' },
       { icon: 'shield', title: 'Revisión contra ransomware', text: 'Foldy busca carpetas compartidas que otros PC pueden abrir sin contraseña y explica, paso a paso, qué hacer si ya te afectó. Al sincronizar dos paneles, pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.' },
       { icon: 'check', title: 'OneDrive de un vistazo', text: 'OneDrive aparece en la lista de la izquierda con una nube. Los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.' },
       { icon: 'heart', title: 'Deshacer con Ctrl+Z', text: 'Ctrl+Z deshace cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.' },

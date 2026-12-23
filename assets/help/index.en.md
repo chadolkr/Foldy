@@ -315,6 +315,8 @@ Jot things down in a **New note**. Put things you need to hide, like a Wi-Fi pas
 
 ![Locked note](images/en/memo.png)
 
+**Back up to an external drive** (left menu, **Protect**): plug in an external drive or USB stick and press [Back up]. Only new or changed files from Desktop, Documents, Pictures and Videos are copied. Nothing is ever deleted from the backup, and when a file has changed, the earlier copy stays in the "Older versions" folder. Hidden files and online-only files are not included. To get a file back, copy it from the "Foldy backup" folder on the drive. When it's done, unplug the drive.
+
 **Ransomware check** (left menu, **Protect**): finds shared folders that other PCs can open without a password. It only looks and changes nothing. If your files suddenly won't open, click [I think I've been hit] to see what to do, step by step. It doesn't block ransomware, so keep your antivirus on.
 
 <details>

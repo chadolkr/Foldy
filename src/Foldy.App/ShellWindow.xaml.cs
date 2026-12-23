@@ -1719,7 +1719,8 @@ public partial class ShellWindow : Window, IPaneHost
                 SecureFlows.PickFolderForVault(this, Shell, LocalHere());
             }
         });
-        Add("protect.ransom", Foldy.Core.Localization.Loc.T("sw.c.ransom"), () => _ = RansomCheckFlow.RunAsync(this));
+        Add("protect.backup", Foldy.Core.Localization.Loc.T("sw.c.backup"), () => _ = BackupFlow.RunAsync(this, Shell));
+        Add("protect.ransom", Foldy.Core.Localization.Loc.T("sw.c.ransom"), () => _ = RansomCheckFlow.RunAsync(this, Shell));
         Add("file.versions", Foldy.Core.Localization.Loc.T("sw.c.versions"), () =>
         {
             // 덮어쓴 파일 되살리기: 오른쪽 클릭에만 있던 것을 지키기 메뉴·무엇이든 찾기에서도 (2026-11-22 기능 찾기)

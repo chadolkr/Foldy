@@ -704,6 +704,27 @@ public partial class ShellWindow
             g.Close();
         });
 
+        await DocSceneAsync("backup-pick", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("bk.title")) { Height = 760 });
+            g.Say(Foldy.Core.Localization.Loc.T("bk.hello"));
+            var drive = new Foldy.Platform.SystemInfo.ExternalDrive(@"E:\", "USB", 800_000_000_000, 1_000_000_000_000);
+            _ = g.PickAsync(Foldy.App.Services.BackupFlow.PickText(drive, null),
+                Foldy.Core.FileSystem.KnownFolders.Shown.Select(k => (k, Foldy.Presentation.Sidebar.StandardFolders.Name(k), k != Foldy.Core.FileSystem.KnownFolder.Downloads)),
+                ("go", Foldy.Core.Localization.Loc.T("bk.btn.go")), ("add", Foldy.Core.Localization.Loc.T("bk.btn.add")), ("close", Foldy.Core.Localization.Loc.T("dlg.cancel")));
+            await DocShotDialogAsync("backup-pick", g, 600);
+            g.Close();
+        });
+
+        await DocSceneAsync("backup-done", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("bk.title")) { Height = 560 });
+            Foldy.App.Services.BackupFlow.Describe(g, new([], [], [], 0, 0), new(Foldy.Core.Backup.BackupEnd.Done, 128, 7, []));
+            _ = g.AskAsync(null, Foldy.App.Services.BackupFlow.Choices());
+            await DocShotDialogAsync("backup-done", g, 600);
+            g.Close();
+        });
+
         await DocSceneAsync("secure-memo-new", async () =>
         {
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("sec.newLocked")) { Height = 620 });

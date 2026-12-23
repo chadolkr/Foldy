@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.28.0
+• Copia de seguridad en un disco externo (menú Proteger): copia solo lo que cambió, conserva también la copia anterior y te recuerda desconectar el disco.
+
 1.27.0
 • Revisión contra ransomware (menú Proteger): busca carpetas compartidas que se abren sin contraseña y explica con palabras sencillas qué hacer si ya te afectó.
 • Al sincronizar dos paneles, se detiene y pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.
@@ -104,9 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.25.4
 • La limpieza de registros nunca comprime, mueve ni elimina registros de bases de datos (como Oracle) ni archivos que no son texto. Lo mismo al ordenar carpetas, escritorio y descargas. El análisis ya no propone borrar copias de Oracle (.dmp).
-
-1.25.3
-• Foldy ya no aparece delante por sí solo mientras trabajas en otras aplicaciones. Se corrigió la ventana que se abría al actualizar en segundo plano la lista de unidades en equipos que se ejecutan como administrador.
 
 ## Características del producto (una por línea)
 
