@@ -32,5 +32,22 @@ Foldy uses the following open-source components, each under its own license.
 | Pretendard | SIL Open Font License 1.1 (`assets/fonts/Pretendard-OFL-1.1.txt`) |
 | WiX Toolset (설치 파일 생성) | MS-RL |
 
+## 설명서 그림의 로고 / Logos in the user guide
+
+사용 설명서의 "여러 도구를 Foldy 하나로" 그림에만 쓴다. 그 프로그램은 Foldy에 들어 있지 않다. 이름과 로고는 각 주인의 것이며, Foldy와 관계가 없다.
+Used only in one user-guide picture. The programs themselves are not included. Names and logos belong to their owners, who are not affiliated with Foldy.
+
+| 로고 | 만든 사람 | 라이선스 |
+| --- | --- | --- |
+| Git | Jason Long | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| WinDirStat | WinDirStat Team | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Double Commander | Андрей Гудяк (Andryei Gudyak) | GPL-2.0-or-later |
+| QuickLook | QL-Win Contributors | GPL-3.0-or-later |
+| dupeGuru | Jérôme Cantin | GPL-3.0 |
+| WinMerge | WinMerge 개발팀 | GPL-2.0-or-later |
+| Flow Launcher | Flow-Launcher | MIT |
+
+가져온 곳은 `build/help-images/README.md`.
+
 라이선스 전문은 각 프로젝트의 저장소와 패키지에 들어 있습니다. MIT·BSD·Apache-2.0 전문 사본이 필요하면
 https://opensource.org/licenses 에서 볼 수 있습니다.

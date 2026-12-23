@@ -18,26 +18,56 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 
 **Contents**
 
-1. [Find anything](#find-anything) · Ctrl+Space
-2. [Copy and move](#copy-and-move) · two panes, Ctrl+Shift+F5·F6
-3. [Look without opening](#look-without-opening) · F3
-4. [Free up space](#free-up-space) · folder analysis
-5. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
-6. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
-7. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
-8. [Notes and locks](#notes-and-locks) · locked notes, vault
-9. [Compare and sync two folders](#compare-and-sync-two-folders)
-10. [Connect to AI](#connect-to-ai)
-11. [Work drives and slow drives](#work-drives-and-slow-drives)
-12. [Developer features](#developer-features) · Git, SFTP, terminal
-13. [First run](#first-run)
-14. [A tour of the screen](#a-tour-of-the-screen)
-15. [Text size and settings](#text-size-and-settings)
-16. [Keyboard shortcuts](#keyboard-shortcuts)
-17. [Updates](#updates)
-18. [Reporting problems](#reporting-problems)
-19. [FAQ](#faq)
-20. [Learn more](#learn-more)
+1. [Many tools in one Foldy](#many-tools-in-one-foldy)
+2. [Find anything](#find-anything) · Ctrl+Space
+3. [Copy and move](#copy-and-move) · two panes, Ctrl+Shift+F5·F6
+4. [Look without opening](#look-without-opening) · F3
+5. [Free up space](#free-up-space) · folder analysis
+6. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
+7. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
+8. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
+9. [Notes and locks](#notes-and-locks) · locked notes, vault
+10. [Compare and sync two folders](#compare-and-sync-two-folders)
+11. [Connect to AI](#connect-to-ai)
+12. [Work drives and slow drives](#work-drives-and-slow-drives)
+13. [Developer features](#developer-features) · Git, SFTP, terminal
+14. [First run](#first-run)
+15. [A tour of the screen](#a-tour-of-the-screen)
+16. [Text size and settings](#text-size-and-settings)
+17. [Keyboard shortcuts](#keyboard-shortcuts)
+18. [Updates](#updates)
+19. [Reporting problems](#reporting-problems)
+20. [Choosing free software safely](#choosing-free-software-safely)
+21. [FAQ](#faq)
+22. [Learn more](#learn-more)
+
+## Many tools in one Foldy
+
+Finding files, checking disk space, comparing folders, connecting to servers: doing each one usually means installing and learning a separate program. Foldy brings together the **everyday basics** of what these specialist tools do well. Install one app and use it all in the same window.
+
+![What ten specialist tools do, with the everyday basics of each available in Foldy](images/en/one-app.png)
+
+<details>
+<summary>Show details</summary>
+
+| What you want to do | A tool that does it well | In Foldy |
+| --- | --- | --- |
+| Find files by name | Everything | [Find anything](#find-anything) |
+| Launch apps, do math | Flow Launcher | [Find anything](#find-anything) |
+| See what takes up space | WinDirStat | [Free up space](#free-up-space) |
+| Find identical files | dupeGuru | [Tidy Downloads and folders](#tidy-the-desktop-and-downloads) |
+| Copy and move with two panes | Double Commander | [Copy and move](#copy-and-move) |
+| Look without opening | QuickLook | [Preview (F3)](#look-without-opening) |
+| Compare two folders | WinMerge | [Compare and sync two folders](#compare-and-sync-two-folders) |
+| Keep files behind a password | VeraCrypt | [Vault](#notes-and-locks) |
+| Exchange files with a server (SFTP) | WinSCP | [SFTP tab](#developer-features) |
+| See changed files, commit | Git | [Git view](#developer-features) (needs Git for Windows) |
+
+- Each of these is an excellent specialist tool, and Foldy doesn't replace everything they do. When you need the deeper features, use them alongside Foldy.
+- Foldy isn't affiliated with the makers of these tools and doesn't include their programs. Names and logos belong to their owners. Where it isn't clear that a logo may be used, we show a picture we drew ourselves.
+- Logos: Git (Jason Long, CC BY 3.0) · WinDirStat (WinDirStat Team, CC BY 3.0) · Double Commander (Andryei Gudyak, GPL) · QuickLook (QL-Win, GPL) · dupeGuru (Jérôme Cantin, GPL) · WinMerge (GPL) · Flow Launcher (MIT)
+
+</details>
 
 ## Find anything
 
@@ -524,6 +554,29 @@ If something looks wrong, click **Report a problem** at the bottom of the left m
 - Reports contain only the app and Windows versions, the error and recent logs. **File locations and user names are removed.**
 - **Problem recording**: for problems that only happen sometimes, click More (⋯) → **Start problem recording**, do the thing again, then stop recording and Foldy asks whether to send it. It turns itself off after 24 hours.
 - Log files: More (⋯) → **Open log folder**.
+
+</details>
+
+## Choosing free software safely
+
+There is a lot of excellent free software. But some people hide harmful programs in **fake installers** that pretend to be well-known apps, so don't install files from just anywhere. Before you install any program (Foldy included), check these things.
+
+1. **Download from the official site.** Avoid ads in search results, blogs, and files sent by messenger.
+2. **Check who made it.** Right-click the installer → **Properties** → **Digital Signatures** to see who signed it. If that tab is missing, the file is not signed.
+3. **Read the setup screens.** Clear the check boxes for any other programs it offers to install.
+4. **Stop if it asks you to turn off your antivirus.** Also skip files that promise paid programs for free.
+
+<details>
+<summary>Show details</summary>
+
+**How you can check Foldy.** All of its source code is public, so anyone can look at what it does. Being public doesn't by itself guarantee that there are no problems, so we also publish evidence you can check yourself.
+
+- **Official addresses**: https://github.com/chadolkr/Foldy, https://chadolkr.github.io/Foldy/, and "Foldy Desktop" in the Microsoft Store. A Foldy from anywhere else may be fake.
+- **Signer**: the installer's digital signature shows "Open Source Developer SEONG HYUN CHA".
+- **Build record**: installers are built from the public source on GitHub's servers, and GitHub keeps a [proof of origin](https://github.com/chadolkr/Foldy/attestations).
+- **Automatic security checks**: GitHub's security scan (CodeQL) looks for weak spots whenever the code changes and every week.
+- **It never asks for money**: if it wants payment, an account or a license key, it is a fake Foldy.
+- The [security page](https://github.com/chadolkr/Foldy/blob/main/SECURITY.md) shows how to check that your file is genuine, easiest way first.
 
 </details>
 
