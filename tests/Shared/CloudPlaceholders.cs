@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace Foldy.Tests.Cloud;
 
@@ -9,6 +10,12 @@ namespace Foldy.Tests.Cloud;
 /// </summary>
 public sealed unsafe class CloudPlaceholders : IDisposable
 {
+    /// <summary>
+    /// Windows는 프로그램에 따라 클라우드 파일의 재분석 지점을 숨기거나(1) 그대로 보인다(2).
+    /// Foldy는 어느 쪽에서나 맞아야 하므로, 링크로 잘못 보기 쉬운 "그대로 보임"으로 시험한다.
+    /// </summary>
+    static CloudPlaceholders() => _ = RtlSetProcessPlaceholderCompatibilityMode(2);
+
     public CloudPlaceholders()
     {
         Root = Path.Combine(Path.GetTempPath(), "foldy-cloud-" + Guid.NewGuid().ToString("N"));
@@ -32,9 +39,23 @@ public sealed unsafe class CloudPlaceholders : IDisposable
     public string Root { get; }
 
     /// <summary>온라인에만 있는 파일.</summary>
-    public string OnlineOnly(string relative, long size, DateTime? modifiedUtc = null) => Create(relative, size, FileAttributes.Normal, modifiedUtc);
+    public string OnlineOnly(string relative, long size, DateTime? modifiedUtc = null) => Create(relative, size, modifiedUtc);
 
-    public string Folder(string relative) => Create(relative, 0, FileAttributes.Directory, null);
+    /// <summary>클라우드 폴더. 보통 폴더를 만든 뒤 클라우드 폴더로 바꾼다.</summary>
+    public string Folder(string relative)
+    {
+        var path = Path.Combine(Root, relative);
+        Directory.CreateDirectory(path);
+        const uint readWrite = 0xC000_0000, shareAll = 7, openExisting = 3, backupSemantics = 0x0200_0000;
+        using var h = CreateFileW(path, readWrite, shareAll, 0, openExisting, backupSemantics, 0);
+        if (h.IsInvalid)
+        {
+            throw new Win32Exception();
+        }
+
+        Convert(h);
+        return path;
+    }
 
     /// <summary>내려받아 둔 파일 (OneDrive "이 장치에서 사용 가능").</summary>
     public string Downloaded(string relative, string text, DateTime? modifiedUtc = null)
@@ -48,8 +69,7 @@ public sealed unsafe class CloudPlaceholders : IDisposable
         }
 
         using var h = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
-        byte id = 1;
-        Check(CfConvertToPlaceholder(h.DangerousGetHandle(), &id, 1, 1, null, 0));
+        Convert(h);
         return path;
     }
 
@@ -62,7 +82,7 @@ public sealed unsafe class CloudPlaceholders : IDisposable
         }
     }
 
-    private string Create(string relative, long size, FileAttributes attributes, DateTime? modifiedUtc)
+    private string Create(string relative, long size, DateTime? modifiedUtc)
     {
         var path = Path.Combine(Root, relative);
         var time = (modifiedUtc ?? DateTime.UtcNow).ToFileTimeUtc();
@@ -76,7 +96,7 @@ public sealed unsafe class CloudPlaceholders : IDisposable
                 Accessed = time,
                 Written = time,
                 Changed = time,
-                Attributes = (uint)attributes,
+                Attributes = (uint)FileAttributes.Normal,
                 Size = size,
                 Identity = &id,
                 IdentityLength = 1,
@@ -87,6 +107,12 @@ public sealed unsafe class CloudPlaceholders : IDisposable
         }
 
         return path;
+    }
+
+    private static void Convert(SafeFileHandle handle)
+    {
+        byte id = 1;
+        Check(CfConvertToPlaceholder(handle, &id, 1, 1, null, 0)); // 1: MARK_IN_SYNC
     }
 
     private static void Check(int hr)
@@ -154,5 +180,13 @@ public sealed unsafe class CloudPlaceholders : IDisposable
 
     [DllImport("cldapi.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int CfConvertToPlaceholder(nint file, void* identity, uint identityLength, uint flags, long* usn, nint overlapped);
+    private static extern int CfConvertToPlaceholder(SafeFileHandle file, void* identity, uint identityLength, uint flags, long* usn, nint overlapped);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern SafeFileHandle CreateFileW(string path, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
+    [DllImport("ntdll.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern sbyte RtlSetProcessPlaceholderCompatibilityMode(sbyte mode);
 }
