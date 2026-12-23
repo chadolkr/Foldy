@@ -298,8 +298,13 @@ public static class FolderCompare
             DirectoryInfo di = new(dir);
             try
             {
-                foreach (var e in di.EnumerateFileSystemInfos("*", new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint }))
+                foreach (var e in di.EnumerateFileSystemInfos("*", new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = 0 }))
                 {
+                    if (Foldy.Core.FileSystem.CloudFiles.IsLink(e.FullName, e.Attributes))
+                    {
+                        continue;
+                    }
+
                     if (e is DirectoryInfo sub)
                     {
                         // 저장소·개발 프로젝트 안은 비교하지 않는다 (맞추면 빌드·기록이 깨질 수 있다). 숨김 .git 같은 것도 뺀다.

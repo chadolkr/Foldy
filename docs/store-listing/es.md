@@ -89,8 +89,11 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
-1.25.6
+1.26.1
 • La guía (F1) tiene dos apartados nuevos: "Muchas herramientas en un solo Foldy", que muestra dónde está lo básico de las herramientas que antes instalaba por separado, y "Elegir programas gratuitos con seguridad".
+
+1.26.0
+• OneDrive aparece en la lista de la izquierda con una nube. Los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.
 
 1.25.5
 • Las unidades en la nube que no se podían desplegar en el árbol de carpetas ya se despliegan. Al mostrar los archivos ocultos, el árbol también muestra las carpetas ocultas.

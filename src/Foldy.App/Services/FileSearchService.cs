@@ -116,6 +116,9 @@ public sealed class FileSearchService(Func<IndexerClient?> indexer, Func<bool> s
         }
     }
 
+    private static bool IsLink(ref FileSystemEntry fe) =>
+        (fe.Attributes & FileAttributes.ReparsePoint) != 0 && CloudFiles.IsLink(fe.ToFullPath(), fe.Attributes);
+
     private async IAsyncEnumerable<IReadOnlyList<FsEntry>> WalkAsync(string query, string? scope, [EnumeratorCancellation] CancellationToken ct)
     {
         if (string.IsNullOrEmpty(scope))
@@ -124,12 +127,13 @@ public sealed class FileSearchService(Func<IndexerClient?> indexer, Func<bool> s
         }
 
         var hidden = showHidden();
+        var slow = Foldy.Presentation.Services.DriveSpeedTracker.Shared.IsSlow(scope); // 느린 회사 드라이브는 모아 둔 목록으로 찾는다
         var ch = Channel.CreateUnbounded<IReadOnlyList<FsEntry>>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
         var opts = new EnumerationOptions
         {
             RecurseSubdirectories = true,
             IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.ReparsePoint | (hidden ? 0 : FileAttributes.Hidden | FileAttributes.System),
+            AttributesToSkip = (slow ? FileAttributes.ReparsePoint : 0) | (hidden ? 0 : FileAttributes.Hidden | FileAttributes.System),
             BufferSize = 64 * 1024,
         };
         _ = Task.Run(() =>
@@ -140,7 +144,8 @@ public sealed class FileSearchService(Func<IndexerClient?> indexer, Func<bool> s
                     fe.FileName.ToString(), FsPath.Local(fe.ToFullPath()), fe.IsDirectory ? FsKind.Folder : FsKind.File,
                     fe.IsDirectory ? 0 : fe.Length, null, fe.LastWriteTimeUtc.UtcDateTime, fe.CreationTimeUtc.UtcDateTime, fe.Attributes, null), opts)
                 {
-                    ShouldIncludePredicate = (ref FileSystemEntry fe) => fe.FileName.Contains(query, StringComparison.CurrentCultureIgnoreCase),
+                    ShouldIncludePredicate = (ref FileSystemEntry fe) => fe.FileName.Contains(query, StringComparison.CurrentCultureIgnoreCase) && !IsLink(ref fe),
+                    ShouldRecursePredicate = (ref FileSystemEntry fe) => !IsLink(ref fe), // OneDrive 폴더는 들어가고 정션·심볼릭 링크는 따라가지 않는다
                 };
                 var batch = new List<FsEntry>(200);
                 var count = 0;

@@ -80,7 +80,7 @@ public static partial class TemplateCapture
         foreach (var e in entries.OrderBy(x => x is FileInfo).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
         {
             // 숨김·시스템·링크는 따라가지 않는다
-            if ((e.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint)) != 0)
+            if ((e.Attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0 || Foldy.Core.FileSystem.CloudFiles.IsLink(e.FullName, e.Attributes))
             {
                 continue;
             }
@@ -108,7 +108,8 @@ public static partial class TemplateCapture
             }
             else if (e is FileInfo f && o.IncludeFileContent?.Invoke(childRel) == true)
             {
-                if (f.Length > TemplateValidator.MaxFileBytes || TemplateValidator.IsForbiddenFileName(f.Name))
+                if (f.Length > TemplateValidator.MaxFileBytes || TemplateValidator.IsForbiddenFileName(f.Name)
+                    || Foldy.Core.FileSystem.CloudFiles.IsOnlineOnly(f.Attributes)) // 읽으면 내려받게 된다
                 {
                     result.SkippedFiles.Add(childRel);
                     continue;

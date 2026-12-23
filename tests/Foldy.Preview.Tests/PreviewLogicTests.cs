@@ -322,6 +322,25 @@ public class PreviewViewModelTests
     }
 
     [Fact]
+    public async Task File_that_became_online_only_after_listing_is_not_opened()
+    {
+        // 찾기 결과에는 진짜 속성이 없고(Normal), 목록을 읽은 뒤 온라인 전용으로 바뀔 수도 있다
+        var p = Path.Combine(Path.GetTempPath(), $"foldy-prev-{Guid.NewGuid():N}.txt");
+        await File.WriteAllTextAsync(p, "text");
+        try
+        {
+            File.SetAttributes(p, FileAttributes.Offline);
+            var vm = Vm();
+            await vm.ShowAsync(Req.Of("a.txt", attrs: FileAttributes.Normal, path: p));
+            vm.Status.Should().Be(PreviewStatus.CloudOnly);
+        }
+        finally
+        {
+            File.Delete(p);
+        }
+    }
+
+    [Fact]
     public async Task Binary_file_reports_not_previewable()
     {
         var p = Path.Combine(Path.GetTempPath(), $"foldy-prev-{Guid.NewGuid():N}.txt");

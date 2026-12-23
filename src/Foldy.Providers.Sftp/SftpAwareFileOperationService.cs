@@ -548,7 +548,7 @@ public sealed class SftpAwareFileOperationService(
             var list = new List<Node>();
             foreach (var e in new DirectoryInfo(folder).EnumerateFileSystemInfos())
             {
-                if (e.Attributes.HasFlag(FileAttributes.ReparsePoint))
+                if (CloudFiles.IsLink(e.FullName, e.Attributes))
                 {
                     run?.SkipLink();
                     continue;

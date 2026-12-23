@@ -229,8 +229,8 @@ public static class ManagedFolders
         }
 
         var dir = new DirectoryInfo(root);
-        var loose = dir.EnumerateFiles("*", new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint })
-            .Where(f => !NeverMove.Contains(f.Extension) && !f.Name.Equals(FileName, StringComparison.OrdinalIgnoreCase)
+        var loose = dir.EnumerateFiles("*", new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System })
+            .Where(f => !Foldy.Core.FileSystem.CloudFiles.IsLink(f.FullName, f.Attributes) && !NeverMove.Contains(f.Extension) && !f.Name.Equals(FileName, StringComparison.OrdinalIgnoreCase)
                 && !Foldy.Core.Safety.DataFileGuard.MustNotTouch(f.FullName))
             .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();

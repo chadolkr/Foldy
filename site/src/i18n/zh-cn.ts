@@ -43,15 +43,15 @@ const zhCN: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "1.25 新功能：按 Ctrl+Z 撤销刚才的操作",
-    eyebrow: 'Foldy 1.25.0',
+    badge: "1.26 新功能：列表中显示 OneDrive，并带云朵标记",
+    eyebrow: 'Foldy 1.26.0',
     title: '最近的变化',
     lead: '1.0 正式版之后，我们仍在天天使用、不断打磨。如果你已经在用 Foldy，它会自动更新到最新版本。',
     items: [
+      { icon: 'check', title: 'OneDrive 一目了然', text: '左侧列表会以云朵图标显示 OneDrive。仅在线的文件带有小云朵，打开之前不会下载。' },
       { icon: 'heart', title: '用 Ctrl+Z 撤销', text: 'Ctrl+Z 可逐步撤销重命名、移动、复制、新建文件夹和移到回收站。其间有变化的内容不会被改动。' },
       { icon: 'pointer', title: '拖放到任意文件夹', text: '拖放到左侧文件夹列表中的文件夹、位置栏中的文件夹名或标签页上，即可移到那里。用鼠标中键点击文件夹会在新标签页中打开，右键点击标签页可复制标签页、关闭其他标签页。' },
       { icon: 'pointer', title: '和文件资源管理器一样的快捷键', text: 'Ctrl+Shift+N 新建文件夹，Ctrl+D 移到回收站，只显示一个窗格时 F5 刷新。习惯了文件资源管理器也能直接上手。用模板建文件夹改为 Ctrl+Shift+T，标记为已完成改为 Ctrl+Shift+D。' },
-      { icon: 'pointer', title: '同一文件夹内的副本', text: '和文件资源管理器一样，按住 Ctrl 拖放到同一文件夹，或 Ctrl+C 再 Ctrl+V，即得到“报告 - 副本.docx”。名称由 Windows 决定。多个项目和文件夹也能一次完成。' },
     ],
     link: '查看全部变化',
   },

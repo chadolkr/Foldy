@@ -39,7 +39,9 @@ public static class DownloadsPlanner
     /// <param name="findDuplicates">같은 크기 파일끼리 내용(SHA-256)을 비교한다. 백그라운드 확인에서는 끈다.</param>
     public static IReadOnlyList<DownloadItem> Plan(string folder, Func<string, string?> installedName, DateTime nowUtc, bool findDuplicates, CancellationToken ct = default)
     {
-        var files = new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint })
+        var files = new DirectoryInfo(folder).EnumerateFiles("*", new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System })
+            // 온라인에만 있는 파일은 PC 공간을 차지하지 않고, 내용을 비교하면 내려받게 되므로 뺀다
+            .Where(f => !Foldy.Core.FileSystem.CloudFiles.IsOnlineOnly(f.Attributes) && !Foldy.Core.FileSystem.CloudFiles.IsLink(f.FullName, f.Attributes))
             .Where(f => f.Length > 0 && !IsPartial(f.Name) && !Foldy.Core.Safety.DataFileGuard.MustNotTouch(f.FullName))
             .ToList();
         var dirs = new HashSet<string>(

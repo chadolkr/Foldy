@@ -45,7 +45,7 @@ public static class FastDelete
                 files++;
                 bytes += fi.Length;
             }
-            else if ((info.Attributes & FileAttributes.ReparsePoint) == 0)
+            else if (!CloudFiles.IsLink(p, info.Attributes))
             {
                 stack.Push(p);
             }
@@ -67,7 +67,7 @@ public static class FastDelete
                     files++;
                     bytes += len;
                 }
-                else if ((attr & FileAttributes.ReparsePoint) == 0)
+                else if (!CloudFiles.IsLink(path, attr))
                 {
                     stack.Push(path);
                 }
@@ -182,7 +182,7 @@ public static class FastDelete
                     continue;
                 }
 
-                if (info is FileInfo || (info.Attributes & FileAttributes.ReparsePoint) != 0)
+                if (info is FileInfo || CloudFiles.IsLink(p, info.Attributes))
                 {
                     if (DeleteEntry(p, info.Attributes))
                     {
@@ -224,7 +224,7 @@ public static class FastDelete
                     var files = new List<(string, FileAttributes)>();
                     foreach (var (path, attr, _) in entries)
                     {
-                        if ((attr & FileAttributes.Directory) != 0 && (attr & FileAttributes.ReparsePoint) == 0)
+                        if ((attr & FileAttributes.Directory) != 0 && !CloudFiles.IsLink(path, attr))
                         {
                             next.Add(path);
                         }

@@ -207,7 +207,8 @@ public static partial class FallbackScanner
 
                     foreach (var (name, size, time, attrs) in files)
                     {
-                        var alloc = (size + cluster - 1) / cluster * cluster;
+                        // 온라인에만 있는 파일(OneDrive)은 이 PC의 공간을 차지하지 않는다
+                        var alloc = (attrs & OnlineOnly) != 0 ? 0 : (size + cluster - 1) / cluster * cluster;
                         input.Files.Add(new InputFile(nextId++, job.Index, name, size, alloc, time, attrs));
                     }
 
@@ -341,6 +342,9 @@ public static partial class FallbackScanner
     }
 
     /// <summary>정션·심볼릭 링크인가. 알 수 없으면 링크로 보고 들어가지 않는다.</summary>
+    // OFFLINE | RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS (Foldy.Core CloudFiles와 같은 값. 이 프로젝트는 Core를 참조하지 않는다)
+    private const int OnlineOnly = 0x1000 | 0x4_0000 | 0x40_0000;
+
     private static bool IsLink(DirectoryInfo d)
     {
         try

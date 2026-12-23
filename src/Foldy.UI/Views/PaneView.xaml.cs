@@ -60,7 +60,9 @@ public partial class PaneView : UserControl
         UseColumns(_folderColumns);
         List.SortColumn = 0;
         List.IsDimmed = o => o is FileItem f && (f.IsHidden || _tab?.Git?.BadgeOf(f.FullPath) == Foldy.Core.FileSystem.GitFileStatus.Ignored);
-        List.ToolTipSelector = o => o is FileItem f && _tab?.Git is { } git ? GitExplain(git.BadgeOf(f.FullPath)) : null;
+        List.ToolTipSelector = o => o is not FileItem f ? null
+            : f.IsOnlineOnly ? Foldy.Core.Localization.Loc.T("file.onlineOnly")
+            : _tab?.Git is { } git ? GitExplain(git.BadgeOf(f.FullPath)) : null;
         List.BadgeSelector = GitBadge;
         List.ChipSelector = TagChips;
         Foldy.Core.Tags.FileTags.Changed += () => Dispatcher.BeginInvoke(() =>

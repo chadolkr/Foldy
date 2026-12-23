@@ -104,5 +104,8 @@ public sealed record FilePreviewContent(PreviewKind Kind, PreviewRequest Request
 /// <summary>DRM·암호로 보호된 파일 (공급자를 부르지 않았다).</summary>
 public sealed record ProtectedContent(FileProtection Protection) : PreviewContent(PreviewKind.None);
 
+/// <summary>열기 직전에 보니 온라인에만 있는 파일 (공급자를 부르지 않았다).</summary>
+public sealed record OnlineOnlyContent() : PreviewContent(PreviewKind.None);
+
 /// <summary>공급자가 이 파일은 미리 볼 수 없다고 판단 (바이너리, 처리기 없음 등).</summary>
 public sealed record UnavailableContent(string Reason) : PreviewContent(PreviewKind.None);
