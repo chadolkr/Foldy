@@ -1,0 +1,46 @@
+{
+  "tools": [
+    { "id": "everything", "name": "Everything", "glyph": "search" },
+    { "id": "launcher", "name": "Flow Launcher", "logo": "flowlauncher.png" },
+    { "id": "space", "name": "WinDirStat", "logo": "windirstat.png" },
+    { "id": "same", "name": "dupeGuru", "logo": "dupeguru.png" },
+    { "id": "panes", "name": "Double Commander", "logo": "doublecmd.svg" },
+    { "id": "look", "name": "QuickLook", "logo": "quicklook.png" },
+    { "id": "compare", "name": "WinMerge", "logo": "winmerge.png" },
+    { "id": "vault", "name": "VeraCrypt", "glyph": "lock" },
+    { "id": "sftp", "name": "WinSCP", "glyph": "server" },
+    { "id": "git", "name": "Git", "logo": "git.svg", "star": true }
+  ],
+  "text": {
+    "ko": {
+      "out": "images/one-app.png",
+      "everything": "이름으로 찾기", "launcher": "앱 실행·계산", "space": "용량 한눈에", "same": "똑같은 파일 찾기", "panes": "두 창 나란히",
+      "look": "열지 않고 보기", "compare": "폴더 비교", "vault": "암호 거는 금고", "sftp": "서버 파일(SFTP)", "git": "바뀐 파일·커밋",
+      "title": "매일 쓰는 기본 기능을 Foldy 하나로", "note": "* Git 기능은 Git for Windows를 함께 써요."
+    },
+    "en": {
+      "out": "images/en/one-app.png",
+      "everything": "Find by name", "launcher": "Apps and math", "space": "See disk usage", "same": "Find duplicates", "panes": "Two panes",
+      "look": "Quick preview", "compare": "Compare folders", "vault": "Locked vault", "sftp": "Server files, SFTP", "git": "View, commit",
+      "title": "The everyday basics, all in Foldy", "note": "* Git features work together with Git for Windows."
+    },
+    "es": {
+      "out": "images/es/one-app.png",
+      "everything": "Buscar por nombre", "launcher": "Apps y cálculos", "space": "Ver el espacio", "same": "Buscar duplicados", "panes": "Dos paneles",
+      "look": "Vista previa", "compare": "Comparar carpetas", "vault": "Caja fuerte", "sftp": "Servidores (SFTP)", "git": "Ver y confirmar",
+      "title": "Lo básico de cada día, todo en Foldy", "note": "* Las funciones de Git usan también Git for Windows."
+    },
+    "ja": {
+      "out": "images/ja/one-app.png",
+      "everything": "名前で検索", "launcher": "アプリ起動・計算", "space": "容量をひと目で", "same": "同じファイル探し", "panes": "2 つの画面",
+      "look": "開かずに見る", "compare": "フォルダー比較", "vault": "鍵付きの金庫", "sftp": "サーバー (SFTP)", "git": "変更・コミット",
+      "title": "毎日使う基本機能を Foldy ひとつに", "note": "* Git の機能は Git for Windows と一緒に使います。"
+    },
+    "zh-Hans": {
+      "out": "images/zh-Hans/one-app.png",
+      "everything": "按名称查找", "launcher": "启动应用、计算", "space": "看清空间占用", "same": "查找重复文件", "panes": "双窗格",
+      "look": "不打开就能看", "compare": "比较文件夹", "vault": "加密保险箱", "sftp": "服务器 (SFTP)", "git": "更改与提交",
+      "title": "每天要用的基本功能，都在 Foldy 里", "note": "* Git 功能需要配合 Git for Windows 使用。"
+    }
+  }
+}

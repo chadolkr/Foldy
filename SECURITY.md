@@ -82,9 +82,9 @@ gh attestation verify .\Foldy-0.9.37-x64.msi --repo chadolkr/Foldy
 그 밖에는 아무 데도 연결하지 않습니다. 광고·사용 통계·추적은 없습니다. 파일 이름 색인은 내 PC에만 있습니다.
 직접 확인하고 싶다면 Windows의 리소스 모니터(`resmon`) → 네트워크 탭에서 `Foldy.exe`, `foldy-index.exe`의 연결을 볼 수 있습니다.
 
-### 아직 없는 것
+### 코드 서명 (Authenticode)
 
-- **코드 서명(Authenticode)**: 아직 없어서 Windows가 "PC 보호" 창을 띄울 수 있습니다. 개인 개발자용 인증서(Certum)를 준비하고 있고, Microsoft Store 판은 Microsoft가 서명합니다. 그 전까지는 위의 출처 증명·지문으로 확인해 주세요.
+1.20.3부터 설치 파일(MSI)과 실행 파일에 Certum 오픈소스 코드 서명이 들어 있습니다. 설치 파일을 오른쪽 클릭 → 속성 → 디지털 서명에서 서명자 **Open Source Developer SEONG HYUN CHA**를 확인하세요. 새 인증서라 평판이 쌓이기 전에는 Windows가 "PC 보호" 창을 띄울 수 있습니다.
 
 ## 보안 문제를 알리는 방법
 
@@ -125,7 +125,7 @@ Open source (GPL-3.0) · public release builds · [GitHub attestations](https://
 
 Network, in short: update checks to GitHub (can be turned off), opt-in crash reports with personal data removed, and connections you start yourself (SFTP/SSH/Git servers you enter, remote images in a note only when you click to load them, the bug-report button in your browser). No ads, analytics or tracking.
 
-Not yet: Authenticode code signing (a Certum certificate is planned; the Microsoft Store build is signed by Microsoft). Until then please use the checks above.
+Code signing: since 1.20.3 the MSI and executables are Authenticode-signed with a Certum open-source certificate. Right-click the installer → Properties → Digital Signatures and look for **Open Source Developer SEONG HYUN CHA**. The certificate is new, so SmartScreen may still show a warning until it builds reputation.
 
 ## Reporting
 
