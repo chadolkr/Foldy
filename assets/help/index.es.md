@@ -561,10 +561,10 @@ Si algo no va bien, pulse **Avisar de un problema** abajo del menú izquierdo. S
 
 Hay muchos programas gratuitos excelentes. Pero también hay quien esconde programas dañinos en **instaladores falsos** que imitan a aplicaciones conocidas, así que no instale archivos de cualquier sitio. Antes de instalar cualquier programa (también Foldy), compruebe esto.
 
-1. **Descargue desde el sitio oficial.** Evite los anuncios de los buscadores, los blogs y los archivos recibidos por mensajería.
+1. **Descargue desde el sitio oficial.** Los sitios falsos pueden salir en anuncios o arriba en los resultados de búsqueda, así que mire la dirección letra por letra. Evite los archivos de blogs o recibidos por mensajería.
 2. **Compruebe quién lo hizo.** Haga clic derecho en el instalador → **Propiedades** → **Firmas digitales** para ver quién lo firmó. Si no aparece esa pestaña, el archivo no está firmado.
 3. **Lea las pantallas de instalación.** Desmarque los otros programas que quiera instalar.
-4. **Deténgase si le pide desactivar el antivirus.** Tampoco instale archivos que prometen gratis programas de pago.
+4. **Mantenga activados el antivirus y las actualizaciones.** No instale un archivo que le pida desactivar el antivirus. Tampoco instale archivos que prometen gratis programas de pago.
 
 <details>
 <summary>Ver detalles</summary>

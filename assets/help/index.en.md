@@ -561,10 +561,10 @@ If something looks wrong, click **Report a problem** at the bottom of the left m
 
 There is a lot of excellent free software. But some people hide harmful programs in **fake installers** that pretend to be well-known apps, so don't install files from just anywhere. Before you install any program (Foldy included), check these things.
 
-1. **Download from the official site.** Avoid ads in search results, blogs, and files sent by messenger.
+1. **Download from the official site.** Fake sites can show up in ads or at the top of search results, so check the address letter by letter. Avoid files from blogs or messengers.
 2. **Check who made it.** Right-click the installer → **Properties** → **Digital Signatures** to see who signed it. If that tab is missing, the file is not signed.
 3. **Read the setup screens.** Clear the check boxes for any other programs it offers to install.
-4. **Stop if it asks you to turn off your antivirus.** Also skip files that promise paid programs for free.
+4. **Keep your antivirus and updates on.** Don't install a file that tells you to turn off your antivirus. Also skip files that promise paid programs for free.
 
 <details>
 <summary>Show details</summary>
