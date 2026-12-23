@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.28.0
+• Back up to an external drive (Protect menu): copies only what changed, keeps the earlier backup too, and reminds you to unplug the drive.
+
 1.27.0
 • Ransomware check (Protect menu): finds shared folders that open without a password and explains in plain words what to do if you've been hit.
 • Syncing two panes stops and asks before files that look locked overwrite your good backup.
@@ -107,9 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.25.3
 • Foldy no longer pops up in front by itself while you work in other apps. Fixed the window appearing when Foldy refreshed drive lists in the background on PCs that run as administrator.
-
-1.25.2
-• When another app changes files in a folder, Foldy shows it right away without F5. Switching back to a tab shows the latest list, and network drives and NAS keep up faster.
 
 ## Product features (one per line)
 

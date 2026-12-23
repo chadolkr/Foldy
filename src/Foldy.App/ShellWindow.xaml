@@ -358,6 +358,7 @@
                   <MenuItem Header="{loc:T shell.protect.lockFile}" Tag="secure.lock" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.protect.vault}" Tag="secure.vault" Click="OnGroupMenuItem" />
                   <Separator />
+                  <MenuItem Header="{loc:T shell.protect.backup}" Tag="protect.backup" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.protect.ransom}" Tag="protect.ransom" Click="OnGroupMenuItem" />
                   <Separator />
                   <MenuItem Header="{loc:T shell.protect.versions}" Tag="file.versions" Click="OnGroupMenuItem" />

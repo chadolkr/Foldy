@@ -10,6 +10,9 @@
     <ProjectReference Include="..\Foldy.Core\Foldy.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Foldy.Platform.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
 </Project>

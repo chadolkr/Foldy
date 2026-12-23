@@ -315,6 +315,8 @@ Apunte cosas en una **Nota nueva**. Lo que deba ocultar, como la contraseña del
 
 ![Nota bloqueada](images/es/memo.png)
 
+**Copia de seguridad en un disco externo** (menú izquierdo, **Proteger**): conecta un disco externo o una memoria USB y pulsa [Hacer copia]. Solo se copian los archivos nuevos o cambiados de Escritorio, Documentos, Imágenes y Vídeos. Nunca se borra nada de la copia y, si un archivo cambió, la copia anterior se queda en la carpeta "Versiones anteriores". No se incluyen los archivos ocultos ni los que solo están en línea. Para recuperar un archivo, cópialo desde la carpeta "Copia de Foldy" del disco. Al terminar, desconecta el disco.
+
 **Revisión contra ransomware** (menú izquierdo, **Proteger**): busca carpetas compartidas que otros PC pueden abrir sin contraseña. Solo mira, no cambia nada. Si de repente sus archivos no se abren, pulse [Creo que ya me afectó] para ver qué hacer, paso a paso. No bloquea el ransomware, así que deje el antivirus activado.
 
 <details>
