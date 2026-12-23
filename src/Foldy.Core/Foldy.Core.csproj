@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Foldy.Core</RootNamespace>
+    <!-- LibraryImport (CloudFiles) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <!-- 금고·잠긴 메모: 표준 AES-256 zip (7-Zip·반디집에서도 열림). MIT 라이선스 -->

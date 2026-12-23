@@ -50,7 +50,8 @@ public static class DesktopTidy
         var month = nowUtc.ToLocalTime().ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
         var planned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var moves = new List<DesktopMove>();
-        var files = new DirectoryInfo(desktop).EnumerateFiles("*", new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint, IgnoreInaccessible = true });
+        var files = new DirectoryInfo(desktop).EnumerateFiles("*", new EnumerationOptions { AttributesToSkip = FileAttributes.Hidden | FileAttributes.System, IgnoreInaccessible = true })
+            .Where(f => !Foldy.Core.FileSystem.CloudFiles.IsLink(f.FullName, f.Attributes)); // OneDrive가 백업하는 바탕 화면의 파일은 링크가 아니다
         foreach (var f in files.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
         {
             if (KeepExtensions.Contains(f.Extension, StringComparer.OrdinalIgnoreCase))

@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.26.0
+• OneDrive folders now work fully: sizes, search, tidying and comparing. OneDrive appears in the left list, online-only files show a small cloud, and Foldy does not download them until you open them.
+
 1.25.5
 • Cloud drives that could not be expanded in the folder tree now expand. When hidden files are shown, the tree shows hidden folders too.
 
@@ -106,9 +109,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.24.0
 • Drop on a folder in the left folder list, a folder name in the location bar, or a tab to move or copy there. Middle-click a folder to open it in a new tab; right-click a tab for Duplicate tab and Close other tabs.
-
-1.23.0
-• File Explorer shortcuts just work: Ctrl+Shift+N makes a new folder, Ctrl+D sends to the Recycle Bin, and with only one pane shown F5 refreshes. Folders from a template moved to Ctrl+Shift+T, Mark as done to Ctrl+Shift+D.
 
 ## Product features (one per line)
 

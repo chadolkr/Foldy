@@ -767,7 +767,15 @@ internal sealed class QuickSearchWindow : Window
             ? Foldy.Core.Localization.Loc.F("qs.folderModified", f.Modified.ToLocalTime())
             : Foldy.Core.Localization.Loc.F("qs.fileModified", Foldy.Presentation.Files.FileItem.FormatBytes(f.Size), f.Modified.ToLocalTime());
         var panel = new StackPanel();
-        if (f.Kind == FsKind.File && ImageExt.Contains(ext) && f.Size < 50L * 1024 * 1024)
+        // 온라인에만 있는 파일·클라우드 드라이브·느린 드라이브: 고르기만 했는데 내려받지 않게 내용은 읽지 않는다
+        if (f.Kind == FsKind.File && Foldy.Platform.Imaging.CloudFileGuard.MustNotReadContent(path))
+        {
+            if (CloudFiles.IsOnlineOnly(path))
+            {
+                info.Text += "\n" + Foldy.Core.Localization.Loc.T("preview.cloudOnly");
+            }
+        }
+        else if (f.Kind == FsKind.File && ImageExt.Contains(ext) && f.Size < 50L * 1024 * 1024)
         {
             var bmp = new BitmapImage();
             bmp.BeginInit();

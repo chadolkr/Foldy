@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Foldy.Core.FileSystem;
 using Foldy.Presentation.Files;
 
 namespace Foldy.Presentation.Preview;
@@ -103,6 +104,12 @@ public sealed partial class PreviewViewModel : ObservableObject
             var content = await Task.Run(
                 async () =>
                 {
+                    // 찾기 결과에는 진짜 속성이 없고, 목록을 읽은 뒤 온라인 전용으로 바뀌었을 수도 있다: 열기 직전에 다시 본다
+                    if (!request.IsRemote && !PreviewGuards.IsCloudOnly(request.Attributes) && CloudFiles.IsOnlineOnly(request.Path))
+                    {
+                        return new OnlineOnlyContent();
+                    }
+
                     var protection = CheckProtection && !PreviewGuards.IsCloudOnly(request.Attributes)
                         ? FileProtectionCheck.Detect(request.Path, request.Extension)
                         : FileProtection.None;
@@ -116,7 +123,11 @@ public sealed partial class PreviewViewModel : ObservableObject
                 return;
             }
 
-            if (content is ProtectedContent pc)
+            if (content is OnlineOnlyContent)
+            {
+                await ShowAsync(request with { Attributes = request.Attributes | FileAttributes.Offline }).ConfigureAwait(true);
+            }
+            else if (content is ProtectedContent pc)
             {
                 Apply(request, PreviewStatus.Protected, PreviewMessages.For(pc.Protection), false, null);
             }

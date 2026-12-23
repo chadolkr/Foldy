@@ -902,7 +902,7 @@ public static class VaultMaker
                 {
                     if (e is DirectoryInfo d)
                     {
-                        if ((d.Attributes & FileAttributes.ReparsePoint) != 0)
+                        if (Foldy.Core.FileSystem.CloudFiles.IsLink(d.FullName, d.Attributes))
                         {
                             skipped.Add((d.FullName, Foldy.Core.Localization.Loc.T("sz.link")));
                         }
