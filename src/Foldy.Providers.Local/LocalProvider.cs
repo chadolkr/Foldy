@@ -68,7 +68,7 @@ public sealed class LocalProvider(DriveQueueRegistry queues) : IFileSystemProvid
             (ref FileSystemEntry fe) => ToEntry(ref fe, provider),
             Options);
 
-        // OneDrive의 파일·폴더도 재분석 지점이라 처음에는 링크로 보인다. 그런 것이 처음 나올 때만 진짜 링크의 이름을 한 번 모은다.
+        // OneDrive의 파일·폴더도 재분석 지점으로 보일 때가 있어 처음에는 링크로 안다. 그런 것이 처음 나올 때만 진짜 링크의 이름을 한 번 모은다.
         IReadOnlySet<string>? links = null;
         var asked = slow;
         var batch = new List<FsEntry>(BatchSize);

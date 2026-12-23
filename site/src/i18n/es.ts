@@ -43,12 +43,12 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.26: carpetas de OneDrive, con una nube",
+    badge: "Nuevo en la 1.26: OneDrive en la lista, con una nube",
     eyebrow: 'Foldy 1.26.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
-      { icon: 'check', title: 'OneDrive, como debe ser', text: 'Las carpetas de OneDrive ya funcionan del todo: tamaños, búsqueda, orden y comparación. OneDrive aparece en la lista de la izquierda, los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.' },
+      { icon: 'check', title: 'OneDrive de un vistazo', text: 'OneDrive aparece en la lista de la izquierda con una nube. Los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.' },
       { icon: 'heart', title: 'Deshacer con Ctrl+Z', text: 'Ctrl+Z deshace cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.' },
       { icon: 'pointer', title: 'Suelta sobre cualquier carpeta', text: 'Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para moverlo allí. Haz clic con el botón central en una carpeta para abrirla en otra pestaña, y clic derecho en una pestaña para Duplicar pestaña y Cerrar las demás.' },
       { icon: 'pointer', title: 'Atajos del Explorador', text: 'Ctrl+Mayús+N crea una carpeta, Ctrl+D envía a la Papelera y, con un solo panel a la vista, F5 actualiza. Tus costumbres del Explorador funcionan igual. Crear carpetas con una plantilla pasa a Ctrl+Mayús+T y Marcar como hecho a Ctrl+Mayús+D.' },

@@ -26,7 +26,7 @@ public sealed class CloudFilesTests : IDisposable
         var online = _cloud.OnlineOnly("사진.jpg", 5000);
         var local = _cloud.Downloaded("메모.txt", "안녕");
         File.GetAttributes(online).HasFlag(FileAttributes.ReparsePoint).Should().BeTrue();
-        File.GetAttributes(local).HasFlag(FileAttributes.ReparsePoint).Should().BeTrue("내려받은 파일도 재분석 지점이라 링크로 잘못 보였다");
+        File.GetAttributes(local).HasFlag(FileAttributes.ReparsePoint).Should().BeTrue("내려받은 파일도 재분석 지점이라 속성만 보면 링크로 잘못 안다");
         CloudFiles.IsOnlineOnly(online).Should().BeTrue();
         CloudFiles.IsOnlineOnly(local).Should().BeFalse();
         var read = () => File.ReadAllBytes(online);

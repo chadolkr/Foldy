@@ -4,7 +4,8 @@ namespace Foldy.Core.FileSystem;
 
 /// <summary>
 /// OneDrive 같은 Windows 클라우드 파일(Files On-Demand)과 진짜 링크를 구분한다.
-/// OneDrive 폴더의 파일과 폴더는 내려받은 것까지 모두 "재분석 지점"이라, 그 속성만 보면 링크(정션·심볼릭 링크)로 잘못 안다.
+/// OneDrive 폴더의 파일과 폴더는 내려받은 것까지 모두 "재분석 지점"이다. Windows가 보통은 이 표시를 숨겨 주지만
+/// 프로그램에 따라 그대로 보이고, 그때 속성만 보면 링크(정션·심볼릭 링크)로 잘못 안다.
 /// 재분석 지점의 종류(태그)를 목록에서 읽어 가른다. 파일을 열지 않으므로 내려받기가 생기지 않는다.
 /// </summary>
 public static partial class CloudFiles

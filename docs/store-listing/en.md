@@ -90,7 +90,7 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 1.26.0
-• OneDrive folders now work fully: sizes, search, tidying and comparing. OneDrive appears in the left list, online-only files show a small cloud, and Foldy does not download them until you open them.
+• OneDrive appears in the left list with a cloud. Online-only files show a small cloud, and Foldy does not download them until you open them.
 
 1.25.5
 • Cloud drives that could not be expanded in the folder tree now expand. When hidden files are shown, the tree shows hidden folders too.
