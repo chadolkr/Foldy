@@ -73,6 +73,101 @@ public class FolderTreeTests
         FolderTreeViewModel.Same(@"X:\프로젝트\", @"x:\프로젝트").Should().BeTrue();
     }
 
+    [Fact]
+    public async Task Drive_whose_top_folders_are_all_hidden_still_expands()
+    {
+        // 사용자 2026-12-23: 클라우드 드라이브의 화살표가 사라지고 펼쳐지지 않았다. 맨 위 폴더가 모두 숨김이라 트리가 다 뺐다
+        var fake = new ScriptedProvider(Hidden("My files"), Hidden("Shared files"), Hidden("System Volume Information"), Hidden(".foldy"));
+        var root = Drive(fake);
+        await root.EnsureLoadedAsync();
+        root.Children.Select(c => c.Name).Should().Equal("My files", "Shared files");
+    }
+
+    [Fact]
+    public async Task Hidden_folders_follow_the_show_hidden_setting_and_keep_expanded_branches()
+    {
+        var show = false;
+        var fake = new ScriptedProvider(Plain("b"), Hidden("a"));
+        var tree = new FolderTreeViewModel(fake, [new DriveItem(@"X:\", DriveKind.Fixed)], () => show);
+        var root = tree.Roots.Single(r => r.Path == @"X:\");
+        await root.EnsureLoadedAsync();
+        root.Children.Select(c => c.Name).Should().Equal("b");
+        var b = root.Children[0];
+
+        show = true;
+        await tree.RefreshAsync();
+        root.Children.Select(c => c.Name).Should().Equal("a", "b");
+        root.Children[1].Should().BeSameAs(b);
+
+        show = false;
+        root.Children[0].IsSelected = true;
+        await tree.RefreshAsync();
+        root.Children.Select(c => c.Name).Should().Equal(["a", "b"], "지금 보는 폴더는 빼지 않는다");
+
+        root.Children[0].IsSelected = false;
+        await tree.RefreshAsync();
+        root.Children.Select(c => c.Name).Should().Equal("b");
+    }
+
+    [Fact]
+    public async Task Folder_that_could_not_be_read_keeps_its_arrow_and_reads_again_when_expanded()
+    {
+        var fake = new ScriptedProvider(Plain("a")) { Fail = true };
+        var root = Drive(fake);
+        await root.EnsureLoadedAsync();
+        root.IsExpanded.Should().BeFalse();
+        root.Children.Should().ContainSingle("화살표가 남아 있어야 다시 펼칠 수 있다").Which.Path.Should().BeEmpty();
+
+        fake.Fail = false;
+        root.IsExpanded = true;
+        await root.EnsureLoadedAsync();
+        root.Children.Select(c => c.Name).Should().Equal("a");
+        root.IsExpanded.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Drive_that_looked_empty_is_read_again()
+    {
+        var fake = new ScriptedProvider();
+        var root = Drive(fake);
+        await root.EnsureLoadedAsync();
+        root.Children.Should().ContainSingle();
+
+        fake.Entries = [Plain("a")];
+        await root.EnsureLoadedAsync();
+        root.Children.Select(c => c.Name).Should().Equal("a");
+    }
+
+    private static FolderNode Drive(IFileSystemProvider p) =>
+        new FolderTreeViewModel(p, [new DriveItem(@"X:\", DriveKind.Network)]).Roots.Single(r => r.Path == @"X:\");
+
+    private static (string, FileAttributes) Plain(string name) => (name, FileAttributes.Directory);
+
+    private static (string, FileAttributes) Hidden(string name) => (name, FileAttributes.Directory | FileAttributes.Hidden);
+
+    /// <summary>맨 위 폴더만 있는 드라이브. 하위 폴더는 비어 있다.</summary>
+    private sealed class ScriptedProvider(params (string Name, FileAttributes Attributes)[] entries) : IFileSystemProvider
+    {
+        public (string Name, FileAttributes Attributes)[] Entries { get; set; } = entries;
+
+        public bool Fail { get; set; }
+
+        public ProviderId Id => ProviderId.Local;
+
+        public async IAsyncEnumerable<IReadOnlyList<FsEntry>> ListBatchedAsync(FsPath path, [EnumeratorCancellation] CancellationToken ct)
+        {
+            await Task.Yield();
+            if (Fail)
+            {
+                throw new IOException("응답 없음");
+            }
+
+            yield return path.Value.Length > 3
+                ? []
+                : [.. Entries.Select(e => new FsEntry(e.Name, FsPath.Local(path.Value + e.Name), FsKind.Folder, 0, null, default, default, e.Attributes, null))];
+        }
+    }
+
     private sealed class LocalTreeProvider : IFileSystemProvider
     {
         private static readonly Dictionary<string, string[]> Dirs = new(StringComparer.OrdinalIgnoreCase)

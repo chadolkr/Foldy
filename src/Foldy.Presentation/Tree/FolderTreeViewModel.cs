@@ -11,7 +11,9 @@ public sealed partial class FolderNode : ObservableObject
 {
     private static readonly FolderNode Placeholder = new(null!, "…", "", isPlaceholder: true);
     private readonly IFileSystemProvider? _provider;
+    private readonly Func<bool> _showHidden;
     private bool _loaded;
+    private Task? _loading;
     private CancellationTokenSource? _cts;
 
     [ObservableProperty]
@@ -24,12 +26,25 @@ public sealed partial class FolderNode : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
-    /// <summary>하위 폴더를 아직 안 불러왔으면 불러온다 (이미 불러왔으면 바로 끝).</summary>
-    public Task EnsureLoadedAsync() => _loaded ? Task.CompletedTask : LoadAsync();
+    /// <summary>하위 폴더를 불러왔나. 읽지 못했거나 드라이브가 비어 보였으면 false라, 다시 펼칠 때 다시 읽는다.</summary>
+    public bool IsLoaded => _loaded;
 
-    public FolderNode(IFileSystemProvider? provider, string name, string path, bool isPlaceholder = false, string? glyph = null)
+    /// <summary>하위 폴더를 아직 안 불러왔으면 불러온다 (이미 불러왔으면 바로 끝, 불러오는 중이면 그것을 기다린다).</summary>
+    public Task EnsureLoadedAsync()
+    {
+        if (_loaded)
+        {
+            return Task.CompletedTask;
+        }
+
+        return _loading is { IsCompleted: false } running ? running : _loading = LoadAsync();
+    }
+
+    /// <param name="showHidden">숨김 폴더도 보이나 (설정, 파일 목록과 같은 값). 없으면 숨김 폴더를 뺀다.</param>
+    public FolderNode(IFileSystemProvider? provider, string name, string path, bool isPlaceholder = false, string? glyph = null, Func<bool>? showHidden = null)
     {
         _provider = provider;
+        _showHidden = showHidden ?? (static () => false);
         Name = name;
         Path = path;
         Glyph = glyph ?? "";
@@ -55,11 +70,11 @@ public sealed partial class FolderNode : ObservableObject
     {
         if (value && !_loaded)
         {
-            _ = LoadAsync();
+            _ = EnsureLoadedAsync();
         }
     }
 
-    public async Task LoadAsync()
+    private async Task LoadAsync()
     {
         if (_provider is null || string.IsNullOrEmpty(Path))
         {
@@ -76,27 +91,117 @@ public sealed partial class FolderNode : ObservableObject
             await foreach (var batch in _provider.ListBatchedAsync(at, cts.Token))
             {
                 folders.AddRange(batch.Where(e =>
-                    (e.Kind == FsKind.Folder || (e.Kind == FsKind.Link && (e.Attributes & FileAttributes.Directory) != 0)) &&
-                    (e.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0));
+                    e.Kind == FsKind.Folder || (e.Kind == FsKind.Link && (e.Attributes & FileAttributes.Directory) != 0)));
             }
 
-            folders.Sort((a, b) => Files.NaturalComparer.Instance.Compare(a.Name, b.Name));
-            Children.Clear();
-            foreach (var f in folders)
+            if (cts != _cts)
             {
-                var childPath = Navigation.PathUtil.IsSftp(Path) ? JoinSftp(Path, f.Name) : f.Path.Value;
-                Children.Add(new FolderNode(_provider, f.Name, childPath, glyph: Foldy.Core.Managed.ManagedFolders.IsRoot(childPath) ? ManagedGlyph : null));
+                return; // 더 새로 읽기 시작했다
             }
 
+            var visible = Visible(folders);
+            if (visible.Count == 0 && IsDriveRoot)
+            {
+                NotLoaded(); // 아직 준비되지 않은 드라이브(로그인 전 등)일 수 있다: 화살표를 남겨 다시 펼쳐 볼 수 있게
+                return;
+            }
+
+            visible.Sort((a, b) => Files.NaturalComparer.Instance.Compare(a.Name, b.Name));
+            SetChildren(visible);
             _loaded = true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
-            Children.Clear();
+            if (cts == _cts && !_loaded)
+            {
+                NotLoaded();
+            }
         }
         finally
         {
-            IsLoading = false;
+            if (cts == _cts)
+            {
+                IsLoading = false;
+            }
+        }
+    }
+
+    private bool IsDriveRoot => Path.Length == 3 && Path[1] == ':';
+
+    /// <summary>
+    /// 보일 폴더. 파일 목록과 같은 규칙: 숨김 폴더는 "숨김 파일 보기"를 켰을 때만.
+    /// 맨 위 폴더가 모두 숨김인 드라이브(일부 클라우드 드라이브)는 그 폴더들을 보인다. 빼면 드라이브가 비어 보이고 펼칠 수 없다.
+    /// </summary>
+    private List<FsEntry> Visible(List<FsEntry> folders)
+    {
+        if (_showHidden())
+        {
+            return [.. folders];
+        }
+
+        var visible = folders.Where(e => (e.Attributes & FileAttributes.Hidden) == 0).ToList();
+        return visible.Count == 0 && IsDriveRoot ? [.. folders.Where(e => !IsInternal(e.Name))] : visible;
+    }
+
+    /// <summary>Windows나 Foldy가 드라이브마다 두는 폴더 (사용자 폴더가 아니다).</summary>
+    private static bool IsInternal(string name) =>
+        name.StartsWith('$')
+        || name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("RECYCLER", StringComparison.OrdinalIgnoreCase)
+        || name.Equals(Foldy.Core.History.VersionHistory.FolderName, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>읽지 못했다: 화살표를 되돌려 접어 둔다. 비워 두면 화살표가 사라져 다시 펼칠 수 없다.</summary>
+    private void NotLoaded()
+    {
+        _loaded = false;
+        Children.Clear();
+        Children.Add(Placeholder);
+        IsExpanded = false;
+    }
+
+    /// <summary>하위 폴더를 이 목록으로 맞춘다. 이미 있던 폴더는 그 노드를 그대로 써서 펼친 상태·강조를 지킨다.</summary>
+    private void SetChildren(List<FsEntry> folders)
+    {
+        var wanted = folders.Select(f => (f.Name, Path: Navigation.PathUtil.IsSftp(Path) ? JoinSftp(Path, f.Name) : f.Path.Value)).ToList();
+        var paths = wanted.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
+        for (var i = Children.Count - 1; i >= 0; i--)
+        {
+            // 지금 보는 폴더가 든 가지는 남긴다 (고른 항목을 빼면 트리가 위 폴더를 골라 패널이 옮겨 간다)
+            if (!paths.Contains(Children[i].Path) && !Children[i].HoldsSelection)
+            {
+                Children.RemoveAt(i);
+            }
+        }
+
+        var old = Children.Select(c => c.Path).ToHashSet(StringComparer.Ordinal);
+        var at = 0;
+        foreach (var (name, path) in wanted)
+        {
+            if (old.Contains(path))
+            {
+                at = Math.Max(at, Children.IndexOf(Children.First(c => c.Path == path)) + 1);
+            }
+            else
+            {
+                Children.Insert(at++, new FolderNode(_provider, name, path, glyph: Foldy.Core.Managed.ManagedFolders.IsRoot(path) ? ManagedGlyph : null, showHidden: _showHidden));
+            }
+        }
+    }
+
+    private bool HoldsSelection => Path.Length > 0 && (IsSelected || Children.Any(c => c.HoldsSelection));
+
+    /// <summary>불러온 폴더들을 다시 읽는다 ("숨김 파일 보기"를 바꿨을 때). 펼친 상태는 그대로.</summary>
+    public async Task RefreshAsync()
+    {
+        if (!_loaded)
+        {
+            return; // 펼칠 때 지금 설정으로 읽는다
+        }
+
+        await LoadAsync();
+        foreach (var c in Children.ToList())
+        {
+            await c.RefreshAsync();
         }
     }
 
@@ -113,13 +218,15 @@ public sealed partial class FolderNode : ObservableObject
 public sealed class FolderTreeViewModel
 {
     private readonly IFileSystemProvider _provider;
+    private readonly Func<bool>? _showHidden;
 
-    public FolderTreeViewModel(IFileSystemProvider provider, IEnumerable<DriveItem> drives)
+    public FolderTreeViewModel(IFileSystemProvider provider, IEnumerable<DriveItem> drives, Func<bool>? showHidden = null)
     {
         _provider = provider;
+        _showHidden = showHidden;
         foreach (var f in StandardFolders.All())
         {
-            Roots.Add(new FolderNode(provider, f.Name, f.Path, glyph: f.Glyph));
+            Roots.Add(new FolderNode(provider, f.Name, f.Path, glyph: f.Glyph, showHidden: _showHidden));
         }
 
         SetDrives(drives);
@@ -160,10 +267,10 @@ public sealed class FolderTreeViewModel
         var start = _sftpStart[root];
         if (!string.Equals(start.TrimEnd('/'), root.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
         {
-            nodes.Add(new FolderNode(_provider, Navigation.PathUtil.DisplayName(start), start, glyph: "\uE80F"));
+            nodes.Add(new FolderNode(_provider, Navigation.PathUtil.DisplayName(start), start, glyph: "\uE80F", showHidden: _showHidden));
         }
 
-        nodes.Add(new FolderNode(_provider, server + " (/)", root, glyph: "\uE968"));
+        nodes.Add(new FolderNode(_provider, server + " (/)", root, glyph: "\uE968", showHidden: _showHidden));
         Replace(nodes);
 
         // 접힌 채로 두면 서버에 무엇이 있는지 안 보인다: 처음 연 폴더와 / 를 한 단계 펼친다 (폴더마다 목록 한 번, 느린 서버는 각자 불러오는 중 표시)
@@ -172,6 +279,9 @@ public sealed class FolderTreeViewModel
             n.IsExpanded = true;
         }
     }
+
+    /// <summary>"숨김 파일 보기"가 바뀌었다: 불러온 폴더를 새 설정으로 다시 읽는다 (SFTP에는 숨김 표시가 없어 그대로).</summary>
+    public Task RefreshAsync() => Task.WhenAll(_local.ToList().Select(n => n.RefreshAsync()));
 
     private void Replace(IEnumerable<FolderNode> nodes)
     {
@@ -214,6 +324,11 @@ public sealed class FolderTreeViewModel
             if (version != _revealVersion)
             {
                 return [];
+            }
+
+            if (!node.IsLoaded)
+            {
+                break; // 읽지 못했다: 접힌 채로 두고, 다시 펼치거나 다시 옮겨 오면 다시 읽는다
             }
 
             node.IsExpanded = true;
@@ -292,7 +407,7 @@ public sealed class FolderTreeViewModel
                 _ => "",
             };
             var keep = old.FirstOrDefault(n => string.Equals(n.Path, d.Root, StringComparison.OrdinalIgnoreCase) && n.Name == d.Display && n.Glyph == glyph);
-            _local.Add(keep ?? new FolderNode(_provider, d.Display, d.Root, glyph: glyph));
+            _local.Add(keep ?? new FolderNode(_provider, d.Display, d.Root, glyph: glyph, showHidden: _showHidden));
         }
 
         if (SftpRoot is null && !Roots.SequenceEqual(_local))
