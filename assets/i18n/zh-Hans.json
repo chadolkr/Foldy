@@ -556,6 +556,7 @@
   "file.file": "文件",
   "file.folder": "文件夹",
   "file.link": "链接",
+  "file.onlineOnly": "此文件仅在线上。打开时会下载。",
   "file.typeExt": "{0} 文件",
   "fm.date": "按日期",
   "fm.date.x": "文件放在 年\\年-月 文件夹中。顶层散落的文件会提醒你放进与修改日期相符的文件夹。",

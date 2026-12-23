@@ -426,7 +426,7 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 
 - **Cuatro botones arriba**: Buscar cualquier cosa, Liberar espacio, Ordenar Escritorio·Descargas·carpetas, Crear carpetas con una plantilla.
 - **Favoritos**: la chincheta junto al título fija la carpeta actual.
-- **Carpetas recientes**: Escritorio, Descargas, Documentos, Imágenes y Vídeos siempre arriba, y luego las 5 últimas que abrió. Las carpetas movidas a OneDrive se abren en su sitio real.
+- **Carpetas recientes**: Escritorio, Descargas, Documentos, Imágenes y Vídeos siempre arriba, y luego las 5 últimas que abrió. Las carpetas movidas a OneDrive se abren en su sitio real. Si usas OneDrive, su carpeta también aparece aquí, con una nube. Los archivos que solo están en línea llevan una pequeña nube en el icono y se descargan solo al abrirlos.
 - **Unidades**: nombre, barra de uso (roja por encima del 90 %), espacio libre y si está lista para buscar.
 - **Herramientas** en cuatro grupos: Buscar · Ordenar · Proteger · Conectar.
 - **Papelera**, y abajo del todo Ajustes (**Ctrl+,**), Ayuda (**F1**) y Más (⋯).

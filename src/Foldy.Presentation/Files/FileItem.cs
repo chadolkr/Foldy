@@ -21,6 +21,9 @@ public sealed class FileItem(FsEntry entry, Func<FsEntry, string>? typeName = nu
     // 탐색기처럼 숨김(Hidden)만 숨긴다. System만 있는 폴더(예: 회사 보안 드라이브의 루트 폴더)는 보인다.
     public bool IsHidden => (Entry.Attributes & FileAttributes.Hidden) != 0;
 
+    /// <summary>온라인에만 있는 파일 (OneDrive "온라인 전용"). 목록에서 구름으로 표시한다.</summary>
+    public bool IsOnlineOnly => !IsFolder && Entry.Path.Provider == ProviderId.Local && CloudFiles.IsOnlineOnly(Entry.Attributes);
+
     public string Extension => IsFolder ? "" : System.IO.Path.GetExtension(Entry.Name);
 
     /// <summary>폴더의 하위 전체 크기 (색인 서비스가 있을 때만, 나중에 채워진다).</summary>

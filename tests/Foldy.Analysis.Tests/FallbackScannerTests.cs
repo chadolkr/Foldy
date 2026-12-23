@@ -54,6 +54,19 @@ public class FallbackScannerTests
     }
 
     [Fact]
+    public async Task Online_only_files_take_no_space_on_this_pc()
+    {
+        using var tree = new TempDir();
+        using var outDir = new TempDir();
+        tree.File("here.bin", 1 << 20);
+        tree.File("cloud.bin", 1 << 20);
+        File.SetAttributes(Path.Combine(tree.Path, "cloud.bin"), FileAttributes.Offline);
+        var (path, _) = await FallbackScanner.ScanAsync(tree.Path, outDir.Path, CleanupRules.Default, null, Ct);
+        using var db = AnalysisDb.Open(path);
+        db.Folder(db.RootId)!.Alloc.Should().Be(1 << 20);
+    }
+
+    [Fact]
     public async Task Second_scan_keeps_previous_for_growth_and_cancel_leaves_nothing()
     {
         using var tree = new TempDir();

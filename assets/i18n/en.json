@@ -556,6 +556,7 @@
   "file.file": "File",
   "file.folder": "File folder",
   "file.link": "Link",
+  "file.onlineOnly": "This file is online only. Opening it downloads it.",
   "file.typeExt": "{0} file",
   "fm.date": "By date",
   "fm.date.x": "Files go in year\\year-month folders. I'll suggest putting loose files at the top into the folder for their modified date.",

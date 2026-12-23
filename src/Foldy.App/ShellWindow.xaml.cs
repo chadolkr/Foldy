@@ -84,7 +84,7 @@ public partial class ShellWindow : Window, IPaneHost
             RightPane.RefreshManaged();
         });
         _queues = new DriveQueueRegistry(nativeIo: new NativeIoCancel(Foldy.Platform.SystemInfo.Drives.CurrentNativeThreadId, id => Foldy.Platform.SystemInfo.Drives.CancelSynchronousIo(id)));
-        _provider = new LocalProvider(_queues);
+        _provider = new LocalProvider(_queues) { IsSlow = DriveSpeedTracker.Shared.IsSlow };
         _drives = new DriveService(_queues);
         var ui = new WpfDispatcher(Dispatcher);
         _sftp = new SftpSessions();

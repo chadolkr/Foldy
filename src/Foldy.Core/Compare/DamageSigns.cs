@@ -1,3 +1,5 @@
+using Foldy.Core.FileSystem;
+
 namespace Foldy.Core.Compare;
 
 /// <param name="Broken">내용이 그 형식이 아니게 된 파일 수 (반대쪽 것은 멀쩡함).</param>
@@ -126,6 +128,11 @@ public static class DamageSigns
 
     private static byte[]? Head(string path)
     {
+        if (CloudFiles.IsOnlineOnly(path))
+        {
+            return null; // 온라인에만 있는 파일을 보느라 내려받지 않는다
+        }
+
         try
         {
             using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);

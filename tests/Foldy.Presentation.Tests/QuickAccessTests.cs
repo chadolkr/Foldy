@@ -171,9 +171,26 @@ public class StandardFolderTests
             [KnownFolder.Pictures] = @"C:\Users\me\OneDrive\Documents\", // 옛 PC: 사진 = 문서
             [KnownFolder.Videos] = @"C:\Users\me\Videos",
         };
-        var all = StandardFolders.All(k => paths[k], p => !p.EndsWith("Videos", StringComparison.Ordinal));
+        var all = StandardFolders.All(k => paths[k], p => !p.EndsWith("Videos", StringComparison.Ordinal), oneDrive: []);
         all.Select(f => f.Path).Should().Equal(@"C:\Users\me\OneDrive\Desktop", @"D:\Downloads", @"C:\Users\me\OneDrive\Documents");
         all.Select(f => f.Glyph).Should().OnlyHaveUniqueItems("폴더마다 다른 그림");
+    }
+
+    [Fact]
+    public void OneDrive_folders_come_last_with_a_cloud()
+    {
+        var all = StandardFolders.All(k => k == KnownFolder.Desktop ? @"C:\Users\me\Desktop" : null, _ => true, [@"C:\Users\me\OneDrive", @"C:\Users\me\OneDrive - 회사"]);
+        all.Select(f => f.Name).Should().Equal(StandardFolders.Name(KnownFolder.Desktop), "OneDrive", "OneDrive - 회사");
+        all.Skip(1).Should().OnlyContain(f => f.Glyph == StandardFolders.CloudGlyph);
+    }
+
+    [Fact]
+    public void Online_only_is_shown_for_files_only()
+    {
+        static bool Online(FsKind kind, FileAttributes a) => new Foldy.Presentation.Files.FileItem(new FsEntry("a", FsPath.Local(@"C:\a"), kind, 1, null, default, default, a, null)).IsOnlineOnly;
+        Online(FsKind.File, (FileAttributes)0x40_0000 | FileAttributes.Offline).Should().BeTrue();
+        Online(FsKind.File, FileAttributes.Archive).Should().BeFalse();
+        Online(FsKind.Folder, FileAttributes.Offline).Should().BeFalse();
     }
 
     [Fact]

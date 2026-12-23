@@ -556,6 +556,7 @@
   "file.file": "Archivo",
   "file.folder": "Carpeta de archivos",
   "file.link": "Vínculo",
+  "file.onlineOnly": "Este archivo solo está en línea. Al abrirlo se descarga.",
   "file.typeExt": "Archivo {0}",
   "fm.date": "Por fecha",
   "fm.date.x": "Los archivos van en carpetas año\\año-mes. Te propondré meter los archivos sueltos de arriba en la carpeta de su fecha de modificación.",

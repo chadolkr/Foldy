@@ -426,7 +426,7 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 
 - **Four buttons at the top**: Find anything, Free up space, Tidy Desktop·Downloads·folders, Make folders from a template.
 - **Favorites**: the pin button next to the title pins the current folder.
-- **Recent folders**: Desktop, Downloads, Documents, Pictures and Videos are always at the top, then the 5 folders you opened last. Folders moved to OneDrive open at their real place.
+- **Recent folders**: Desktop, Downloads, Documents, Pictures and Videos are always at the top, then the 5 folders you opened last. Folders moved to OneDrive open at their real place. If you use OneDrive, its folder appears here too, with a cloud. Online-only files have a small cloud on their icon and are downloaded only when you open them.
 - **Drives**: name, usage bar (red above 90%), free space, and whether it's ready to find.
 - **Tools** in four groups: Find · Tidy · Protect · Connect.
 - **Recycle Bin**, and at the very bottom Settings (**Ctrl+,**), Help (**F1**) and More (⋯).

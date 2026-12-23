@@ -10,7 +10,7 @@ public static class StandardFolders
     /// 이 PC에 있는 기본 폴더(Windows 11 탐색기 홈과 같은 순서). 위치는 Known Folder로 물어서 OneDrive로 옮긴 경우도 맞다.
     /// 없는 폴더(지웠거나 회사 PC에서 막음)는 빼고, 두 폴더가 같은 자리(옛 PC에서 사진=문서 등)면 앞의 것만.
     /// </summary>
-    public static IReadOnlyList<StandardFolder> All(Func<KnownFolder, string?>? pathOf = null, Func<string, bool>? exists = null)
+    public static IReadOnlyList<StandardFolder> All(Func<KnownFolder, string?>? pathOf = null, Func<string, bool>? exists = null, IEnumerable<string>? oneDrive = null)
     {
         pathOf ??= KnownFolders.PathOf;
         exists ??= Directory.Exists;
@@ -23,8 +23,20 @@ public static class StandardFolders
             }
         }
 
+        // OneDrive: 탐색기처럼 이름 그대로("OneDrive", "OneDrive - 회사"), 구름 그림으로 (Google Drive 드라이브와 같은 그림)
+        foreach (var p in oneDrive ?? OneDriveFolders.All)
+        {
+            if (!list.Any(f => string.Equals(f.Path.TrimEnd('\\'), p.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)))
+            {
+                list.Add(new StandardFolder(p, Navigation.PathUtil.DisplayName(p), CloudGlyph));
+            }
+        }
+
         return list;
     }
+
+    /// <summary>구름 (Segoe Fluent Icons Cloud).</summary>
+    public const string CloudGlyph = "\uE753";
 
     public static string Name(KnownFolder k) => k switch
     {

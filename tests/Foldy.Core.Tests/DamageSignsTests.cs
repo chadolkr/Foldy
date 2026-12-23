@@ -51,6 +51,21 @@ public sealed class DamageSignsTests : IDisposable
     }
 
     [Fact]
+    public void Online_only_files_are_not_opened()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows 전용");
+        for (var i = 0; i < 3; i++)
+        {
+            Put(Backup, $"{i}.jpg", Jpg, T0);
+            Put(Pc, $"{i}.jpg", Locked, T0.AddDays(1));
+            File.SetAttributes(Path.Combine(Backup, $"{i}.jpg"), FileAttributes.Offline);
+        }
+
+        // 읽었다면 3개가 망가진 것으로 나온다: 온라인에만 있는 쪽은 열지 않으므로 0
+        Check().Broken.Should().Be(0);
+    }
+
+    [Fact]
     public void Many_edited_photos_are_fine()
     {
         for (var i = 0; i < 300; i++)

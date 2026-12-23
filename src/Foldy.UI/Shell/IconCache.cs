@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Foldy.Core.FileSystem;
 using Foldy.Platform.Shell;
 using Foldy.Platform.SystemInfo;
 using Foldy.Presentation.Files;
@@ -24,6 +25,7 @@ public sealed class IconCache
     private readonly ConcurrentDictionary<string, ImageSource?> _byFile = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, byte> _pending = new(StringComparer.OrdinalIgnoreCase);
     private readonly BlockingQueue _queue;
+    private readonly Dictionary<ImageSource, ImageSource> _cloud = [];
     private ImageSource? _folder;
     private ImageSource? _managed;
     private ImageSource? _lock;
@@ -43,6 +45,28 @@ public sealed class IconCache
         {
             return null;
         }
+
+        return item.IsOnlineOnly || (item.IsFolder && OneDriveFolders.IsRoot(item.FullPath)) ? WithCloud(Plain(item)) : Plain(item);
+    }
+
+    /// <summary>왼쪽 아래에 작은 구름을 붙인 아이콘: 온라인에만 있는 파일, OneDrive 폴더. 같은 아이콘은 한 번만 만든다.</summary>
+    private ImageSource? WithCloud(ImageSource? icon)
+    {
+        if (icon is null)
+        {
+            return null;
+        }
+
+        if (!_cloud.TryGetValue(icon, out var img))
+        {
+            _cloud[icon] = img = DrawCloud(icon);
+        }
+
+        return img;
+    }
+
+    private ImageSource? Plain(FileItem item)
+    {
 
         if (item.IsFolder)
         {
@@ -103,6 +127,27 @@ public sealed class IconCache
         }
 
         var bmp = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(dv);
+        bmp.Freeze();
+        return bmp;
+    }
+
+    /// <summary>파란 구름에 흰 테두리: 밝은 화면·어두운 화면 어디서나 보이게. 화면 배율이 커도 또렷하게 크게 그려 둔다.</summary>
+    internal static BitmapSource DrawCloud(ImageSource icon)
+    {
+        const double size = 16;
+        const int scale = 3;
+        var cloud = Geometry.Parse("M2.6,15 A2.3,2.3 0 0 1 2.5,10.4 A3,3 0 0 1 8.1,9.6 A2.7,2.7 0 0 1 8.6,15 Z");
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.DrawImage(icon, new Rect(0, 0, size, size));
+            var edge = new Pen(Brushes.White, 1.6) { LineJoin = PenLineJoin.Round };
+            dc.DrawGeometry(null, edge, cloud);
+            dc.DrawGeometry(new SolidColorBrush(Color.FromRgb(0x0F, 0x6C, 0xBD)), null, cloud);
+        }
+
+        var bmp = new RenderTargetBitmap((int)size * scale, (int)size * scale, 96 * scale, 96 * scale, PixelFormats.Pbgra32);
         bmp.Render(dv);
         bmp.Freeze();
         return bmp;
@@ -178,7 +223,8 @@ public sealed class IconCache
         {
             foreach (var path in _items.GetConsumingEnumerable())
             {
-                var img = Load(ShellInfo.FileIcon(path));
+                // 온라인에만 있는 파일은 아이콘을 꺼내려면 내려받아야 하므로 종류 아이콘을 쓴다
+                var img = Foldy.Platform.Imaging.CloudFileGuard.MustNotReadContent(path) ? null : Load(ShellInfo.FileIcon(path));
                 _owner._byFile[path] = img;
                 _owner._pending.TryRemove(path, out _);
                 if (Interlocked.Exchange(ref _scheduled, 1) == 0)
