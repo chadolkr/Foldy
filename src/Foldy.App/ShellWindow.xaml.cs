@@ -1613,7 +1613,7 @@ public partial class ShellWindow : Window, IPaneHost
         Add("edit.undo", Foldy.Core.Localization.Loc.T("cmd.undo"), () => _ = Shell.UndoAsync(), Key.Z, ModifierKeys.Control);
         Add("folder.fromTemplate", Foldy.Core.Localization.Loc.T("sw.c.fromTemplate"), NewFromTemplate, Key.T, ModifierKeys.Control | ModifierKeys.Shift);
         Add("folder.wizard", Foldy.Core.Localization.Loc.T("sw.c.wizard"), OpenWizard);
-        Add("folder.organize", Foldy.Core.Localization.Loc.T("sw.c.organize"), () => OpenOrganize(Shell.ActivePane.ActiveFolder?.Path));
+        Add("folder.organize", Foldy.Core.Localization.Loc.T("sw.c.organize"), () => TidyFolder(Shell.ActivePane.ActiveFolder?.Path));
         Add("folder.description", Foldy.Core.Localization.Loc.T("sw.c.editDescription"), EditDescription);
         Add("pane.single", Foldy.Core.Localization.Loc.T("cmd.singlePane"), () => ToggleSinglePane(ActiveView));
         Add("view.images", Foldy.Core.Localization.Loc.T("cmd.images"), () => ActiveView.ToggleImages(), Key.I, ModifierKeys.Control | ModifierKeys.Shift);
@@ -1995,42 +1995,78 @@ public partial class ShellWindow : Window, IPaneHost
     /// ① 어디를 정리할까요? (바탕화면 · 다운로드 · 지금 폴더 · 다른 폴더) → 바탕화면·다운로드는 원래의 대화형 정리로 이어지고,
     /// ② 폴더는 "어떻게 나눌까요?" (종류별 · 날짜별 · PARA 네 칸) → ③ 정리 후 모습을 먼저 보여 주는 창(계획을 미리 만들어 둠) → 사용자가 [정리하기]. 되돌리기 가능, 지우는 것 없음.
     /// </summary>
-    private async Task OpenTidyWizardAsync()
+    /// <param name="start">이미 고른 폴더 ([폴더 정리] 단추, 오른쪽 클릭): ①을 건너뛰고 바로 ②부터 묻는다.</param>
+    private async Task OpenTidyWizardAsync(string? start = null)
     {
+        _tidyWindow?.Close(); // 다시 누르면 새로 하나만
         var w = new GuideWindow(Foldy.Core.Localization.Loc.T("sw.tidy.title")) { Owner = this };
+        _tidyWindow = w;
         w.Show();
-        var here = Shell.ActivePane.ActiveFolder?.Path;
-        var canHere = !string.IsNullOrEmpty(here) && !Foldy.Presentation.Navigation.PathUtil.IsSftp(here) && Directory.Exists(here);
-        w.Say(Foldy.Core.Localization.Loc.T("sw.tidy.where"));
-        var choices = new List<(string, string)> { ("desktop", Foldy.Core.Localization.Loc.T("sw.tidy.desktop")), ("downloads", Foldy.Core.Localization.Loc.T("sw.tidy.downloads")) };
-        if (canHere)
+        var folder = start;
+        if (folder is null)
         {
-            var name = Path.GetFileName(here!.TrimEnd('\\'));
-            choices.Add(("here", Foldy.Core.Localization.Loc.F("sw.tidy.here", (name.Length > 0 ? name : here))));
+            var here = Shell.ActivePane.ActiveFolder?.Path;
+            var canHere = !string.IsNullOrEmpty(here) && !Foldy.Presentation.Navigation.PathUtil.IsSftp(here) && Directory.Exists(here);
+            w.Say(Foldy.Core.Localization.Loc.T("sw.tidy.where"));
+            var choices = new List<(string, string)> { ("desktop", Foldy.Core.Localization.Loc.T("sw.tidy.desktop")), ("downloads", Foldy.Core.Localization.Loc.T("sw.tidy.downloads")) };
+            if (canHere)
+            {
+                var name = Path.GetFileName(here!.TrimEnd('\\'));
+                choices.Add(("here", Foldy.Core.Localization.Loc.F("sw.tidy.here", (name.Length > 0 ? name : here))));
+            }
+
+            choices.Add(("pick", Foldy.Core.Localization.Loc.T("sw.tidy.other")));
+            switch (await w.AskAsync(null, [.. choices]))
+            {
+                case "desktop":
+                    w.Close();
+                    OpenDesktopTidy(); // 원래의 대화형 바탕화면 정리 (종류별 보관, 되돌리기)
+                    return;
+                case "downloads":
+                    w.Close();
+                    OpenDownloadsCleanup(null); // 원래의 대화형 다운로드 정리 (종류마다 하나씩 물어봄)
+                    return;
+                case "here":
+                    folder = here;
+                    break;
+                case "pick":
+                    folder = PickTidyFolder(w, canHere ? here : null);
+                    break;
+                default:
+                    return;
+            }
         }
 
-        choices.Add(("pick", Foldy.Core.Localization.Loc.T("sw.tidy.other")));
-        var where = await w.AskAsync(null, [.. choices]);
-        string? folder = null;
-        switch (where)
+        // 정리하지 않는 폴더(Windows·데이터베이스·프로젝트)면 방식을 고르기 전에 알린다 (원칙: 제한은 미리)
+        while (!string.IsNullOrEmpty(folder) && await TidyBlockedAsync(folder) is { } reason)
         {
-            case "desktop":
+            if (w.IsClosed)
+            {
+                return;
+            }
+
+            var project = reason == Foldy.Core.Organize.OrganizeScanner.ProjectRootReason;
+            var next = await w.AskAsync(reason, project
+                ? [("pick", Foldy.Core.Localization.Loc.T("sw.tidy.other")), ("anyway", Foldy.Core.Localization.Loc.T("sw.tidy.anyway"))]
+                : [("pick", Foldy.Core.Localization.Loc.T("sw.tidy.other"))]);
+            if (next == GuideWindow.ClosedChoice)
+            {
+                return;
+            }
+
+            if (next == "anyway")
+            {
                 w.Close();
-                OpenDesktopTidy(); // 원래의 대화형 바탕화면 정리 (종류별 보관, 되돌리기)
+                OpenOrganize(folder); // 정리 창에 프로젝트 폴더를 그래도 정리하는 확인 칸이 있다
                 return;
-            case "downloads":
-                w.Close();
-                OpenDownloadsCleanup(null); // 원래의 대화형 다운로드 정리 (종류마다 하나씩 물어봄)
-                return;
-            case "here":
-                folder = here;
-                break;
-            case "pick":
-                var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Foldy.Core.Localization.Loc.T("sw.tidy.pick"), InitialDirectory = canHere ? here! : "" };
-                folder = dlg.ShowDialog(w) == true ? dlg.FolderName : null;
-                break;
-            default:
-                return;
+            }
+
+            folder = PickTidyFolder(w, null);
+        }
+
+        if (w.IsClosed)
+        {
+            return;
         }
 
         if (string.IsNullOrEmpty(folder))
@@ -2039,11 +2075,40 @@ public partial class ShellWindow : Window, IPaneHost
             return;
         }
 
-        var how = await w.AskAsync(Foldy.Core.Localization.Loc.F("sw.tidy.how", folder),
-            ("type", Foldy.Core.Localization.Loc.T("sw.tidy.byType")), ("date", Foldy.Core.Localization.Loc.T("sw.tidy.byDate")), ("para", Foldy.Core.Localization.Loc.T("sw.tidy.para")));
-        if (how == GuideWindow.ClosedChoice)
+        if (start is not null)
         {
-            return;
+            w.Say(Foldy.Core.Localization.Loc.T("sw.tidy.safe"));
+        }
+
+        // 바탕화면·다운로드는 그 폴더만의 정리를 맨 앞에 함께 보여 준다
+        var ways = new List<(string, string)>();
+        if (SameFolder(folder, CleanupPaths.Downloads()))
+        {
+            ways.Add(("downloads", Foldy.Core.Localization.Loc.T("sw.tidy.junk")));
+        }
+        else if (SameFolder(folder, CleanupPaths.Desktop))
+        {
+            ways.Add(("desktop", Foldy.Core.Localization.Loc.T("sw.tidy.keepOld")));
+        }
+
+        ways.AddRange([("type", Foldy.Core.Localization.Loc.T("sw.tidy.byType")), ("date", Foldy.Core.Localization.Loc.T("sw.tidy.byDate")), ("para", Foldy.Core.Localization.Loc.T("sw.tidy.para")), ("more", Foldy.Core.Localization.Loc.T("sw.tidy.more"))]);
+        var how = await w.AskAsync(Foldy.Core.Localization.Loc.F("sw.tidy.how", folder), [.. ways]);
+        switch (how)
+        {
+            case GuideWindow.ClosedChoice:
+                return;
+            case "downloads":
+                w.Close();
+                OpenDownloadsCleanup(null);
+                return;
+            case "desktop":
+                w.Close();
+                OpenDesktopTidy();
+                return;
+            case "more":
+                w.Close();
+                OpenOrganize(folder); // 폴더 틀 19가지와 내가 만든 규칙까지 고르는 정리 창
+                return;
         }
 
         w.Say(Foldy.Core.Localization.Loc.T("sw.tidy.preview"));
@@ -2068,6 +2133,41 @@ public partial class ShellWindow : Window, IPaneHost
         }
 
         ShowOrganizeDialog(org, folder);
+    }
+
+    private GuideWindow? _tidyWindow;
+
+    private static bool SameFolder(string a, string? b) => b is not null && string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+    private static string? PickTidyFolder(Window owner, string? initial)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = Foldy.Core.Localization.Loc.T("sw.tidy.pick"), InitialDirectory = initial ?? "" };
+        return dlg.ShowDialog(owner) == true ? dlg.FolderName : null;
+    }
+
+    /// <summary>정리하면 안 되는 폴더면 이유 (디스크를 읽으므로 뒤에서). 확인하지 못하면 null: 계획을 만들 때 한 번 더 본다.</summary>
+    private static Task<string?> TidyBlockedAsync(string folder) => Task.Run(() =>
+    {
+        try
+        {
+            return Foldy.Core.Organize.OrganizeScanner.CheckRoot(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    });
+
+    /// <summary>폴더 하나 정리하기: [폴더 정리] 단추, 정리하기 메뉴, 오른쪽 클릭이 모두 여기로 온다 (같은 이름은 같은 일).</summary>
+    public void TidyFolder(string? folder)
+    {
+        if (string.IsNullOrEmpty(folder) || Foldy.Presentation.Navigation.PathUtil.IsSftp(folder))
+        {
+            Shell.Hint(Foldy.Core.Localization.Loc.T("sw.tidy.need"));
+            return;
+        }
+
+        _ = OpenTidyWizardAsync(folder);
     }
 
     private void OpenOrganize(string? folder)
@@ -2518,8 +2618,6 @@ public partial class ShellWindow : Window, IPaneHost
     private void OnMenuTemplate(object sender, RoutedEventArgs e) => NewFromTemplate();
 
     private void OnMenuWizard(object sender, RoutedEventArgs e) => OpenWizard();
-
-    private void OnMenuOrganize(object sender, RoutedEventArgs e) => OpenOrganize(Shell.ActivePane.ActiveFolder?.Path);
 
     private void OnMenuDescription(object sender, RoutedEventArgs e) => EditDescription();
 
@@ -3302,6 +3400,15 @@ public partial class ShellWindow : Window, IPaneHost
 
     private void OnFnNewFolder(object sender, RoutedEventArgs e) => NewFolder();
 
+    private void OnFnTidy(object sender, RoutedEventArgs e) => RunCommand("folder.organize");
+
+    /// <summary>좁은 화면에서는 가장 긴 단축키 글(Ctrl+Shift+F5)을 줄여 단추 글이 잘리지 않게 한다 (단축키는 말풍선에 있다).</summary>
+    private void OnFnBarSize(object sender, SizeChangedEventArgs e)
+    {
+        FnCopyKey.Text = e.NewSize.Width < 960 ? "" : "Ctrl+Shift+F5 ";
+        System.Windows.Automation.AutomationProperties.SetName(FnCopy, "Ctrl+Shift+F5 " + Foldy.Core.Localization.Loc.T("shell.fn.copy"));
+    }
+
     private void OnFnDelete(object sender, RoutedEventArgs e) => _ = Shell.DeleteSelectionAsync(permanent: (Keyboard.Modifiers & ModifierKeys.Shift) != 0);
 
     private void OnFnPalette(object sender, RoutedEventArgs e) => ShowPalette();
@@ -3870,6 +3977,9 @@ public partial class ShellWindow : Window, IPaneHost
                 break;
             case "rebuildable":
                 OpenRebuildable(_cleanupFinding.Target);
+                break;
+            case "tidy":
+                TidyFolder(_cleanupFinding.Target);
                 break;
             case { } t when t.StartsWith("cmd:", StringComparison.Ordinal):
                 RunCommand(t[4..]);

@@ -660,6 +660,12 @@ public partial class ShellWindow
             g.Close();
         });
 
+        // [폴더 정리]를 누르면 처음 보는 창 (1.29.0)
+        await DocSceneAsync("tidy-ways", async () =>
+        {
+            await OpenTidyWizardSceneAsync(DocShotsSandbox.Downloads(r));
+        });
+
         await DocSceneAsync("memo", async () =>
         {
             var note = new Foldy.Core.Vault.LockedNote { Markdown = Foldy.Core.Localization.Loc.T("demo.lockedNote") };
@@ -931,7 +937,7 @@ public partial class ShellWindow
 
         await DocSceneAsync("discover-menus", async () =>
         {
-            foreach (var (key, shot) in new[] { ("side.group.connect", "discover-menu-connect"), ("side.group.protect", "discover-menu-protect") })
+            foreach (var (key, shot) in new[] { ("side.group.connect", "discover-menu-connect"), ("side.group.protect", "discover-menu-protect"), ("side.group.tidy", "tidy-menu") })
             {
                 var name = Foldy.Core.Localization.Loc.T(key);
                 var b = DocFind<Button>(Sidebar).FirstOrDefault(x => x.ContextMenu is not null && System.Windows.Automation.AutomationProperties.GetName(x) == name)
@@ -953,6 +959,17 @@ public partial class ShellWindow
                 await DocSettleAsync(300);
             }
         });
+    }
+
+    private async Task OpenTidyWizardSceneAsync(string folder)
+    {
+        TidyFolder(folder);
+        await DocSettleAsync(1200);
+        if (_tidyWindow is { IsClosed: false } g)
+        {
+            await DocShotDialogAsync("tidy-ways", g, 500);
+            g.Close();
+        }
     }
 
     /// <summary>요소를 품은 단추.</summary>

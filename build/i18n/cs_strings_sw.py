@@ -174,7 +174,7 @@ SW = [
     ('sw.jobs.running', '작업 {0}개 진행 중', '{0} jobs running', '{0} tareas en curso', 'ジョブ {0} 件を実行中', '{0} 个任务进行中'),
     ('sw.tag.toggle', "'{0}' 표시 켜기/끄기 (고른 파일)", "Toggle '{0}' mark (selected files)", "Marcar o desmarcar '{0}' (archivos seleccionados)", '「{0}」マークの切り替え (選んだファイル)', '切换“{0}”标记（所选文件）'),
     ('sw.tidy.here', '지금 보는 폴더 ({0})', "The folder you're viewing ({0})", 'La carpeta que estás viendo ({0})', 'いま見ているフォルダー ({0})', '当前查看的文件夹（{0}）'),
-    ('sw.tidy.how', '{0}을(를) 어떻게 나눌까요?', 'How should I sort {0}?', '¿Cómo ordeno {0}?', '{0} をどう分けますか?', '要如何整理 {0}？'),
+    ('sw.tidy.how', '{0}을(를) 어떻게 정리할까요?', 'How should I sort {0}?', '¿Cómo ordeno {0}?', '{0} をどう分けますか?', '要如何整理 {0}？'),
     ('sw.upd.userProxy', '{0}\n회사 인터넷 설정(프록시)으로 해 봤어요: {1}', '{0}\nUser proxy route: {1}', '{0}\nRuta con proxy de usuario: {1}', '{0}\nユーザー プロキシ経由: {1}', '{0}\n用户代理途径：{1}'),
     ('sw.upd.latest', '최신 버전이에요 ({0}). 새 버전이 나오면 알려 드릴게요', "You're up to date ({0}). I'll let you know when a new version comes out", 'Tienes la última versión ({0}). Te avisaré cuando haya una nueva', '最新版です ({0})。新しいバージョンが出たらお知らせします', '已是最新版本（{0}）。有新版本时会通知你'),
     ('sw.upd.checkFailed', '업데이트를 확인하지 못했어요: {0}', "Couldn't check for updates: {0}", 'No se pudo buscar actualizaciones: {0}', '更新を確認できませんでした: {0}', '无法检查更新：{0}'),

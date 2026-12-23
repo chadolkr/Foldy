@@ -93,7 +93,7 @@ SHELL = [
     ("shell.fn.rename", "이름 바꾸기", "Rename", "Cambiar nombre", "名前の変更", "重命名"),
     ("shell.fn.preview.tip", "미리보기 창", "Preview pane", "Panel de vista previa", "プレビュー画面", "预览窗格"),
     ("shell.fn.preview", "미리보기", "Preview", "Vista previa", "プレビュー", "预览"),
-    ("shell.fn.copy.tip", '반대쪽 창으로 복사', 'Copy to the other side', 'Copiar al otro lado', "反対側へコピー", "复制到另一窗格"),
+    ("shell.fn.copy.tip", '반대쪽 창으로 복사 (Ctrl+Shift+F5)', 'Copy to the other side (Ctrl+Shift+F5)', 'Copiar al otro lado (Ctrl+Shift+F5)', "反対側へコピー (Ctrl+Shift+F5)", "复制到另一窗格 (Ctrl+Shift+F5)"),
     ("shell.fn.copy", "복사", "Copy", "Copiar", "コピー", "复制"),
     ("shell.fn.move.tip", '반대쪽 창으로 옮기기', 'Move to the other side', 'Mover al otro lado', "反対側へ移動", "移动到另一窗格"),
     ("shell.fn.move", "이동", "Move", "Mover", "移動", "移动"),

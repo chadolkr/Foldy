@@ -44,6 +44,9 @@ public interface IPaneHost
     /// <summary>폴더를 금고에 넣기 (대화 창).</summary>
     void PutInVault(string folder);
 
+    /// <summary>"이 폴더 정리하기" (대화 창).</summary>
+    void TidyFolder(string? folder);
+
     /// <summary>"이 폴더 관리 방식 정하기" (대화 창).</summary>
     void ManageFolder(string folder);
 

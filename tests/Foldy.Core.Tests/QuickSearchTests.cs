@@ -284,6 +284,30 @@ public sealed class DiscoveryHintsTests
         Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"\\server\share\사진", Files(40, 0), null, false, Img, out _));
         Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick("sftp://host/home/사진", Files(40, 0), null, false, Img, out _));
     }
+
+    /// <summary>문서·사진·압축이 섞인 폴더 (사용자 2026-12-23: 폴더 정리가 메뉴에 숨어 있다).</summary>
+    private static List<(string, bool)> Mixed(int each, params string[] extra) =>
+    [
+        .. Enumerable.Range(0, each).SelectMany(i => new[] { ($"사진{i}.jpg", false), ($"문서{i}.pdf", false), ($"묶음{i}.zip", false) }),
+        .. extra.Select(e => (e, false)),
+    ];
+
+    [Fact]
+    public void A_messy_folder_suggests_tidying_it()
+    {
+        Assert.Equal(DiscoveryRule.Tidy, DiscoveryHints.Pick(@"D:\받은 것", Mixed(15), null, false, Img, out var n));
+        Assert.Equal(45, n);
+        Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"D:\받은 것", Mixed(5), null, false, Img, out _));
+    }
+
+    [Theory]
+    [InlineData(@"D:\받은 것", "package.json")] // 개발 프로젝트
+    [InlineData(@"D:\받은 것", "Foldy.sln")]
+    [InlineData(@"D:\받은 것", ".foldy.md")] // 이미 관리 방식을 정함
+    [InlineData(@"D:\oradata\orcl", "a.txt")] // 데이터베이스
+    [InlineData(@"D:\", "a.txt")] // 드라이브 맨 위
+    public void Folders_that_should_be_left_alone_get_no_tidy_suggestion(string folder, string extra) =>
+        Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(folder, Mixed(15, extra), null, false, Img, out _));
 }
 
 /// <summary>
