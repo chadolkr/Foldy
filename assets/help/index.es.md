@@ -216,6 +216,8 @@ Al borrar una carpeta con más de 5.000 archivos, Foldy pregunta antes. Lo norma
 
 ## Ordenar el Escritorio y Descargas
 
+**Para ordenar la carpeta que está viendo**, pulse **[Ordenar carpeta]** en la fila de botones de abajo, o haga clic derecho en una carpeta y elija **Ordenar esta carpeta…**. Elija una forma, por ejemplo por tipo o por fecha, y primero verá el resultado.
+
 Pulse **Ordenar Escritorio, Descargas, carpetas** en el menú izquierdo y Foldy pregunta paso a paso, como quien ordena una habitación. Primero muestra lo que encontró y qué pasará, y luego usted elige **[Ordenar así] [Ver detalles] [Más tarde]**.
 
 No tira nada por su cuenta. Le dice dónde dejó cada cosa, y **[Deshacer]** lo devuelve todo a su sitio.

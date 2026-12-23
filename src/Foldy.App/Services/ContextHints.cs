@@ -52,7 +52,7 @@ public static class ContextHints
 
         // 기능 찾기 (2026-11-22): 처음 쓰는 사람이 모르기 쉬운 기능을 맞는 순간에 한 번만
         var rule = Foldy.Core.QuickSearch.DiscoveryHints.Pick(folder, list.Select(i => (i.Name, i.IsFolder)).ToList(), otherFolder, imagesOn,
-            Foldy.Platform.Imaging.ImageFormats.IsImage, out var images);
+            Foldy.Platform.Imaging.ImageFormats.IsImage, out var count);
         ContextHint? MakeOnce(string name, string text, string button, string tool, string target)
         {
             var key = "once|" + name;
@@ -65,8 +65,10 @@ public static class ContextHints
                 Foldy.Core.Localization.Loc.T("hint.compare.btn"), "cmd:compare.panes", folder),
             Foldy.Core.QuickSearch.DiscoveryRule.Rebuildable => MakeOnce("rebuildable", Foldy.Core.Localization.Loc.T("hint.rebuildable"),
                 Foldy.Core.Localization.Loc.T("hint.rebuildable.btn"), "rebuildable", folder),
-            Foldy.Core.QuickSearch.DiscoveryRule.Images => MakeOnce("images", Foldy.Core.Localization.Loc.F("hint.images", images),
+            Foldy.Core.QuickSearch.DiscoveryRule.Images => MakeOnce("images", Foldy.Core.Localization.Loc.F("hint.images", count),
                 Foldy.Core.Localization.Loc.T("hint.images.btn"), "cmd:view.images", folder),
+            Foldy.Core.QuickSearch.DiscoveryRule.Tidy => MakeOnce("tidy", Foldy.Core.Localization.Loc.F("hint.tidy", count),
+                Foldy.Core.Localization.Loc.T("hint.tidy.btn"), "tidy", folder),
             _ => null,
         };
     }

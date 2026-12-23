@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:Foldy.UI.Localization;assembly=Foldy.UI"
         xmlns:views="clr-namespace:Foldy.UI.Views;assembly=Foldy.UI"
+        xmlns:fc="clr-namespace:Foldy.UI.Controls;assembly=Foldy.UI"
         xmlns:mascot="clr-namespace:Foldy.UI.Mascot;assembly=Foldy.UI"
         xmlns:jobs="clr-namespace:Foldy.Presentation.Jobs;assembly=Foldy.Presentation"
         xmlns:sb="clr-namespace:Foldy.Presentation.Sidebar;assembly=Foldy.Presentation"
@@ -150,7 +151,7 @@
             </Button>
             <Button Style="{DynamicResource Foldy.SideItem}" Tag="cleanup.wizard" Click="OnGroupMenuItem" ToolTip="{loc:T side.tidy.tip}" AutomationProperties.Name="{loc:T side.tidy}">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{StaticResource SideIcon}" Text="&#xE8CB;" />
+                <TextBlock Style="{StaticResource SideIcon}" Text="&#xEA99;" />
                 <TextBlock Style="{StaticResource SideName}" Text="{loc:T side.tidy}" />
               </StackPanel>
             </Button>
@@ -325,18 +326,19 @@
             <Button Style="{DynamicResource Foldy.SideItem}" HorizontalContentAlignment="Stretch" Click="OnSideGroup" ToolTip="{loc:T shell.group.tidy.tip}" AutomationProperties.Name="{loc:T side.group.tidy}">
               <Button.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="{loc:T shell.tidy.template}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" InputGestureText="Ctrl+Shift+T" />
-                  <MenuItem Header="{loc:T shell.tidy.wizard}" Tag="folder.wizard" Click="OnGroupMenuItem" />
-                  <Separator />
+                  <!-- 가장 많이 찾는 것부터: 이 폴더 → 바탕화면·다운로드 (사용자 2026-12-23 "메뉴에 숨어 있어서 활용하기 힘들겠더라") -->
                   <MenuItem Header="{loc:T shell.tidy.organize}" Tag="folder.organize" Click="OnGroupMenuItem" />
-                  <MenuItem Header="{loc:T shell.tidy.markDone}" Tag="tag.done" Click="OnGroupMenuItem" />
-                  <MenuItem Header="{loc:T shell.tidy.markApplied}" Tag="tag.반영 완료" Click="OnGroupMenuItem" />
-                  <MenuItem Header="{loc:T shell.tidy.method}" Tag="folder.manage" Click="OnGroupMenuItem" />
-                  <Separator />
                   <MenuItem Header="{loc:T shell.tidy.desktop}" Tag="cleanup.desktop" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.downloads}" Tag="cleanup.downloads" Click="OnGroupMenuItem" />
-                  <MenuItem Header="{loc:T shell.tidy.logs}" Tag="cleanup.logs" Click="OnGroupMenuItem" />
                   <Separator />
+                  <MenuItem Header="{loc:T shell.tidy.template}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" InputGestureText="Ctrl+Shift+T" />
+                  <MenuItem Header="{loc:T shell.tidy.wizard}" Tag="folder.wizard" Click="OnGroupMenuItem" />
+                  <MenuItem Header="{loc:T shell.tidy.method}" Tag="folder.manage" Click="OnGroupMenuItem" />
+                  <Separator />
+                  <MenuItem Header="{loc:T shell.tidy.markDone}" Tag="tag.done" Click="OnGroupMenuItem" />
+                  <MenuItem Header="{loc:T shell.tidy.markApplied}" Tag="tag.반영 완료" Click="OnGroupMenuItem" />
+                  <Separator />
+                  <MenuItem Header="{loc:T shell.tidy.logs}" Tag="cleanup.logs" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.rebuildable}" Tag="cleanup.rebuildable" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.devcache}" Tag="cleanup.devcache" Click="OnGroupMenuItem" />
                 </ContextMenu>
@@ -345,7 +347,7 @@
                 <!-- › : 누르면 메뉴가 열린다는 표시 (처음 쓰는 사람은 묶음 안에 기능이 있는 줄 모른다, 2026-11-22) -->
                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource SideGroupChevron}" />
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Style="{StaticResource SideIcon}" Text="&#xE8CB;" />
+                  <TextBlock Style="{StaticResource SideIcon}" Text="&#xEA99;" />
                   <TextBlock Style="{StaticResource SideName}" Text="{loc:T side.group.tidy}" />
                 </StackPanel>
               </DockPanel>
@@ -507,7 +509,7 @@
     </Border>
 
     <!-- 기능키 줄 -->
-    <DockPanel Grid.Row="3" Grid.Column="1" Margin="8,0,8,4" x:Name="FnBar" LastChildFill="True">
+    <DockPanel Grid.Row="3" Grid.Column="1" Margin="8,0,8,4" x:Name="FnBar" SizeChanged="OnFnBarSize" LastChildFill="True">
       <DockPanel.Resources>
         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
           <Setter Property="Margin" Value="0,0,6,0" />
@@ -515,15 +517,15 @@
         </Style>
       </DockPanel.Resources>
       <!-- 파일 작업: 두 패널 너비에 고르게 (앱 공통 기능은 왼쪽 사이드바로 옮겼다) -->
-      <UniformGrid Rows="1">
-        <UniformGrid.Resources>
+      <fc:FairRow>
+        <fc:FairRow.Resources>
           <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Margin" Value="0,0,6,0" />
             <Setter Property="Padding" Value="6,3" />
             <Setter Property="MinHeight" Value="32" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
           </Style>
-        </UniformGrid.Resources>
+        </fc:FairRow.Resources>
 
         <Button Click="OnFnRename" ToolTip="{loc:T shell.fn.rename}">
           <TextBlock><Run Text="F2 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.rename}" /></TextBlock>
@@ -531,8 +533,8 @@
         <Button Click="OnFnPreview" ToolTip="{loc:T shell.fn.preview.tip}">
           <TextBlock><Run Text="F3 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.preview}" /></TextBlock>
         </Button>
-        <Button Click="OnFnCopy" ToolTip="{loc:T shell.fn.copy.tip}">
-          <TextBlock><Run Text="Ctrl+Shift+F5 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.copy}" /></TextBlock>
+        <Button x:Name="FnCopy" Click="OnFnCopy" ToolTip="{loc:T shell.fn.copy.tip}">
+          <TextBlock><Run x:Name="FnCopyKey" Text="Ctrl+Shift+F5 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.copy}" /></TextBlock>
         </Button>
         <Button Click="OnFnMove" ToolTip="{loc:T shell.fn.move.tip}">
           <TextBlock><Run Text="F6 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.move}" /></TextBlock>
@@ -540,10 +542,17 @@
         <Button Click="OnFnNewFolder" ToolTip="{loc:T shell.fn.newFolder.tip}">
           <TextBlock><Run Text="F7 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.newFolder}" /></TextBlock>
         </Button>
+        <!-- 지금 보는 폴더 정리: 늘 보이는 자리에 글자와 함께 (사용자 2026-12-23) -->
+        <Button x:Name="FnTidy" Click="OnFnTidy" ToolTip="{loc:T shell.fn.tidy.tip}" AutomationProperties.Name="{loc:T shell.fn.tidy}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEA99;" FontFamily="{DynamicResource Font.Icon}" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+            <TextBlock Text="{loc:T shell.fn.tidy}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
         <Button Click="OnFnDelete" ToolTip="{loc:T shell.fn.delete.tip}">
           <TextBlock><Run Text="Del " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.delete}" /></TextBlock>
         </Button>
-      </UniformGrid>
+      </fc:FairRow>
     </DockPanel>
 
     <!-- 상태바: 메시지는 가운데에 크게, 새 메시지는 잠깐 강조색으로 깜빡인다 -->

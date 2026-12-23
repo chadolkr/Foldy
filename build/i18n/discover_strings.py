@@ -62,4 +62,16 @@ DISCOVER = [
     ("qi.app.reportBug", "버그 신고 오류 알리기 고장", "report bug error broken", "informar de un error fallo no funciona", "バグ報告 エラー 不具合", "报告问题 错误 坏了"),
     ("qi.tag.done", "작업 완료 표시 다 했어 체크", "mark done finished check off", "marcar como hecho terminado", "作業完了 終わった チェック", "标记完成 做完了 打勾"),
     ("qi.terminal.open", "터미널 명령창 cmd 파워셸", "terminal command prompt cmd powershell", "terminal símbolo del sistema cmd powershell", "ターミナル コマンドプロンプト cmd PowerShell", "终端 命令提示符 cmd PowerShell"),
+
+    # 폴더 정리 찾기 쉽게 (사용자 2026-12-23 "폴더 정리기능이 메뉴에 숨어 있어서 활용하기 힘들겠더라")
+    ("shell.fn.tidy", "폴더 정리", "Tidy folder", "Ordenar carpeta", "フォルダー整理", "整理文件夹"),
+    ("shell.fn.tidy.tip", "지금 보는 폴더의 파일을 종류별·날짜별로 정리해요. 정리 후 모습을 먼저 보여 드리고, 되돌릴 수 있어요", "Sort the files in the folder you're viewing by type or date. You see the result first, and you can undo it", "Ordena por tipo o fecha los archivos de la carpeta que estás viendo. Primero ves el resultado y puedes deshacerlo", "いま見ているフォルダーのファイルを種類別・日付別に整理します。整理後の様子を先に見られて、元に戻せます", "按类型或日期整理当前文件夹里的文件。会先展示整理后的样子，也可以撤销"),
+    ("sw.tidy.safe", "아직 아무것도 옮기지 않아요. 방법을 고르면 정리 후 모습을 먼저 보여 드려요. 정리한 뒤에도 되돌릴 수 있어요.", "Nothing moves yet. Pick a way and you'll see the result first. You can still undo it afterwards.", "Todavía no se mueve nada. Elige una forma y primero verás el resultado. Después también podrás deshacerlo.", "まだ何も動かしません。方法を選ぶと、整理後の様子を先にお見せします。整理したあとでも元に戻せます。", "现在还不会移动任何东西。选好方式后会先展示整理后的样子，整理之后也可以撤销。"),
+    ("sw.tidy.more", "다른 방법 고르기…", "Other ways…", "Otras formas…", "ほかの方法…", "其他方式…"),
+    ("sw.tidy.junk", "필요 없는 파일 골라내기 (설치 파일·같은 파일·오래된 파일)", "Pick out files you don't need (installers, duplicates, old files)", "Separar lo que no necesitas (instaladores, duplicados, archivos antiguos)", "いらないファイルを選び出す (インストーラー・同じファイル・古いファイル)", "挑出不需要的文件（安装包、重复文件、旧文件）"),
+    ("sw.tidy.keepOld", "오래 안 쓴 파일만 보관하기", "Put away only files I haven't used lately", "Guardar solo lo que no uso hace tiempo", "しばらく使っていないファイルだけ保管", "只收起很久没用的文件"),
+    ("sw.tidy.anyway", "그래도 살펴보기", "Look anyway", "Ver de todos modos", "それでも見てみる", "仍然查看"),
+    ("sw.tidy.need", "정리할 폴더를 먼저 열어 주세요. 서버(SFTP) 폴더는 정리할 수 없어요", "Open the folder you want to tidy first. Server (SFTP) folders can't be tidied", "Abre primero la carpeta que quieres ordenar. Las carpetas de servidor (SFTP) no se pueden ordenar", "整理するフォルダーを先に開いてください。サーバー (SFTP) のフォルダーは整理できません", "请先打开要整理的文件夹。服务器（SFTP）文件夹无法整理"),
+    ("hint.tidy", "이 폴더에 여러 종류의 파일이 {0:N0}개 섞여 있어요. 종류별로 나눈 모습을 먼저 보여 드릴까요?", "This folder has {0:N0} files of different kinds mixed together. Shall I show you how it would look sorted?", "Esta carpeta tiene {0:N0} archivos de distintos tipos mezclados. ¿Te muestro cómo quedaría ordenada?", "このフォルダーにはいろいろな種類のファイルが {0:N0} 個混ざっています。種類別に分けた様子を先にお見せしましょうか?", "这个文件夹里混放着 {0:N0} 个不同类型的文件。要先看看分类后的样子吗？"),
+    ("hint.tidy.btn", "이 폴더 정리하기", "Tidy this folder", "Ordenar esta carpeta", "このフォルダーを整理", "整理此文件夹"),
 ]

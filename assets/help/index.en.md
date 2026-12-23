@@ -216,6 +216,8 @@ Deleting a folder with more than 5,000 files asks first. The default is the Recy
 
 ## Tidy the Desktop and Downloads
 
+**To tidy the folder you're viewing**, press **[Tidy folder]** in the row of buttons at the bottom, or right-click a folder and choose **Tidy this folder…**. Pick a way, such as by type or by date, and you see the result first.
+
 Click **Tidy Desktop, Downloads, folders** in the left menu and Foldy asks one step at a time, like tidying a room. It first shows what it found and what will happen, then you choose **[Tidy as shown] [Show details] [Later]**.
 
 Nothing is thrown away by itself. Foldy tells you where things went, and **[Undo]** puts everything back.

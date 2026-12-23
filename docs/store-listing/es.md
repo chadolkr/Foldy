@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.29.0
+• Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] en la fila inferior o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
+
 1.28.0
 • Copia de seguridad en un disco externo (menú Proteger): copia solo lo que cambió, conserva también la copia anterior y te recuerda desconectar el disco.
 
@@ -104,9 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.25.5
 • Las unidades en la nube que no se podían desplegar en el árbol de carpetas ya se despliegan. Al mostrar los archivos ocultos, el árbol también muestra las carpetas ocultas.
-
-1.25.4
-• La limpieza de registros nunca comprime, mueve ni elimina registros de bases de datos (como Oracle) ni archivos que no son texto. Lo mismo al ordenar carpetas, escritorio y descargas. El análisis ya no propone borrar copias de Oracle (.dmp).
 
 ## Características del producto (una por línea)
 

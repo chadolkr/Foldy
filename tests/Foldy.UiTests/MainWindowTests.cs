@@ -454,6 +454,45 @@ public sealed partial class MainWindowTests
     }
 
     /// <summary>
+    /// 사용자 2026-12-23 "폴더 정리기능이 메뉴에 숨어 있어서 활용하기 힘들겠더라": 메뉴를 열지 않고
+    /// 아래 단추 줄의 [폴더 정리] → 방법 하나 → 정리 후 모습까지. 아직 아무것도 옮기지 않는다.
+    /// </summary>
+    [Fact]
+    public void Tidy_button_is_always_in_sight_and_leads_to_the_result_preview()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "foldy-tidy-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        var doc = Path.Combine(root, "보고서.txt");
+        File.WriteAllText(doc, "글");
+        File.WriteAllText(Path.Combine(root, "묶음.zip"), "zip");
+        try
+        {
+            using var app = FoldyApp.Start(openPath: root);
+            var button = Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("FnTidy")), TimeSpan.FromSeconds(15), ignoreException: true).Result;
+            button.Should().NotBeNull("[폴더 정리]가 메뉴 밖에 보여야 한다");
+            button!.IsOffscreen.Should().BeFalse();
+            button.AsButton().Invoke();
+            var ask = app.FindWindow("정리 도우미", 15);
+            app.Find("종류별 (문서·사진·영상·압축…)", ask).AsButton().Invoke();
+            var win = app.FindWindow("폴더 정리", 15);
+            Retry.WhileFalse(() => app.Find("정리하기", win, 2).IsEnabled, TimeSpan.FromSeconds(20), ignoreException: true)
+                .Result.Should().BeTrue("방법을 고르면 정리 후 모습이 저절로 만들어져 바로 [정리하기]를 누를 수 있다");
+            File.Exists(doc).Should().BeTrue("미리보기에서는 아무것도 옮기지 않는다");
+            win.Close();
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(root, true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    /// <summary>
     /// 사용자 2026-11-23: 폴더 정리의 같은 파일은 어느 폴더의 파일과 같은지 전체 경로로 보이고, 남길 파일을 고를 수 있다.
     /// </summary>
     [Fact]
@@ -474,6 +513,7 @@ public sealed partial class MainWindowTests
             Retry.WhileNull(
                 () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("이 폴더 정리하기…").And(app.By.ByControlType(ControlType.MenuItem))),
                 TimeSpan.FromSeconds(10), ignoreException: true).Result!.AsMenuItem().Invoke();
+            app.Find("다른 방법 고르기…", app.FindWindow("정리 도우미", 15)).AsButton().Invoke(); // 1.29.0: 어디서 눌러도 대화부터
             var win = app.FindWindow("폴더 정리", 15);
             app.Find("안쪽 폴더까지 정리", win).AsCheckBox().IsChecked = true;
             app.Find("계획 만들기", win).AsButton().Invoke();

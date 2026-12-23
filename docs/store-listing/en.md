@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.29.0
+• Tidying a folder is easier to find: press [Tidy folder] in the bottom row, or right-click and choose "Tidy this folder". Foldy asks how, and shows the result first.
+
 1.28.0
 • Back up to an external drive (Protect menu): copies only what changed, keeps the earlier backup too, and reminds you to unplug the drive.
 
@@ -107,9 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.25.4
 • Log cleanup never compresses, moves or deletes database logs (such as Oracle) or files that aren't text. Folder, desktop and downloads tidying follow the same rule, and Folder analysis no longer suggests deleting Oracle backups (.dmp).
-
-1.25.3
-• Foldy no longer pops up in front by itself while you work in other apps. Fixed the window appearing when Foldy refreshed drive lists in the background on PCs that run as administrator.
 
 ## Product features (one per line)
 

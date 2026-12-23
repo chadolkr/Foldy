@@ -1,3 +1,8 @@
+using Foldy.Core.Descriptions;
+using Foldy.Core.Managed;
+using Foldy.Core.Organize;
+using Foldy.Core.Safety;
+
 namespace Foldy.Core.QuickSearch;
 
 /// <summary>처음 쓰는 사람에게 알맞은 순간에 한 번만 알려 줄 숨은 기능.</summary>
@@ -13,6 +18,9 @@ public enum DiscoveryRule
 
     /// <summary>사진이 대부분인 폴더 → 이미지만 보기.</summary>
     Images,
+
+    /// <summary>여러 종류의 파일이 한곳에 쌓인 폴더 → 폴더 정리 (사용자 2026-12-23).</summary>
+    Tidy,
 }
 
 /// <summary>
@@ -27,9 +35,13 @@ public static class DiscoveryHints
     /// <summary>사진이 파일 중 이 비율 이상일 때만.</summary>
     public const double ImageShare = 0.7;
 
+    /// <summary>"폴더 정리"를 권하는 파일 수와 종류 수.</summary>
+    public const int MinLoose = 40;
+    public const int MinKinds = 3;
+
     /// <summary>
-    /// 지금 폴더에 맞는 제안 하나 (없으면 None). 순서: 두 창 비교 → 지워도 되는 폴더 → 이미지만 보기.
-    /// <paramref name="count"/>는 이미지 수(Images일 때만).
+    /// 지금 폴더에 맞는 제안 하나 (없으면 None). 순서: 두 창 비교 → 지워도 되는 폴더 → 이미지만 보기 → 폴더 정리.
+    /// <paramref name="count"/>는 이미지 수(Images) 또는 파일 수(Tidy).
     /// </summary>
     public static DiscoveryRule Pick(string folder, IReadOnlyCollection<(string Name, bool IsFolder)> items, string? otherFolder,
         bool imagesOn, Func<string, bool> isImage, out int count)
@@ -78,7 +90,35 @@ public static class DiscoveryHints
             }
         }
 
+        if (MessyFiles(folder, items) is var loose and > 0)
+        {
+            count = loose;
+            return DiscoveryRule.Tidy;
+        }
+
         return DiscoveryRule.None;
+    }
+
+    /// <summary>
+    /// 정리를 권할 만큼 쌓인 파일 수, 아니면 0. 프로젝트·데이터베이스·Windows 폴더처럼 정리하지 않는 곳, 이미 관리 방식을 정한 폴더, 드라이브 맨 위는 뺀다.
+    /// 프로그램 폴더를 권하지 않게 코드·설치파일·모르는 종류는 세지 않는다.
+    /// </summary>
+    private static int MessyFiles(string folder, IReadOnlyCollection<(string Name, bool IsFolder)> items)
+    {
+        if (folder.TrimEnd('\\').Length <= 2 || items.Count < MinLoose)
+        {
+            return 0;
+        }
+
+        var groups = items.Where(i => !i.IsFolder).Select(i => FileTypeGroups.GroupOf(i.Name))
+            .Where(g => g is not (FileTypeGroups.Other or FileTypeGroups.Code or FileTypeGroups.Installers)).ToList();
+        return groups.Count >= MinLoose && groups.Distinct().Count() >= MinKinds
+            && !items.Any(i => i.Name.Equals(ManagedFolders.FileName, StringComparison.OrdinalIgnoreCase))
+            && !OrganizeScanner.HasProjectMarker(items.Select(i => i.Name))
+            && !DataFileGuard.InDatabaseFolder(folder) && !items.Any(i => DataFileGuard.IsDatabaseFileName(i.Name))
+            && !FolderDescriptionService.IsSystemFolder(folder)
+            ? groups.Count
+            : 0;
     }
 
     private static bool IsLocal(string p) => p.Length >= 3 && p[1] == ':' && char.IsAsciiLetter(p[0]);

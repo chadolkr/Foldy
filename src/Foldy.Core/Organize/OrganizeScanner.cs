@@ -180,6 +180,10 @@ public static class OrganizeScanner
         return false;
     }
 
+    /// <summary>이미 읽은 이름 목록에 프로젝트 표시가 있는가 (디스크를 더 읽지 않는 한 줄 제안용).</summary>
+    public static bool HasProjectMarker(IEnumerable<string> names) =>
+        names.Any(n => MarkerNames.Contains(n) || MarkerExtensions.Contains(Path.GetExtension(n)));
+
     private static readonly HashSet<string> MarkerNames = new(ProjectMarkers, StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> MarkerExtensions = new(ProjectMarkerExtensions, StringComparer.OrdinalIgnoreCase);
 

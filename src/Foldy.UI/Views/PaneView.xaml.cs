@@ -1333,6 +1333,7 @@ public partial class PaneView : UserControl
         }
         else if (local && target is not null)
         {
+            extra.Add((Foldy.Core.Localization.Loc.T("sw.c.organize"), () => host.TidyFolder(target)));
             extra.Add((Foldy.Core.Localization.Loc.T("sw.c.method"), () => host.ManageFolder(target)));
             if (oneFolder)
             {
