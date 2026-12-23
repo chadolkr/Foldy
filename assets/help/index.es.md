@@ -18,26 +18,56 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 
 **Contenido**
 
-1. [Buscar cualquier cosa](#buscar-cualquier-cosa) · Ctrl+Space
-2. [Copiar y mover](#copiar-y-mover) · dos paneles, Ctrl+Shift+F5·F6
-3. [Ver sin abrir](#ver-sin-abrir) · F3
-4. [Liberar espacio](#liberar-espacio) · análisis de carpetas
-5. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
-6. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+T
-7. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
-8. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
-9. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
-10. [Conectar con la IA](#conectar-con-la-ia)
-11. [Unidades del trabajo y unidades lentas](#unidades-del-trabajo-y-unidades-lentas)
-12. [Funciones para desarrolladores](#funciones-para-desarrolladores) · Git, SFTP, terminal
-13. [Primer inicio](#primer-inicio)
-14. [Un recorrido por la pantalla](#un-recorrido-por-la-pantalla)
-15. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
-16. [Atajos de teclado](#atajos-de-teclado)
-17. [Actualizaciones](#actualizaciones)
-18. [Avisar de un problema](#avisar-de-un-problema)
-19. [Preguntas frecuentes](#preguntas-frecuentes)
-20. [Para saber más](#para-saber-más)
+1. [Muchas herramientas en un solo Foldy](#muchas-herramientas-en-un-solo-foldy)
+2. [Buscar cualquier cosa](#buscar-cualquier-cosa) · Ctrl+Space
+3. [Copiar y mover](#copiar-y-mover) · dos paneles, Ctrl+Shift+F5·F6
+4. [Ver sin abrir](#ver-sin-abrir) · F3
+5. [Liberar espacio](#liberar-espacio) · análisis de carpetas
+6. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
+7. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+T
+8. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
+9. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
+10. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
+11. [Conectar con la IA](#conectar-con-la-ia)
+12. [Unidades del trabajo y unidades lentas](#unidades-del-trabajo-y-unidades-lentas)
+13. [Funciones para desarrolladores](#funciones-para-desarrolladores) · Git, SFTP, terminal
+14. [Primer inicio](#primer-inicio)
+15. [Un recorrido por la pantalla](#un-recorrido-por-la-pantalla)
+16. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
+17. [Atajos de teclado](#atajos-de-teclado)
+18. [Actualizaciones](#actualizaciones)
+19. [Avisar de un problema](#avisar-de-un-problema)
+20. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
+21. [Preguntas frecuentes](#preguntas-frecuentes)
+22. [Para saber más](#para-saber-más)
+
+## Muchas herramientas en un solo Foldy
+
+Buscar archivos, ver el espacio, comparar carpetas, conectarse a servidores: para cada cosa suele hacer falta instalar y aprender un programa distinto. Foldy reúne **lo básico de cada día** de lo que estas herramientas especializadas hacen bien. Instale una sola aplicación y úselo todo en la misma ventana.
+
+![Lo que hacen diez herramientas especializadas, con lo básico de cada una disponible en Foldy](images/es/one-app.png)
+
+<details>
+<summary>Ver detalles</summary>
+
+| Lo que quiere hacer | Una herramienta que lo hace bien | En Foldy |
+| --- | --- | --- |
+| Buscar archivos por nombre | Everything | [Buscar cualquier cosa](#buscar-cualquier-cosa) |
+| Abrir aplicaciones, calcular | Flow Launcher | [Buscar cualquier cosa](#buscar-cualquier-cosa) |
+| Ver qué ocupa espacio | WinDirStat | [Liberar espacio](#liberar-espacio) |
+| Encontrar archivos idénticos | dupeGuru | [Ordenar Descargas y carpetas](#ordenar-el-escritorio-y-descargas) |
+| Copiar y mover con dos paneles | Double Commander | [Copiar y mover](#copiar-y-mover) |
+| Ver sin abrir | QuickLook | [Vista previa (F3)](#ver-sin-abrir) |
+| Comparar dos carpetas | WinMerge | [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas) |
+| Guardar archivos con contraseña | VeraCrypt | [Caja fuerte](#notas-y-candados) |
+| Intercambiar archivos con un servidor (SFTP) | WinSCP | [Pestaña SFTP](#funciones-para-desarrolladores) |
+| Ver cambios, hacer commit | Git | [Vista de Git](#funciones-para-desarrolladores) (necesita Git for Windows) |
+
+- Cada una de ellas es una excelente herramienta especializada, y Foldy no sustituye todo lo que hacen. Si necesita funciones más avanzadas, úselas junto con Foldy.
+- Foldy no tiene relación con los creadores de estas herramientas ni incluye sus programas. Los nombres y logotipos son de sus dueños. Cuando no está claro que se pueda usar un logotipo, mostramos un dibujo hecho por nosotros.
+- Logotipos: Git (Jason Long, CC BY 3.0) · WinDirStat (WinDirStat Team, CC BY 3.0) · Double Commander (Andryei Gudyak, GPL) · QuickLook (QL-Win, GPL) · dupeGuru (Jérôme Cantin, GPL) · WinMerge (GPL) · Flow Launcher (MIT)
+
+</details>
 
 ## Buscar cualquier cosa
 
@@ -524,6 +554,29 @@ Si algo no va bien, pulse **Avisar de un problema** abajo del menú izquierdo. S
 - Los informes solo llevan las versiones, el error y los registros recientes. **Se quitan las ubicaciones de archivos y los nombres de usuario.**
 - **Grabar un problema**: para problemas que solo pasan a veces, pulse Más (⋯) → **Empezar a grabar el problema**, repita lo que pasó y deténgalo; Foldy pregunta si enviarlo. Se apaga solo a las 24 horas.
 - Archivos de registro: Más (⋯) → **Abrir la carpeta de registros**.
+
+</details>
+
+## Elegir programas gratuitos con seguridad
+
+Hay muchos programas gratuitos excelentes. Pero también hay quien esconde programas dañinos en **instaladores falsos** que imitan a aplicaciones conocidas, así que no instale archivos de cualquier sitio. Antes de instalar cualquier programa (también Foldy), compruebe esto.
+
+1. **Descargue desde el sitio oficial.** Los sitios falsos pueden salir en anuncios o arriba en los resultados de búsqueda, así que mire la dirección letra por letra. Evite los archivos de blogs o recibidos por mensajería.
+2. **Compruebe quién lo hizo.** Haga clic derecho en el instalador → **Propiedades** → **Firmas digitales** para ver quién lo firmó. Si no aparece esa pestaña, el archivo no está firmado.
+3. **Lea las pantallas de instalación.** Desmarque los otros programas que quiera instalar.
+4. **Mantenga activados el antivirus y las actualizaciones.** No instale un archivo que le pida desactivar el antivirus. Tampoco instale archivos que prometen gratis programas de pago.
+
+<details>
+<summary>Ver detalles</summary>
+
+**Cómo comprobar Foldy.** Todo su código fuente es público, así que cualquiera puede ver qué hace. Que sea público no garantiza por sí solo que no haya ningún problema; por eso publicamos también pruebas que usted mismo puede comprobar.
+
+- **Direcciones oficiales**: https://github.com/chadolkr/Foldy, https://chadolkr.github.io/Foldy/ y "Foldy Desktop" en Microsoft Store. Un Foldy de cualquier otro sitio puede ser falso.
+- **Firmante**: la firma digital del instalador muestra "Open Source Developer SEONG HYUN CHA".
+- **Registro de creación**: los instaladores se crean con el código público en los servidores de GitHub, que guarda una [prueba de origen](https://github.com/chadolkr/Foldy/attestations).
+- **Revisiones de seguridad automáticas**: el análisis de GitHub (CodeQL) busca puntos débiles cada vez que cambia el código y cada semana.
+- **Nunca pide dinero**: si le pide un pago, una cuenta o una clave de licencia, es un Foldy falso.
+- La [página de seguridad](https://github.com/chadolkr/Foldy/blob/main/SECURITY.md) explica cómo comprobar que su archivo es auténtico, empezando por lo más fácil.
 
 </details>
 

@@ -322,7 +322,7 @@ jobs:
             '**Foldy** is a free, open-source dual-pane file manager for Windows 10/11: instant Ctrl+Space search, disk space analyzer, step-by-step Desktop and Downloads cleanup. Works offline.',
             '빠르고 똑똑한 Windows 파일 관리자, 오프라인에서도. 무료 오픈소스.',
             '',
-            'Website: https://chadolkr.github.io/Foldy/ · Install: download `Foldy-*-x64.msi` below and double-click it. Not code-signed yet, so SmartScreen may ask you to click More info → Run anyway.',
+            'Website: https://chadolkr.github.io/Foldy/ · Install: download `Foldy-*-x64.msi` below and double-click it. Signed by "Open Source Developer SEONG HYUN CHA". The certificate is new, so SmartScreen may still ask you to click More info → Run anyway.',
             ''
           )
           $notes.Add('Code signing policy: https://github.com/chadolkr/Foldy#code-signing-policy')

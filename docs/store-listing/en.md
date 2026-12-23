@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.26.1
+• The user guide (F1) has two new parts: "Many tools in one Foldy", which shows where to find the everyday basics of tools you used to install separately, and "Choosing free software safely".
+
 1.26.0
 • OneDrive appears in the left list with a cloud. Online-only files show a small cloud, and Foldy does not download them until you open them.
 
@@ -106,9 +109,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.25.0
 • Ctrl+Z undoes what you just did: renaming, moving, copying, new folders and sending to the Recycle Bin, one step at a time. Anything changed in the meantime is left alone.
-
-1.24.0
-• Drop on a folder in the left folder list, a folder name in the location bar, or a tab to move or copy there. Middle-click a folder to open it in a new tab; right-click a tab for Duplicate tab and Close other tabs.
 
 ## Product features (one per line)
 
