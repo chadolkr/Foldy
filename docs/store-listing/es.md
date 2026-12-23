@@ -89,6 +89,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.26.0
+• Revisión contra ransomware (menú Proteger): busca carpetas compartidas que se abren sin contraseña y explica con palabras sencillas qué hacer si ya te afectó.
+• Al sincronizar dos paneles, se detiene y pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.
+
 1.25.5
 • Las unidades en la nube que no se podían desplegar en el árbol de carpetas ya se despliegan. Al mostrar los archivos ocultos, el árbol también muestra las carpetas ocultas.
 
@@ -103,9 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.25.0
 • Ctrl+Z deshace lo último que hiciste: cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.
-
-1.24.0
-• Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para mover o copiar allí. Botón central en una carpeta: nueva pestaña; clic derecho en una pestaña: Duplicar y Cerrar las demás.
 
 ## Características del producto (una por línea)
 

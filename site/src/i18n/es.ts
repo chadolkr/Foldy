@@ -43,15 +43,15 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.25: deshaz lo último con Ctrl+Z",
-    eyebrow: 'Foldy 1.25.0',
+    badge: "Nuevo en la 1.26: busca carpetas compartidas sin contraseña",
+    eyebrow: 'Foldy 1.26.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
+      { icon: 'shield', title: 'Revisión contra ransomware', text: 'Foldy busca carpetas compartidas que otros PC pueden abrir sin contraseña y explica, paso a paso, qué hacer si ya te afectó. Al sincronizar dos paneles, pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.' },
       { icon: 'heart', title: 'Deshacer con Ctrl+Z', text: 'Ctrl+Z deshace cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.' },
       { icon: 'pointer', title: 'Suelta sobre cualquier carpeta', text: 'Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para moverlo allí. Haz clic con el botón central en una carpeta para abrirla en otra pestaña, y clic derecho en una pestaña para Duplicar pestaña y Cerrar las demás.' },
       { icon: 'pointer', title: 'Atajos del Explorador', text: 'Ctrl+Mayús+N crea una carpeta, Ctrl+D envía a la Papelera y, con un solo panel a la vista, F5 actualiza. Tus costumbres del Explorador funcionan igual. Crear carpetas con una plantilla pasa a Ctrl+Mayús+T y Marcar como hecho a Ctrl+Mayús+D.' },
-      { icon: 'pointer', title: 'Copias en la misma carpeta', text: 'Como en el Explorador, arrastra con Ctrl a la misma carpeta o usa Ctrl+C y Ctrl+V para obtener "Informe - copia.docx". El nombre lo pone Windows. También con varios elementos y carpetas.' },
     ],
     link: 'Ver todos los cambios',
   },

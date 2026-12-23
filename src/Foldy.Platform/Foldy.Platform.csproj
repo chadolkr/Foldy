@@ -6,6 +6,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <!-- 공유 폴더 권한 셈(ShareReport·GuestAccess)만 쓴다 -->
+    <ProjectReference Include="..\Foldy.Core\Foldy.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
 </Project>

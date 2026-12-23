@@ -285,6 +285,8 @@ Jot things down in a **New note**. Put things you need to hide, like a Wi-Fi pas
 
 ![Locked note](images/en/memo.png)
 
+**Ransomware check** (left menu, **Protect**): finds shared folders that other PCs can open without a password. It only looks and changes nothing. If your files suddenly won't open, click [I think I've been hit] to see what to do, step by step. It doesn't block ransomware, so keep your antivirus on.
+
 <details>
 <summary>Show details</summary>
 
@@ -314,6 +316,7 @@ Not sure whether the folder on your USB stick or the one on your PC is newer? Op
 - Choose [Left → Right], [Right → Left] or [Newest on both]. Foldy shows the list to copy first and syncs after you confirm.
 - It never deletes files that are only on one side, and never overwrites a newer file with an older one. Overwritten files are kept, and [Undo] puts things back.
 - Files changed on both sides are not picked automatically; Foldy asks one by one.
+- If some files look like ransomware locked them (a bad program that locks files and asks for money), Foldy stops and asks before overwriting the good ones.
 
 </details>
 

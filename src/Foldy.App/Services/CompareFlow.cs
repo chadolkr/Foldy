@@ -119,6 +119,36 @@ public static class CompareFlow
             return;
         }
 
+        // 랜섬웨어로 잠긴 파일은 "더 최신"으로 보인다: 멀쩡한 백업을 덮어쓰기 전에 멈추고 묻는다 (2026-12-23)
+        w.Busy();
+        var damage = await Task.Run(() => DamageSigns.Check(diff, steps));
+        if (w.IsClosed)
+        {
+            return;
+        }
+
+        if (damage.Suspicious)
+        {
+            w.Say(Foldy.Core.Localization.Loc.T("cmp.damage"));
+            w.ShowList(damage.Examples);
+            var go = await w.AskAsync(null, C("stop", Foldy.Core.Localization.Loc.T("cmp.damage.stop")), C("hit", Foldy.Core.Localization.Loc.T("rc.btn.hit")), C("go", Foldy.Core.Localization.Loc.T("cmp.damage.go")));
+            if (go == "hit")
+            {
+                w.ClearMessages();
+                await w.AskAsync(Foldy.Core.Localization.Loc.T("rc.hit"), C("close", Foldy.Core.Localization.Loc.T("cf.close")));
+            }
+
+            if (go != "go")
+            {
+                if (!w.IsClosed)
+                {
+                    w.Close();
+                }
+
+                return;
+            }
+        }
+
         // 맞추자고 묻기 전에 공간부터 본다 (사용자 원칙 2026-11-22)
         if (!await SpaceFlows.EnsureAsync(w, shell, () => FolderCompare.CheckSpace(steps)))
         {

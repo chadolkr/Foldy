@@ -285,6 +285,8 @@ Apunte cosas en una **Nota nueva**. Lo que deba ocultar, como la contraseña del
 
 ![Nota bloqueada](images/es/memo.png)
 
+**Revisión contra ransomware** (menú izquierdo, **Proteger**): busca carpetas compartidas que otros PC pueden abrir sin contraseña. Solo mira, no cambia nada. Si de repente sus archivos no se abren, pulse [Creo que ya me afectó] para ver qué hacer, paso a paso. No bloquea el ransomware, así que deje el antivirus activado.
+
 <details>
 <summary>Ver detalles</summary>
 
@@ -314,6 +316,7 @@ Apunte cosas en una **Nota nueva**. Lo que deba ocultar, como la contraseña del
 - Elija [Izquierda → Derecha], [Derecha → Izquierda] o [Lo más nuevo en ambos]. Primero muestra la lista a copiar y sincroniza cuando usted confirme.
 - Nunca borra archivos que solo están en un lado ni sobrescribe uno nuevo con uno antiguo. Lo sobrescrito se guarda y [Deshacer] lo devuelve.
 - Los archivos cambiados en los dos lados no se eligen solos; Foldy pregunta uno a uno.
+- Si algunos archivos parecen bloqueados por ransomware (un programa malo que bloquea archivos y pide dinero), Foldy se detiene y pregunta antes de sobrescribir los buenos.
 
 </details>
 
