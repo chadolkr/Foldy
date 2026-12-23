@@ -183,6 +183,8 @@ public sealed class QuickIntentTests
     [InlineData("index.now", "지금 목록 새로 만들기 (네트워크·USB·Google Drive 등)", "색인 다시")]
     [InlineData("index.now", "지금 목록 새로 만들기 (네트워크·USB·Google Drive 등)", "찾기 준비 다시")]
     [InlineData("compare.panes", "두 창 비교·맞추기", "백업 확인")]
+    [InlineData("protect.ransom", "랜섬웨어 대비 살펴보기", "공유 폴더")]
+    [InlineData("protect.ransom", "랜섬웨어 대비 살펴보기", "파일이 잠겼어")]
     [InlineData("view.preview", "미리보기 창 보이기/숨기기", "열지 않고 보기")]
     public void Finds_hidden_features_in_korean(string id, string title, string q) => Assert.True(QuickIntent.Score(id, title, q, "ko") >= 50, q);
 

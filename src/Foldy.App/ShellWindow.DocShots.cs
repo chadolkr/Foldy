@@ -682,6 +682,28 @@ public partial class ShellWindow
             menu.IsOpen = false;
         });
 
+        await DocSceneAsync("ransom-check", async () =>
+        {
+            var report = new Foldy.Core.Safety.ShareReport(true, true,
+            [
+                new(Foldy.Core.Localization.Loc.T("ftg.documents"), @"D:\" + Foldy.Core.Localization.Loc.T("ftg.documents"), Foldy.Core.Safety.GuestCan.Write),
+                new(Foldy.Core.Localization.Loc.T("ftg.images"), @"D:\" + Foldy.Core.Localization.Loc.T("ftg.images"), Foldy.Core.Safety.GuestCan.Read),
+            ]);
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("rc.title")) { Height = 900 });
+            Foldy.App.Services.RansomCheckFlow.Describe(g, report);
+            _ = g.AskAsync(null, Foldy.App.Services.RansomCheckFlow.Choices(report));
+            await DocShotDialogAsync("ransom-check", g, 600);
+            g.Close();
+        });
+
+        await DocSceneAsync("ransom-hit", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("rc.title")) { Height = 720 });
+            _ = g.AskAsync(Foldy.Core.Localization.Loc.T("rc.hit"), ("close", Foldy.Core.Localization.Loc.T("cf.close")));
+            await DocShotDialogAsync("ransom-hit", g, 600);
+            g.Close();
+        });
+
         await DocSceneAsync("secure-memo-new", async () =>
         {
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("sec.newLocked")) { Height = 620 });

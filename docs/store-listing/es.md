@@ -89,6 +89,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.27.0
+• Revisión contra ransomware (menú Proteger): busca carpetas compartidas que se abren sin contraseña y explica con palabras sencillas qué hacer si ya te afectó.
+• Al sincronizar dos paneles, se detiene y pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.
+
 1.26.1
 • La guía (F1) tiene dos apartados nuevos: "Muchas herramientas en un solo Foldy", que muestra dónde está lo básico de las herramientas que antes instalaba por separado, y "Elegir programas gratuitos con seguridad".
 
@@ -103,12 +107,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.25.3
 • Foldy ya no aparece delante por sí solo mientras trabajas en otras aplicaciones. Se corrigió la ventana que se abría al actualizar en segundo plano la lista de unidades en equipos que se ejecutan como administrador.
-
-1.25.2
-• Cuando otra aplicación cambia archivos de una carpeta, Foldy lo muestra al instante, sin F5. Al volver a una pestaña ves la lista al día, y las unidades de red y NAS se actualizan antes.
-
-1.25.0
-• Ctrl+Z deshace lo último que hiciste: cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.
 
 ## Características del producto (una por línea)
 

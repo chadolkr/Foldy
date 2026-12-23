@@ -89,6 +89,10 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.27.0
+• Ransomware check (Protect menu): finds shared folders that open without a password and explains in plain words what to do if you've been hit.
+• Syncing two panes stops and asks before files that look locked overwrite your good backup.
+
 1.26.1
 • The user guide (F1) has two new parts: "Many tools in one Foldy", which shows where to find the everyday basics of tools you used to install separately, and "Choosing free software safely".
 
@@ -106,9 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.25.2
 • When another app changes files in a folder, Foldy shows it right away without F5. Switching back to a tab shows the latest list, and network drives and NAS keep up faster.
-
-1.25.0
-• Ctrl+Z undoes what you just did: renaming, moving, copying, new folders and sending to the Recycle Bin, one step at a time. Anything changed in the meantime is left alone.
 
 ## Product features (one per line)
 
