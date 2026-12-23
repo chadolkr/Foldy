@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.25.5
+• Cloud drives that could not be expanded in the folder tree now expand. When hidden files are shown, the tree shows hidden folders too.
+
 1.25.4
 • Log cleanup never compresses, moves or deletes database logs (such as Oracle) or files that aren't text. Folder, desktop and downloads tidying follow the same rule, and Folder analysis no longer suggests deleting Oracle backups (.dmp).
 
@@ -106,9 +109,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.23.0
 • File Explorer shortcuts just work: Ctrl+Shift+N makes a new folder, Ctrl+D sends to the Recycle Bin, and with only one pane shown F5 refreshes. Folders from a template moved to Ctrl+Shift+T, Mark as done to Ctrl+Shift+D.
-
-1.22.1
-• Copies in the same folder now work exactly like File Explorer: Ctrl+drag into the same folder or Ctrl+C then Ctrl+V to get 'Report - Copy.docx'. Windows picks the name. Works for several items and folders too.
 
 ## Product features (one per line)
 

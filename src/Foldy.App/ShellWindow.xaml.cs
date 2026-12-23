@@ -229,7 +229,7 @@ public partial class ShellWindow : Window, IPaneHost
 
     public IconCache Icons { get; } = new();
 
-    public FolderTreeViewModel CreateTree() => new(_env.Provider, _drives.GetDrivesFast());
+    public FolderTreeViewModel CreateTree() => new(_env.Provider, _drives.GetDrivesFast(), _env.ShowHidden);
 
     public FrameworkElement? CreateTabView(TabBase tab, PaneViewModel pane) => tab switch
     {
@@ -1842,6 +1842,7 @@ public partial class ShellWindow : Window, IPaneHost
         var vm = new Foldy.Presentation.Settings.SettingsViewModel(_settings, _keyMap);
         vm.Applied += (_, e) =>
         {
+            var hiddenChanged = _settings.ShowHidden != e.Settings.ShowHidden;
             _settings = e.Settings;
             SaveSettings();
             ThemeManager.SetMode(_settings.Theme switch
@@ -1870,6 +1871,11 @@ public partial class ShellWindow : Window, IPaneHost
             UpdateIndexText();
             _ = Shell.Left.ActiveFolder?.RefreshAsync();
             _ = Shell.Right.ActiveFolder?.RefreshAsync();
+            if (hiddenChanged)
+            {
+                RefreshTrees();
+            }
+
             LeftPane.RefreshGit();
             RightPane.RefreshGit();
         };
@@ -2526,6 +2532,14 @@ public partial class ShellWindow : Window, IPaneHost
         Shell.Status = _settings.ShowHidden ? Foldy.Core.Localization.Loc.T("sw.hidden.show") : Foldy.Core.Localization.Loc.T("sw.hidden.hide");
         _ = Shell.Left.ActiveFolder?.RefreshAsync();
         _ = Shell.Right.ActiveFolder?.RefreshAsync();
+        RefreshTrees();
+    }
+
+    /// <summary>"숨김 파일 보기"가 바뀌면 폴더 트리도 파일 목록과 같게.</summary>
+    private void RefreshTrees()
+    {
+        _ = LeftPane.RefreshTreeAsync();
+        _ = RightPane.RefreshTreeAsync();
     }
 
     private void SetTheme(FoldyTheme t)

@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.25.5
+• Las unidades en la nube que no se podían desplegar en el árbol de carpetas ya se despliegan. Al mostrar los archivos ocultos, el árbol también muestra las carpetas ocultas.
+
 1.25.4
 • La limpieza de registros nunca comprime, mueve ni elimina registros de bases de datos (como Oracle) ni archivos que no son texto. Lo mismo al ordenar carpetas, escritorio y descargas. El análisis ya no propone borrar copias de Oracle (.dmp).
 
@@ -103,9 +106,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.24.0
 • Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para mover o copiar allí. Botón central en una carpeta: nueva pestaña; clic derecho en una pestaña: Duplicar y Cerrar las demás.
-
-1.23.0
-• Los atajos del Explorador funcionan igual: Ctrl+Mayús+N crea una carpeta, Ctrl+D envía a la Papelera y, con un solo panel a la vista, F5 actualiza. Crear carpetas con una plantilla pasa a Ctrl+Mayús+T y Marcar como hecho a Ctrl+Mayús+D.
 
 ## Características del producto (una por línea)
 

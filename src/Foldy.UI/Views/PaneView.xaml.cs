@@ -2093,6 +2093,18 @@ public partial class PaneView : UserControl
         }
     }
 
+    /// <summary>폴더 트리를 지금 설정(숨김 파일 보기)으로 다시 읽고, 지금 폴더를 다시 강조한다.</summary>
+    public async Task RefreshTreeAsync()
+    {
+        if (_tree is null)
+        {
+            return;
+        }
+
+        await _tree.RefreshAsync();
+        await RevealInTreeAsync(_tab?.Path);
+    }
+
     private bool _revealing;
 
     private bool TreeColumnHidden() => TreeHost.Visibility != Visibility.Visible;
