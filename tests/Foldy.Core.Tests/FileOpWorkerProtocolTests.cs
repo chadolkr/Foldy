@@ -204,4 +204,18 @@ public sealed class RunMarkerTests : IDisposable
         Assert.False(FileOpWorkerProtocol.IsAdminPipeName("foldy-admin-" + Guid.NewGuid().ToString("N").ToUpperInvariant()));
         Assert.False(FileOpWorkerProtocol.IsAdminPipeName("other-admin-" + Guid.NewGuid().ToString("N")));
     }
+
+    [Fact]
+    public async Task Closing_the_line_after_the_helper_left_is_quiet()
+    {
+        // 도우미가 결과를 보내고 먼저 끝난 뒤 (자동 신고 #173)
+        var name = FileOpWorkerProtocol.NewAdminPipeName();
+        await using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.InOut, 1, System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous);
+        var helper = new System.IO.Pipes.NamedPipeClientStream(".", name, System.IO.Pipes.PipeDirection.InOut, System.IO.Pipes.PipeOptions.Asynchronous);
+        await Task.WhenAll(server.WaitForConnectionAsync(TestContext.Current.CancellationToken), helper.ConnectAsync(TestContext.Current.CancellationToken));
+        var link = new QuietWriter(new StreamWriter(server, leaveOpen: true) { AutoFlush = true });
+        await helper.DisposeAsync();
+        Assert.Equal(0, await server.ReadAsync(new byte[1], TestContext.Current.CancellationToken)); // 끊긴 것을 알게 된다
+        Assert.Null(Record.Exception(link.Dispose));
+    }
 }

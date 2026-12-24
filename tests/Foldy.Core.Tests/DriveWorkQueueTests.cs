@@ -70,6 +70,50 @@ public class DriveWorkQueueTests
     }
 
     [Fact]
+    public async Task Stalled_call_nobody_waits_for_is_not_an_unobserved_error()
+    {
+        // 탭을 닫아 아무도 기다리지 않는 작업이 멈춰도 "관찰되지 않은 작업 예외"로 신고되지 않는다 (자동 신고 #101, #120)
+        var drive = DriveKey.FromPath(@"\\nas\gone\x");
+        var unobserved = 0;
+        void OnUnobserved(object? s, UnobservedTaskExceptionEventArgs e)
+        {
+            if (e.Exception.InnerException is DriveUnresponsiveException d && d.Drive.Equals(drive))
+            {
+                Interlocked.Increment(ref unobserved);
+            }
+        }
+
+        TaskScheduler.UnobservedTaskException += OnUnobserved;
+        try
+        {
+            using var release = new ManualResetEventSlim();
+            await using (var q = new DriveWorkQueue(drive, TimeSpan.FromMilliseconds(100)))
+            {
+                Forget(q, release);
+                await q.Enqueue(_ => 1, WorkPriority.ActiveTab, Ct); // 멈춘 스레드를 버린 뒤에야 끝난다
+                release.Set();
+            }
+
+            for (var i = 0; i < 5; i++)
+            {
+                await Task.Delay(50, Ct);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
+        finally
+        {
+            TaskScheduler.UnobservedTaskException -= OnUnobserved;
+        }
+
+        unobserved.Should().Be(0);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void Forget(DriveWorkQueue q, ManualResetEventSlim release) =>
+        _ = q.Enqueue(_ => release.Wait(TimeSpan.FromSeconds(5), CancellationToken.None), WorkPriority.ActiveTab, CancellationToken.None);
+
+    [Fact]
     public async Task One_stuck_drive_does_not_block_another()
     {
         await using var reg = new DriveQueueRegistry(TimeSpan.FromSeconds(10));

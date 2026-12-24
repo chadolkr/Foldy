@@ -134,6 +134,28 @@ public static class FileOpWorkerProtocol
 }
 
 /// <summary>
+/// 도우미에게 쓰는 줄을 닫을 때 상대가 먼저 끝나 파이프가 끊겼으면 조용히 넘어간다 (자동 신고 #173).
+/// StreamWriter는 닫으면서 한 번 더 내보내는데(Flush), 도우미가 결과를 보내고 먼저 끝나면 "Pipe is broken"이 났다.
+/// 그래서 잘 끝난 지우기의 결과가 버려지고 오류로 바뀌었다.
+/// </summary>
+public sealed class QuietWriter(TextWriter writer) : IDisposable
+{
+    public TextWriter Writer { get; } = writer;
+
+    public void Dispose()
+    {
+        try
+        {
+            Writer.Dispose();
+        }
+        catch (IOException)
+        {
+            // 도우미가 이미 끝났다: 더 보낼 것이 없다
+        }
+    }
+}
+
+/// <summary>
 /// 진행 보고를 일정 간격으로만 내보낸다. 큰 node_modules는 파일이 수십만 개라 하나마다 알리면
 /// 화면 스레드가 밀린다(사용자 로그: 휴지통 작업 중 UI 300~700ms 멈춤 여러 번). 첫 보고와 마지막 보고는 늘 보낸다.
 /// </summary>

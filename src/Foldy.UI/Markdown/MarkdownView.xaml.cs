@@ -129,6 +129,7 @@ public partial class MarkdownView : UserControl
         }
         else
         {
+            _loadCts?.Cancel(); // 읽는 중에 탭이 닫히면 그릴 곳이 없다 (자동 신고 #12)
             StopWatching();
         }
     }
