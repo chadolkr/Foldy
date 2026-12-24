@@ -133,9 +133,14 @@ public static class ManagedFolders
 
         for (var d = new DirectoryInfo(folder); d is not null; d = d.Parent)
         {
-            if (OrganizeScanner.IsProjectFolder(d.FullName))
+            if (OrganizeScanner.IsCodeProject(d.FullName))
             {
                 return Foldy.Core.Localization.Loc.T("mf.projectFolder");
+            }
+
+            if (OrganizeScanner.IsProjectFolder(d.FullName))
+            {
+                return OrganizeScanner.MediaProjectReason;
             }
         }
 
@@ -289,7 +294,7 @@ public static class ManagedFolders
             var days = (int)(nowUtc - last).TotalDays;
             if (days >= StaleDays && !Foldy.Core.Safety.DataFileGuard.DatabaseInside(d.FullName))
             {
-                var note = OrganizeScanner.IsProjectFolder(d.FullName) ? Foldy.Core.Localization.Loc.T("mf.repoNote") : "";
+                var note = OrganizeScanner.IsCodeProject(d.FullName) ? Foldy.Core.Localization.Loc.T("mf.repoNote") : "";
                 yield return new ManagedSuggestion(Foldy.Core.Localization.Loc.F("mf.stale", fromLabel, d.Name, days, toLabel, note),
                     [new ManagedMove(d.FullName, Path.Combine(root, to, d.Name), true)]);
             }

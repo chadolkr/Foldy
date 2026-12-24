@@ -555,4 +555,405 @@ Investigación de sensores/
 
 - Un proyecto de trabajo normal sin planos → **Gestión de proyectos (PMBOK, 5 fases)**
 ''',
+'ace': r'''# Cómo usar ACE
+
+> Un sistema de tres cajas de Nick Milo (Linking Your Thinking). Separas las cosas según lo que quieres hacer con ellas: entenderlas (Atlas), seguirlas por fecha (Calendar) o actuar (Efforts).
+
+## Qué va en cada carpeta
+
+| Carpeta | Qué va | Qué no va |
+|---|---|---|
+| **Atlas** | Lo que has aprendido y reunido | Registros en los que importa la fecha |
+| **Atlas/Cards** | Notas que resumen ideas y conceptos con tus palabras | Textos originales de otros |
+| **Atlas/Sources** | Libros, artículos, vídeos y tus resúmenes | Tus tareas |
+| **Calendar** | Registros con fecha: actas, diarios, notas del día | Conocimiento que no depende de una fecha |
+| **Efforts** | Lo que estás haciendo, una carpeta por cada esfuerzo | Lo terminado que no volverás a mirar |
+
+## Árbol de ejemplo
+
+```
+Atlas/
+├─ Cards/
+│  └─ Crear buenos hábitos.md
+└─ Sources/
+   └─ Resumen de Hábitos atómicos.md
+Calendar/
+└─ 2026-11-24_Reunión semanal.md
+Efforts/
+└─ Empezar un blog/
+```
+
+## Reglas de nombres
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Registros de Calendar | fecha_contenido | `2026-11-24_Reunión semanal.md` |
+| Carpetas de Efforts | Nombre del trabajo | `Empezar un blog` |
+
+## Para mantenerlo en orden
+
+- Deja los nombres de las cajas en inglés. Coinciden con las explicaciones y ejemplos de otros, así que es fácil seguirlos.
+- Empieza solo con Cards y Sources dentro de Atlas y añade cajas cuando las necesites.
+- Cuando termines un esfuerzo, mueve su carpeta entera a Atlas o a una carpeta de archivo.
+
+## Cuándo encaja mejor otro estilo
+
+- Tienes más documentos de trabajo que notas → **PARA**
+- Quieres gestionar el flujo de tareas → **GTD (Getting Things Done)**
+
+Fuente: Nick Milo, "The ACE Folder Framework", https://blog.linkingyourthinking.com/notes/ace-folder-framework
+''',
+'bids': r'''# Cómo usar BIDS
+
+> BIDS (Brain Imaging Data Structure) es el estándar internacional para organizar datos de investigación en neuroimagen. Las carpetas van participante → sesión → tipo de dato, y los nombres de archivo siguen reglas fijas. Así, herramientas de análisis como fMRIPrep y repositorios públicos (OpenNeuro) leen los datos directamente.
+
+## Qué va en cada carpeta
+
+| Carpeta o archivo | Qué va |
+|---|---|
+| **dataset_description.json** | Nombre del conjunto de datos y versión de BIDS (obligatorio) |
+| **participants.tsv** | Lista de participantes (un participant_id por línea) |
+| **README.md** | Descripción del conjunto de datos |
+| **sub-01** | Un participante. Cada participante tiene su carpeta sub-<etiqueta> |
+| **sub-01/ses-01** | Una sesión de registro. Se puede omitir si solo hay una |
+| **anat, func …** | Tipo de dato. Solo los nombres fijados: anat (resonancia anatómica), func (resonancia funcional), dwi (difusión), fmap (mapas de campo), eeg, meg, pet, etc. |
+| **sourcedata** | Originales antes de convertir (DICOM, etc.) |
+| **derivatives** | Resultados de procesamiento y análisis |
+| **code** | Scripts de conversión y análisis |
+
+## Árbol de ejemplo
+
+```
+MyStudy/
+├─ dataset_description.json
+├─ participants.tsv
+├─ README.md
+├─ sub-01/
+│  └─ ses-01/
+│     ├─ anat/
+│     │  └─ sub-01_ses-01_T1w.nii.gz
+│     └─ func/
+│        └─ sub-01_ses-01_task-rest_bold.nii.gz
+├─ sourcedata/
+├─ derivatives/
+└─ code/
+```
+
+## Reglas de nombres
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Archivos de datos | sub-<participante>_ses-<sesión>_<tipo> | `sub-01_ses-01_T1w.nii.gz` |
+| Archivos con tarea | sub-<participante>_ses-<sesión>_task-<tarea>_<tipo> | `sub-01_ses-01_task-rest_bold.nii.gz` |
+
+Los nombres de carpetas y archivos quedan en inglés tal como en el estándar. Las herramientas no leen otros nombres.
+
+## Para mantenerlo en orden
+
+- Para cada participante nuevo, copia la carpeta sub-01, renómbrala sub-02 y añade una línea a participants.tsv.
+- Un conversor como dcm2bids o HeuDiConv comete menos errores que renombrar a mano.
+- Al terminar, revisa todo con el BIDS Validator (https://bids-standard.github.io/bids-validator/).
+
+## Cuándo encaja mejor otro estilo
+
+- Datos estadísticos en lugar de neuroimagen → **TIER Protocol 4.0 (investigación reproducible)**
+- Investigación basada en bibliografía y manuscritos → **Proyecto de investigación y estudio**
+
+Fuente: BIDS Specification, https://bids-specification.readthedocs.io/ , https://bids.neuroimaging.io/
+''',
+'cookiecutter-data-science': r'''# Cómo usar Cookiecutter Data Science
+
+> La estructura de proyectos de ciencia de datos de DrivenData. Los datos van por etapas (raw → interim → processed) y los cuadernos, modelos e informes tienen cada uno su caja. Es la estructura más usada en ciencia de datos.
+
+## Qué va en cada carpeta
+
+| Carpeta | Qué va |
+|---|---|
+| **data/raw** | Los datos originales que recibiste. No los modifiques |
+| **data/interim** | Datos transformados a medias |
+| **data/processed** | Conjuntos de datos finales para modelar |
+| **data/external** | Datos de fuentes externas |
+| **docs** | Documentación del proyecto |
+| **models** | Modelos entrenados y predicciones |
+| **notebooks** | Cuadernos de Jupyter |
+| **references** | Material de referencia como diccionarios de datos y manuales |
+| **reports** | Informes de análisis (HTML, PDF) |
+| **reports/figures** | Figuras para los informes |
+
+Foldy solo crea las carpetas de arriba y un README.md. Para crear también la carpeta de código y los archivos de configuración (pyproject.toml, etc.), usa la herramienta oficial `ccds`. El código se gestiona con Git.
+
+## Árbol de ejemplo
+
+```
+churn-model/
+├─ README.md
+├─ data/
+│  ├─ raw/
+│  ├─ interim/
+│  ├─ processed/
+│  └─ external/
+├─ models/
+├─ notebooks/
+│  └─ 1.0-jqp-initial-data-exploration.ipynb
+├─ references/
+└─ reports/
+   └─ figures/
+```
+
+## Reglas de nombres
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Cuadernos | número-iniciales-descripción | `1.0-jqp-initial-data-exploration.ipynb` |
+
+Los nombres de carpeta quedan en inglés tal como en la estructura, porque el código usa estas rutas directamente.
+
+## Para mantenerlo en orden
+
+- No modifiques data/raw. Haz cada transformación en código para poder regenerarla.
+- data y models pesan mucho, así que déjalos fuera de Git.
+- Los cuadernos son para explorar. Pasa el código que uses a menudo a la carpeta de código.
+
+## Cuándo encaja mejor otro estilo
+
+- Un paquete de replicación para un artículo estadístico → **TIER Protocol 4.0 (investigación reproducible)**
+- Datos de neuroimagen → **BIDS (estándar de datos de neuroimagen)**
+
+Fuente: DrivenData, "Cookiecutter Data Science", https://cookiecutter-data-science.drivendata.org/
+''',
+'gtd': r'''# Cómo usar GTD
+
+> El método del libro *Getting Things Done* (*Organízate con eficacia*) de David Allen (2001, revisado en 2015). No guardes las cosas en la cabeza: reúne todo en un solo sitio y luego separa cada cosa preguntando "¿hay algo que hacer?"
+
+## Qué va en cada carpeta
+
+| Carpeta | Qué va | Qué no va |
+|---|---|---|
+| **0_Entrada** | Archivos nuevos, descargas, papeles escaneados. Todo llega aquí primero | Lo que vas a guardar mucho tiempo (vacíala a menudo) |
+| **1_Próximas acciones** | Material para lo que puedes hacer ya. P. ej. un formulario por rellenar | Trabajo de varios pasos |
+| **2_Proyectos** | Todo lo que lleva más de un paso, una carpeta cada uno. P. ej. Terminar la mudanza | Trabajo terminado (bórralo o pásalo a referencia) |
+| **3_En espera** | Material de lo que delegaste o de lo que esperas respuesta. P. ej. un presupuesto que pediste | Lo que tienes que hacer tú |
+| **4_Algún día-Quizás** | Ahora no, pero quizá más adelante. P. ej. cosas que aprender, ideas de viaje | Lo de esta semana |
+| **5_Referencia** | No hay que hacer nada, pero conviene guardarlo. Una carpeta por tema, en orden alfabético | Material con tareas pendientes |
+
+Lo que tiene fecha fija va en tu calendario, no en una carpeta.
+
+## Árbol de ejemplo
+
+```
+0_Entrada/
+1_Próximas acciones/
+2_Proyectos/
+├─ Renovar pasaporte/
+└─ Terminar la mudanza/
+3_En espera/
+4_Algún día-Quizás/
+5_Referencia/
+├─ Coche/
+└─ Seguros/
+```
+
+## Reglas de nombres
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Carpetas de proyecto | El resultado que buscas | `Renovar pasaporte` |
+| Archivos | fecha_contenido | `2026-11-24_Aviso renovación seguro.pdf` |
+
+## Para mantenerlo en orden
+
+- Vacía 0_Entrada a menudo. Abre las cosas una a una: si lleva menos de dos minutos, hazlo ya; si no, muévelo a su carpeta o bórralo.
+- Una vez por semana haz la "revisión semanal" de todas las carpetas. Cierra los proyectos terminados y saca de 4_Algún día-Quizás lo que quieras empezar.
+- Las carpetas de tema de 5_Referencia se encuentran mejor en orden alfabético.
+
+## Cuándo encaja mejor otro estilo
+
+- Te importa más guardar material que seguir tareas → **PARA**
+- Prefieres dar a todo un número fijo → **Johnny.Decimal**
+
+Fuente: David Allen, *Getting Things Done* (Penguin, 2015), https://gettingthingsdone.com/
+''',
+'records-classification': r'''# Cómo usar Clasificación de funciones (ISO 15489)
+
+> El "cuadro de clasificación de funciones" que recomienda ISO 15489, la norma internacional de gestión documental. Divides por **lo que hace la organización**, no por personas ni departamentos: gran tarea (función) → el trabajo dentro de ella (actividad) → un caso concreto (transacción). Las carpetas no cambian aunque cambien los departamentos, así que encaja en unidades compartidas de empresas o instituciones.
+
+## Qué va en cada carpeta
+
+| Nivel | Significado | Ejemplo |
+|---|---|---|
+| **Función** (carpetas 01–09) | Una gran responsabilidad de la organización | 02_Gestión financiera, 03_Personal |
+| **Actividad** (carpetas dentro de una función) | El trabajo que forma esa función | 02_Gestión financiera/Presupuesto y cierre |
+| **Transacción** (carpetas dentro de una actividad) | Un trabajo concreto, la unidad más pequeña | 02_Gestión financiera/Presupuesto y cierre/2026_Presupuesto anual |
+
+| Carpeta de función | Qué va |
+|---|---|
+| **01_Gestión estratégica** | Planes de negocio, objetivos, reuniones del consejo y comités |
+| **02_Gestión financiera** | Presupuesto, contabilidad, impuestos, auditoría |
+| **03_Personal** | Contratación, asistencia, nóminas, formación |
+| **04_Compras y contratos** | Presupuestos, contratos, pedidos, proveedores |
+| **05_Instalaciones y equipos** | Oficinas, equipos, vehículos, suministros |
+| **06_Información y TI** | Sistemas, cuentas, seguridad, gestión documental |
+| **07_Jurídico** | Revisión legal, litigios, normativa, licencias |
+| **08_Relaciones externas** | Publicidad, clientes, prensa, eventos |
+| **09_Actividad principal** | A lo que se dedica tu organización (ventas, producción, investigación …) |
+
+Las funciones 01–08 existen en casi cualquier organización (una versión simplificada de la lista de funciones comunes del Archivo Nacional de Australia). Borra las que tu organización no hace.
+
+## Árbol de ejemplo
+
+```
+Nuestra empresa/
+├─ 02_Gestión financiera/
+│  ├─ Presupuesto y cierre/
+│  │  └─ 2026_Presupuesto anual/
+│  └─ Impuestos/
+├─ 04_Compras y contratos/
+│  └─ 2026_Traslado de oficina/
+└─ 09_Actividad principal/
+   └─ Ventas/
+```
+
+## Reglas de nombres
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Carpetas de transacción | año_nombre | `2026_Traslado de oficina` |
+| Archivos | fecha_contenido | `2026-11-24_Contrato de arrendamiento.pdf` |
+
+## Para mantenerlo en orden
+
+- No uses nombres de personas ni de departamentos en las carpetas. Usa "04_Compras y contratos", no "Carpeta de Ana".
+- No bajes más de función → actividad → transacción. Si quieres más detalle, pon un nombre más concreto.
+- Los documentos que debes guardar mucho tiempo (contratos, contabilidad) llevan un plazo de conservación; elimínalos cuando pase.
+
+## Cuándo encaja mejor otro estilo
+
+- Documentos que solo usas tú → **PARA**
+- Trabajo dividido por proyectos → **Gestión de proyectos (PMBOK, 5 fases)**
+
+Fuente: ISO 15489-1:2016 (Gestión de documentos); Archivo Nacional de Australia, "Classifying information", https://www.naa.gov.au/information-management/describe-information/classifying-information
+''',
+'tier-protocol': r'''# Cómo usar TIER Protocol 4.0
+
+> La especificación de carpetas de investigación de Project TIER (Teaching Integrity in Empirical Research). Los datos originales quedan intactos y todos los cambios se hacen con scripts, así que **cualquiera que ejecute los scripts obtiene los mismos resultados**. Encaja en investigación estadística y empírica y en paquetes de replicación para revistas.
+
+## Qué va en cada carpeta
+
+| Carpeta | Qué va |
+|---|---|
+| **Data/InputData** | Los datos originales que recibiste. No los modifiques nunca |
+| **Data/InputData/Metadata** | Guía de fuentes (dónde y cuándo los obtuviste) y libros de códigos |
+| **Data/IntermediateData** | Datos generados a mitad del procesamiento |
+| **Data/AnalysisData** | Datos finales de análisis y el apéndice de datos |
+| **Scripts/ProcessingScripts** | Scripts que convierten los originales en datos de análisis |
+| **Scripts/DataAppendixScripts** | Scripts que generan el apéndice de datos (resumen de variables) |
+| **Scripts/AnalysisScripts** | Scripts que generan tablas, figuras y resultados |
+| **Output/DataAppendixOutput** | Salida del apéndice de datos |
+| **Output/Results** | Resultados del estudio como tablas y figuras |
+
+Arriba del todo van el **Readme** (cómo leer y ejecutar todo) y el **informe** (tu artículo). El **script maestro** que ejecuta todos los scripts en orden va en Scripts.
+
+## Árbol de ejemplo
+
+```
+WageStudy/
+├─ Readme.txt
+├─ Report.pdf
+├─ Data/
+│  ├─ InputData/
+│  │  ├─ survey2025.csv
+│  │  └─ Metadata/
+│  ├─ IntermediateData/
+│  └─ AnalysisData/
+├─ Scripts/
+│  ├─ MasterScript.R
+│  ├─ ProcessingScripts/
+│  ├─ DataAppendixScripts/
+│  └─ AnalysisScripts/
+└─ Output/
+   ├─ DataAppendixOutput/
+   └─ Results/
+```
+
+## Reglas de nombres
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Carpetas y archivos | Sin espacios; cada palabra con mayúscula inicial | `ProcessingSurveyData.R` |
+
+Los nombres de carpeta quedan en inglés tal como los define la especificación, para que revisores y coautores los reconozcan enseguida.
+
+## Para mantenerlo en orden
+
+- No abras ni modifiques los archivos de InputData. Cualquier cambio se hace con un script.
+- Debes poder borrar Output en cualquier momento y regenerarlo con el script maestro.
+- Al publicar, comprime la carpeta entera como paquete de replicación.
+
+## Cuándo encaja mejor otro estilo
+
+- Investigación basada en leer bibliografía y escribir manuscritos → **Proyecto de investigación y estudio**
+- Creas modelos de aprendizaje automático → **Cookiecutter Data Science**
+
+Fuente: Project TIER, "TIER Protocol 4.0", https://www.projecttier.org/tier-protocol/protocol-4-0/root/
+''',
+'youtube-video': r'''# Cómo usar Crear vídeos de YouTube
+
+> Una carpeta por vídeo, dividida en seis cajas según el orden de trabajo. No es un estándar oficial. Es una estructura que propone Foldy, basada en métodos que han compartido varios youtubers y en las guías de los programas de edición.
+
+## Qué va en cada carpeta
+
+| Carpeta | Qué va dentro | Qué no |
+|---|---|---|
+| **_Compartido** | Logo, intro y cierre, música y fuentes que usas en muchos vídeos | Lo que usas en un solo vídeo |
+| **01_Plan** | Guion, lista de tomas, material de consulta y fuentes, condiciones del patrocinio | Grabaciones |
+| **02_Grabación** | Originales de la cámara, el móvil o la grabación de pantalla | Vídeos ya editados y exportados |
+| **03_Sonido** | Voz grabada aparte, música, efectos de sonido, licencias de la música | — |
+| **04_Gráficos** | Fotos, rótulos, archivos de trabajo de la miniatura | La miniatura final |
+| **05_Edición** | Archivos de proyecto de Premiere, DaVinci y otros editores | Grabaciones originales |
+| **06_Publicación** | Vídeo terminado, Shorts, miniatura final, archivos de subtítulos | Archivos en curso |
+
+## Árbol de ejemplo
+
+```
+YouTube/
+├─ _Compartido/
+└─ 2026/
+   ├─ 2026-12-20_Producto_Aspiradora sin cable/
+   └─ 2026-12-24_Libro_Título del libro/
+      ├─ 01_Plan/
+      ├─ 02_Grabación/
+      ├─ 03_Sonido/
+      ├─ 04_Gráficos/
+      ├─ 05_Edición/
+      └─ 06_Publicación/
+```
+
+## Reglas de nombres
+
+- Patrón: `Fecha_Tema_Título`. Las carpetas se ordenan por fecha y el nombre ya dice qué tipo de vídeo es.
+- Si tu canal trata un solo tema, deja el tema vacío y quedará `Fecha_Título`.
+- Usa siempre la misma palabra para cada tema. Si mezclas "Libro" y "Libros", las búsquedas se dividen en dos. Busca `_Libro_` para ver solo los vídeos de libros.
+
+## Qué guardar según el tema
+
+| Tema | 01_Plan | Otras cajas |
+|---|---|---|
+| Producto | Datos del producto, condiciones del patrocinio | Tus tomas del producto en 02_Grabación |
+| Película | Notas, permiso para usar escenas y carteles | Cartel en 04_Gráficos |
+| Libro | Citas y números de página | Foto de la portada en 04_Gráficos |
+| Actualidad | Enlaces a las noticias, fecha de consulta, fuentes de los datos | Gráficas en 04_Gráficos |
+
+## Para mantenerlo en orden
+
+- **Cuando empieces a editar, no muevas ni renombres los originales.** El archivo de edición recuerda dónde estaban; si cambian de sitio, los clips desaparecen en tu editor.
+- El orden de carpetas de Foldy no mueve los archivos de una carpeta de vídeo, porque cada una lleva un archivo de marca oculto (`.foldy-project`).
+- Elige la misma plantilla para el próximo vídeo. Si la creas dentro de la carpeta YouTube, se añade ahí y `_Compartido` queda igual.
+- Después de publicar, copia la carpeta entera del vídeo a un disco externo. No borres los originales hasta comprobar la copia.
+- ¿Falta espacio? Mira primero los originales sin usar de 02_Grabación. Conserva 05_Edición y 06_Publicación.
+
+## Cuándo encaja mejor otro estilo
+
+- Solo reúnes fotos y vídeos, sin editar → **Archivo de fotos y vídeos**
+- Trabajas sobre todo con logos o carteles, no con vídeo → **Recursos de diseño y creación**
+''',
 }

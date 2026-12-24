@@ -144,6 +144,11 @@ public static partial class TemplatePlanner
             UseEnglishNames = options.UseEnglishNames,
         };
         var root = Path.GetFullPath(targetRoot);
+        if (template.ReuseRoot && ReusedParent(template, root, options) is { } parent)
+        {
+            root = parent;
+        }
+
         var plan = new TemplatePlan { TargetRoot = root, TopFolder = root };
         plan.Issues.AddRange(TemplateValidator.Validate(template));
 
@@ -157,8 +162,10 @@ public static partial class TemplatePlanner
             }
         }
 
+        // 꼭 채우지 않아도 되는 칸이 비면 이름에서 그 자리를 구분 기호와 함께 뺀다 (날짜_분야_제목 → 날짜_제목)
+        var skippable = template.Variables.Where(v => !v.Required && !merged.ContainsKey(v.Key)).Select(v => v.Key).ToList();
         var missing = new HashSet<string>(StringComparer.Ordinal);
-        Build(template.Tree, "", root, "", options, fs, plan.Roots, plan, missing, parentExcluded: false);
+        Build(template.Tree, "", root, "", options, fs, plan.Roots, plan, missing, skippable, parentExcluded: false);
         foreach (var v in template.Variables)
         {
             if (v.Required && (!options.Values.TryGetValue(v.Key, out var val) || string.IsNullOrWhiteSpace(val)))
@@ -185,9 +192,25 @@ public static partial class TemplatePlanner
         return plan;
     }
 
+    /// <summary>만들 위치가 이미 이 틀의 맨 위 폴더이면 그 위 폴더 (거기서부터 있는 폴더를 이어 쓴다), 아니면 null.</summary>
+    private static string? ReusedParent(FolderTemplate template, string root, TemplatePlanOptions o)
+    {
+        if (template.Tree.Count != 1 || template.Tree[0].IsFile)
+        {
+            return null;
+        }
+
+        var node = template.Tree[0];
+        var trimmed = Path.TrimEndingDirectorySeparator(root);
+        var here = Path.GetFileName(trimmed);
+        var rawName = o.UseEnglishNames && !string.IsNullOrWhiteSpace(node.NameEn) ? node.NameEn! : node.Name;
+        var name = TemplateVariables.Substitute(rawName, o.Values, o.Now, []);
+        return string.Equals(here, name, StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(trimmed) : null;
+    }
+
     private static void Build(
         IList<TemplateNode> nodes, string keyPrefix, string root, string relParent, TemplatePlanOptions o,
-        ITemplateFileSystem fs, List<PlannedNode> output, TemplatePlan plan, HashSet<string> missing, bool parentExcluded)
+        ITemplateFileSystem fs, List<PlannedNode> output, TemplatePlan plan, HashSet<string> missing, IReadOnlyList<string> skippable, bool parentExcluded)
     {
         var ctx = new Dictionary<string, string>(o.Values, StringComparer.Ordinal);
         for (var i = 0; i < nodes.Count; i++)
@@ -202,7 +225,7 @@ public static partial class TemplatePlanner
             var excluded = parentExcluded || o.Excluded.Contains(key) || (node.Optional && !o.IncludedOptional.Contains(key));
             var rawName = o.UseEnglishNames && !string.IsNullOrWhiteSpace(node.NameEn) ? node.NameEn! : node.Name;
             var nodeMissing = new List<string>();
-            var resolved = TemplateVariables.Substitute(rawName, o.Values, o.Now, nodeMissing);
+            var resolved = TemplateVariables.Substitute(TemplateVariables.WithoutEmpty(rawName, skippable), o.Values, o.Now, nodeMissing);
             foreach (var m in nodeMissing)
             {
                 missing.Add(m);
@@ -255,7 +278,7 @@ public static partial class TemplatePlanner
 
             if (last is not null && !node.IsFile)
             {
-                Build(node.Children, key, root, rel, o, fs, last.Children, plan, missing, excluded);
+                Build(node.Children, key, root, rel, o, fs, last.Children, plan, missing, skippable, excluded);
             }
         }
     }

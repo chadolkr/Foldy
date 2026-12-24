@@ -34,6 +34,11 @@ public sealed class FolderTemplate
 
     public IList<TemplateNode> Tree { get; set; } = [];
 
+    /// <summary>
+    /// 맨 위 폴더 하나를 계속 이어 쓰는 틀 (유튜브/2026/영상…). 그 폴더 안에서 다시 만들면 유튜브 안에 유튜브를 또 만들지 않고 이어서 만든다.
+    /// </summary>
+    public bool ReuseRoot { get; set; }
+
     /// <summary>사용법 안내문 (Markdown). 내장 템플릿은 &lt;id&gt;.guide.md에서 채운다.</summary>
     public string? Guide { get; set; }
 
@@ -157,7 +162,7 @@ public static class TemplateCategories
     private static readonly string[] OrderKo = ["개인·업무", "프로젝트", "기록·보관", "미디어·창작"];
 
     /// <summary>묶음 안에서 먼저 보여 줄 대중적인 템플릿 (PARA가 맨 앞이고 처음 고른 상태). 없는 것은 그 뒤, 원래 순서.</summary>
-    public static readonly IReadOnlyList<string> Popular = ["para", "date-archive", "household-life", "document-workflow", "number-prefix", "johnny-decimal", "photo-archive", "pm-project", "it-project", "cde-project"];
+    public static readonly IReadOnlyList<string> Popular = ["para", "date-archive", "household-life", "document-workflow", "number-prefix", "johnny-decimal", "photo-archive", "youtube-video", "pm-project", "it-project", "cde-project"];
 
     /// <summary>묶음 안 순서 (대중적인 것 먼저).</summary>
     public static int PopularityOf(string id)

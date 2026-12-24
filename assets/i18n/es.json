@@ -1136,6 +1136,7 @@
   "os.hiddenFile": "Archivo oculto",
   "os.link": "No se siguen las carpetas de vínculo ni de unión.",
   "os.linkSkip": "No se siguen enlaces simbólicos ni uniones",
+  "os.mediaProject": "Esta es una carpeta de trabajo de vídeo o diseño, así que no se ordena. Los archivos de edición recuerdan dónde están los originales; si se mueven, los clips o las imágenes pueden desaparecer en tu editor. Elige otra carpeta.",
   "os.noFolder": "La carpeta no existe.",
   "os.project": "No se ordenan los repositorios Git ni las carpetas de proyectos de desarrollo o IA (con .git, .sln, package.json, .claude, CLAUDE.md, etc.). Mover archivos podría romper compilaciones o el historial de Git. Ordena una carpeta normal fuera del proyecto.",
   "os.system": "No se ordenan las carpetas de Windows ni de instalación de programas.",

@@ -307,8 +307,8 @@ public static class FolderCompare
 
                     if (e is DirectoryInfo sub)
                     {
-                        // 저장소·개발 프로젝트 안은 비교하지 않는다 (맞추면 빌드·기록이 깨질 수 있다). 숨김 .git 같은 것도 뺀다.
-                        if ((sub.Attributes & FileAttributes.Hidden) != 0 || sub.Name is ".git" or ".foldy" || OrganizeScanner.IsProjectFolder(sub.FullName))
+                        // 저장소·개발 프로젝트 안은 비교하지 않는다 (맞추면 빌드·기록이 깨질 수 있다). 숨김 .git 같은 것도 뺀다. 영상·디자인 작업 폴더는 비교한다.
+                        if ((sub.Attributes & FileAttributes.Hidden) != 0 || sub.Name is ".git" or ".foldy" || OrganizeScanner.IsCodeProject(sub.FullName))
                         {
                             continue;
                         }
