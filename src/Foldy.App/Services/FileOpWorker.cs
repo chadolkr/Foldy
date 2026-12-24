@@ -221,7 +221,8 @@ public static class FileOpWorker
             Log.Information("관리자 권한 도우미 시작: {Kind} {Count}개, 첫 항목 {First}", req.Kind, req.Sources.Count, req.Sources[0]);
             var utf8 = new UTF8Encoding(false);
             using var reader = new StreamReader(server, utf8, false, 4096, leaveOpen: true);
-            using var writer = new StreamWriter(server, utf8, 4096, leaveOpen: true) { AutoFlush = true };
+            using var link = new QuietWriter(new StreamWriter(server, utf8, 4096, leaveOpen: true) { AutoFlush = true });
+            var writer = link.Writer;
             var cancelRequested = false;
             try
             {

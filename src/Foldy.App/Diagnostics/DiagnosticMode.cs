@@ -12,7 +12,7 @@ namespace Foldy.App.Diagnostics;
 /// 진단 모드: 켜면 상세(Debug) 기록을 남기고 24시간 뒤 저절로 꺼진다. 평소에는 Information 이상만.
 /// 폴더·드라이브 열기 실패는 진단 모드와 상관없이 원인 파악에 필요한 정보(드라이브 종류, 매핑 UNC,
 /// 프로세스 권한·세션, Win32 오류 코드, 걸린 시간)를 남긴다. 드라이브 루트 실패는 오류(Error)로 남겨
-/// 동의한 경우 오류 보고서로 자동 신고된다 (경로·사용자 이름은 보고서에서 가려진다).
+/// 동의한 경우 오류 보고서로 자동 신고된다 (경로·사용자 이름은 보고서에서 가려진다). 드라이브가 없거나 비어 있는 것은 신고하지 않는다.
 /// </summary>
 internal static class DiagnosticMode
 {
@@ -54,7 +54,10 @@ internal static class DiagnosticMode
         var ctx = root is null ? "" : DriveContext(root);
         if (root is not null && path.Length <= 3)
         {
-            Log.Error(error, "드라이브 열기 실패 {Root} (Win32 {Code}, {Ms}ms). {Drive} {Env}", root, code, (int)elapsed.TotalMilliseconds, ctx, ProcessContext());
+            // 뺀 드라이브·빈 CD는 화면 안내로 충분하다: 기록에는 남기고(경고) 오류 보고서로는 보내지 않는다
+            var away = Foldy.Core.FileSystem.DriveOpenErrors.IsDriveAway(
+                Foldy.Platform.SystemInfo.Drives.TypeOf(root) == Foldy.Platform.SystemInfo.NativeDriveType.NoRootDir, code);
+            Log.Write(away ? LogEventLevel.Warning : LogEventLevel.Error, error, "드라이브 열기 실패 {Root} (Win32 {Code}, {Ms}ms). {Drive} {Env}", root, code, (int)elapsed.TotalMilliseconds, ctx, ProcessContext());
         }
         else
         {

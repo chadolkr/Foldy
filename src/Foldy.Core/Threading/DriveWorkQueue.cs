@@ -279,6 +279,13 @@ public sealed class DriveWorkQueue : IAsyncDisposable
 
         public override void Cancel() => Tcs.TrySetCanceled(ct.IsCancellationRequested ? ct : new CancellationToken(true));
 
-        public override void Fail(Exception ex) => Tcs.TrySetException(ex);
+        public override void Fail(Exception ex)
+        {
+            Tcs.TrySetException(ex);
+
+            // 부른 쪽이 이미 떠났으면(탭을 닫음 등) 아무도 이 결과를 보지 않아 "관찰되지 않은 예외"로 신고됐다 (자동 신고 #101, #120).
+            // 드라이브가 답이 없는 것은 앱 오류가 아니므로 본 것으로 표시한다. 기다리는 쪽은 그대로 이 예외를 받는다.
+            _ = Tcs.Task.Exception;
+        }
     }
 }

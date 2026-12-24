@@ -2,6 +2,7 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
+- 2026-12-24 (1.31.1 준비): 자동 오류 신고 정리(#11·#12·#68·#69·#101·#120·#173). `DriveOpenErrors`, `QuietWriter`, `DriveWorkQueue`의 멈춘 작업. DECISIONS.md 같은 날짜 항목.
 - 2026-12-24 (1.31.0 준비): 유튜브 영상 만들기 틀(youtube-video, 내장 20가지), `ReuseRoot`, 비워 둘 수 있는 변수(`TemplateVariables.WithoutEmpty`), 편집 원본 보호(`OrganizeScanner.KeepTogetherMarker`·`IsCodeProject`). 번역 build/i18n/templates_tr5.py. DECISIONS.md 같은 날짜 항목.
 - 2026-11-28 (1.19.0 준비): "나만 설치" MSI(`FoldyUser.wxs`, `UserMsiInstall`, 릴리스 `Foldy-Setup-user.msi`), 모으기 진행률(`CrawlStatus.Permille`, `sw.drv.pct`). 남은 것: 소개 페이지 storeNote가 1.15.0 전 내용(Store 판에 없는 기능 목록)이라 고쳐야 함.
 - 2026-11-28 (1.18.1 준비): 모으기 목록을 글자#볼륨 일련번호로(`SlowCrawler.KeyOf`·`StoreFor`·`Adopt`·`MoveList`, `VolumeId`), 서비스는 켜진 채 디스크가 빠지거나 바뀌면 색인을 비우고 다시 연다(`state.rs start_ntfs`). DECISIONS.md 같은 날짜.

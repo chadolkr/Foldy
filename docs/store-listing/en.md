@@ -89,6 +89,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.31.1
+• Fixed: deleting with administrator rights could end in an error even though it had worked, and closing a document tab while it was loading, or closing Foldy, could cause an error.
+
 1.31.0
 • YouTube video template: one Date_Topic_Title folder per video, with six steps from plan to upload.
 • Tidying keeps folders with video or design editing files together, and syncing two panes now compares them too.
@@ -109,9 +112,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.26.1
 • The user guide (F1) has two new parts: "Many tools in one Foldy", which shows where to find the everyday basics of tools you used to install separately, and "Choosing free software safely".
-
-1.26.0
-• OneDrive appears in the left list with a cloud. Online-only files show a small cloud, and Foldy does not download them until you open them.
 
 ## Product features (one per line)
 

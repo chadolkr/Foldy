@@ -89,6 +89,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.31.1
+• Corregido: eliminar con permisos de administrador podía acabar en error aunque hubiera funcionado, y cerrar la pestaña de un documento mientras se cargaba, o cerrar Foldy, podía causar un error.
+
 1.31.0
 • Plantilla para vídeos de YouTube: una carpeta Fecha_Tema_Título por vídeo, con seis pasos del plan a la publicación.
 • Al ordenar no se separan las carpetas con archivos de edición de vídeo o diseño, y al sincronizar dos paneles ahora también se comparan.
@@ -106,9 +109,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.27.0
 • Revisión contra ransomware (menú Proteger): busca carpetas compartidas que se abren sin contraseña y explica con palabras sencillas qué hacer si ya te afectó.
 • Al sincronizar dos paneles, se detiene y pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.
-
-1.26.1
-• La guía (F1) tiene dos apartados nuevos: "Muchas herramientas en un solo Foldy", que muestra dónde está lo básico de las herramientas que antes instalaba por separado, y "Elegir programas gratuitos con seguridad".
 
 ## Características del producto (una por línea)
 
