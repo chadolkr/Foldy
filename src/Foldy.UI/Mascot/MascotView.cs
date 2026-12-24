@@ -174,7 +174,7 @@ public sealed class MascotView : FrameworkElement
         if (sceneChanged)
         {
             _animTime = 0; // 새 장면은 처음 동작부터 (완료·오류 같은 한 번짜리 장면)
-            ToolTip = next.Visible ? $"연주 · 우진 — {Catalog.Get(next.Scene).Description}" : null;
+            ToolTip = next.Visible ? Catalog.Get(next.Scene).Description : null;
         }
 
         if (wasVisible != next.Visible)
@@ -313,10 +313,7 @@ public sealed class MascotView : FrameworkElement
             _painter = new MascotPainter(
                 MascotPalette.Resolve(this, retro),
                 retro ? Catalog.Render.RetroScale : 0,
-                Catalog.Render.MaxWorldWidth)
-            {
-                PixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip,
-            };
+                Catalog.Render.MaxWorldWidth);
         }
 
         return _painter;
@@ -359,7 +356,7 @@ public sealed class MascotView : FrameworkElement
             drawingContext.DrawImage(
                 _retroBitmap,
                 new Rect(0, 0, _retroBitmap.PixelWidth * (double)Catalog.Render.RetroScale, _retroBitmap.PixelHeight * (double)Catalog.Render.RetroScale));
-            painter.PaintLabels(drawingContext); // 이름표와 말풍선 글리프는 확대 후에 또렷하게
+            painter.PaintOverlay(drawingContext); // 유니폼 글자와 말풍선 글리프는 확대 후에 또렷하게
             drawingContext.Pop();
         }
         else

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using Foldy.Presentation.Mascot;
@@ -50,18 +49,19 @@ internal sealed class Pose
 
 /// <summary>
 /// 마스코트 장면을 DrawingContext로 그린다. 모던(벡터)과 레트로(저해상도 렌더 후 확대)가 같은 코드를 쓴다.
-/// 디자인 좌표계: 높이 48, 땅 y=38, 그 밑 10px는 이름표 자리. 폭은 최대 MaxWorld까지 쓰고 남으면 가운데 정렬.
+/// 디자인 좌표계: 높이 56, 땅 y=51.5. 폭은 최대 MaxWorld까지 쓰고 남으면 가운데 정렬.
 /// </summary>
 public sealed partial class MascotPainter
 {
-    public const double DesignHeight = 64;
+    public const double DesignHeight = 56;
     public const double Ground = 51.5;
 
     private const double KidScale = 0.8;
 
     private readonly Dictionary<Color, SolidColorBrush> _brushes = [];
     private readonly Dictionary<(Color, double), Pen> _pens = [];
-    private readonly List<(string Name, double X)> _labels = [];
+    private readonly List<(char Letter, double X)> _kids = [];
+    private readonly List<(char Letter, Matrix At)> _letters = [];
     private readonly MascotPalette _p;
     private double _minStroke;
     private readonly double _maxWorld;
@@ -87,23 +87,22 @@ public sealed partial class MascotPainter
         _maxWorld = maxWorld;
     }
 
-    /// <summary>직전 Paint에서 그려진 아이들의 (이름, x). 테스트가 플레이 위치를 확인하는 데 쓴다.</summary>
-    internal IReadOnlyList<(string Name, double X)> Labels => _labels;
+    /// <summary>직전 Paint에서 그려진 아이들의 (유니폼 글자, x). 테스트가 플레이 위치를 확인하는 데 쓴다.</summary>
+    internal IReadOnlyList<(char Letter, double X)> Kids => _kids;
 
     /// <summary>직전 Paint에서 실제로 쓴 월드 폭(= 가운데 정렬된 장면 폭).</summary>
     internal double WorldWidth => _w;
 
-    /// <summary>true면 이름표를 장면과 같은 패스에서 그린다. 레트로는 끄고 <see cref="PaintLabels"/>로 확대 후에 또렷하게 얹는다.</summary>
-    public bool DrawLabelsInline { get; set; } = true;
-
-    public double PixelsPerDip { get; set; } = 1.0;
+    /// <summary>true면 유니폼 글자와 말풍선을 장면과 같은 패스에서 그린다. 레트로는 끄고 <see cref="PaintOverlay"/>로 확대 후에 또렷하게 얹는다.</summary>
+    public bool DrawLettersInline { get; set; } = true;
 
     /// <summary>
     /// 한 장면을 그린다. u = 장면 반복 위상(0~1), t = 장면 시작 후 누적 초(속도 반영; 눈 깜빡임 등 연속 동작용).
     /// </summary>
     public void Paint(DrawingContext dc, double width, MascotFrame frame, double u, double t, int cycle = 0)
     {
-        _labels.Clear();
+        _kids.Clear();
+        _letters.Clear();
         if (!frame.Visible || width < 20)
         {
             return;
@@ -122,82 +121,70 @@ public sealed partial class MascotPainter
         dc.PushTransform(new TranslateTransform(_ox, 0));
         Line(_p.Border, 2, 6, Ground + 1.2, _w - 6, Ground + 1.2);
         DrawScene();
-        if (DrawLabelsInline)
+        if (DrawLettersInline)
         {
             DrawBubble();
-            DrawLabelTexts();
         }
 
         dc.Pop();
         dc.Pop();
     }
 
-    /// <summary>레트로용: 직전 Paint에서 기록한 이름표를 확대된 비트맵 위에 벡터 글자로 얹는다.</summary>
-    public void PaintLabels(DrawingContext dc)
+    /// <summary>레트로용: 직전 Paint에서 기록한 등번호 글자(Y·W)와 말풍선을 확대된 비트맵 위에 또렷하게 얹는다.</summary>
+    public void PaintOverlay(DrawingContext dc)
     {
-        if (_labels.Count == 0)
+        if (_kids.Count == 0)
         {
             return;
         }
 
         _dc = dc;
         dc.PushTransform(new TranslateTransform(_ox, 0));
-        // 말풍선 글리프도 확대 후 또렷하게: 레트로용 최소 선 굵기를 잠시 끈다
+        // 확대 후에는 레트로용 최소 선 굵기를 잠시 끈다
         var ms = _minStroke;
         _minStroke = 0;
+        foreach (var (letter, m) in _letters)
+        {
+            dc.PushTransform(new MatrixTransform(m));
+            DrawLetter(letter);
+            dc.Pop();
+        }
+
         DrawBubble();
         _minStroke = ms;
-        DrawLabelTexts();
         dc.Pop();
     }
 
-    private List<(string Name, double X, FormattedText Ft)> ResolveLabels()
+    /// <summary>유니폼 글자: 연주는 Y, 우진은 W. 좌우 대칭이라 왼쪽을 볼 때 뒤집혀도 그대로 읽힌다. 짙은 테두리로 밝은 강조색에서도 보이게 한다.</summary>
+    private void DrawLetter(char letter)
     {
-        // 이름표: 서로 겹치면(글자 폭보다 가까우면) 가운데를 기준으로 좌우로 밀어낸다. 정렬은 실제 x 순서.
-        var items = _labels
-            .Select(l => (l.Name, l.X, Ft: new FormattedText(
-                l.Name,
-                CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Malgun Gothic, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal),
-                8.5,
-                B(_p.Text),
-                PixelsPerDip)))
-            .OrderBy(l => l.X)
-            .ToList();
-        var xs = items.Select(i => i.X).ToArray();
-        for (var i = 1; i < xs.Length; i++)
+        var g = new StreamGeometry();
+        using (var c = g.Open())
         {
-            var need = ((items[i - 1].Ft.Width + items[i].Ft.Width) / 2) + 3;
-            if (xs[i] - xs[i - 1] < need)
+            if (letter == 'Y')
             {
-                var mid = (xs[i] + xs[i - 1]) / 2;
-                xs[i - 1] = mid - (need / 2);
-                xs[i] = mid + (need / 2);
+                c.BeginFigure(new Point(-2.9, -22.4), false, false);
+                c.PolyLineTo([new Point(0, -19.2), new Point(2.9, -22.4)], true, true);
+                c.BeginFigure(new Point(0, -19.2), false, false);
+                c.LineTo(new Point(0, -16), true, true);
+            }
+            else
+            {
+                c.BeginFigure(new Point(-3.7, -22.4), false, false);
+                c.PolyLineTo([new Point(-2, -16.1), new Point(0, -20.6), new Point(2, -16.1), new Point(3.7, -22.4)], true, true);
             }
         }
 
-        var res = new List<(string, double, FormattedText)>();
-        for (var i = 0; i < items.Count; i++)
-        {
-            var w = items[i].Ft.Width;
-            res.Add((items[i].Name, Math.Clamp(xs[i], (w / 2) + 1, Math.Max((w / 2) + 1, _w - (w / 2) - 1)), items[i].Ft));
-        }
-
-        return res;
+        g.Freeze();
+        _dc.DrawGeometry(null, Pn(letter == 'Y' ? _p.BodyDark : _p.Jersey2Dark, 3), g);
+        _dc.DrawGeometry(null, Pn(Colors.White, 1.6), g);
     }
 
-    /// <summary>겹침을 푼 뒤의 이름표 위치와 폭 (테스트용).</summary>
-    internal IReadOnlyList<(string Name, double X, double Width)> ResolvedLabels() =>
-        ResolveLabels().Select(l => (l.Name, l.X, l.Ft.Width)).ToList();
+    /// <summary>레트로: 나중에 그린 공이나 아이가 가슴을 가리면 그 글자는 얹지 않는다.</summary>
+    private void HideLettersBehind(double cx, double cy, double radius) =>
+        _letters.RemoveAll(l => (l.At.Transform(LetterCenter) - new Point(cx, cy)).Length < radius);
 
-    private void DrawLabelTexts()
-    {
-        foreach (var (_, x, ft) in ResolveLabels())
-        {
-            _dc.DrawText(ft, new Point(x - (ft.Width / 2), Ground + 6.8 - (ft.Height / 2)));
-        }
-    }
+    private static readonly Point LetterCenter = new(0, -19.2);
 
     // ───────────────────────── 기본 도구 ─────────────────────────
 
@@ -300,7 +287,7 @@ public sealed partial class MascotPainter
 
     // ───────────────────────── 아이들 ─────────────────────────
 
-    /// <summary>연주(Yeonju: 여, 포니테일)와 우진(Woojin: 남, 짧은 머리). 발이 (x, 땅)에 선다. 이름표는 발 밑에 따라온다.</summary>
+    /// <summary>연주(Yeonju: 여, 포니테일)와 우진(Woojin: 남, 짧은 머리). 발이 (x, 땅)에 선다. 유니폼에 Y, W를 단다.</summary>
     private void Kid(Who who, double x, Pose p)
     {
         var girl = who == Who.Yeonju;
@@ -312,9 +299,11 @@ public sealed partial class MascotPainter
         var bob = walking ? Math.Abs(Math.Sin(p.Walk * Math.PI)) * (run ? 2.0 : 1.3) : 0;
         var hipY = -9 + (3.2 * p.Crouch) - bob;
         var by = Ground - p.Lift;
-        _labels.Add((girl ? "연주" : "우진", x));
+        var letter = girl ? 'Y' : 'W';
+        var angle = (p.Tilt + (run ? 8 : 0)) * p.Facing;
+        _kids.Add((letter, x));
 
-        Push(x, by, (p.Tilt + (run ? 8 : 0)) * p.Facing, p.Facing * KidScale, KidScale, 0, 0);
+        Push(x, by, angle, p.Facing * KidScale, KidScale, 0, 0);
         if (p.Bubble)
         {
             _anchor = new Point(x + (p.Facing * 0), by + ((hipY - 28) * KidScale));
@@ -352,8 +341,21 @@ public sealed partial class MascotPainter
         RR(jerseyDark, -5.4, -14.2, 10.8, 6.6, 1.8);
         RR(jersey, -5.4, -24.2, 10.8, 11.2, 2.6);
         RR(Colors.White, -5.4, -14.6, 10.8, 1.1, 0.5);
-        Poly(_p.Skin, null, new Point(-1.8, -24.2), new Point(1.8, -24.2), new Point(0, -21.6));
-        Line(Colors.White, 0.9, -5.2, -19.4, 5.2, -19.4);
+        if (DrawLettersInline)
+        {
+            DrawLetter(letter);
+        }
+        else
+        {
+            var at = Matrix.Identity;
+            at.Translate(0, hipY + 9);
+            at.Scale(p.Facing * KidScale, KidScale);
+            at.Rotate(angle);
+            at.Translate(x, by);
+            var center = at.Transform(LetterCenter);
+            HideLettersBehind(center.X, center.Y, 6);
+            _letters.Add((letter, at));
+        }
 
         // 머리: 머리카락 → 얼굴 → 앞머리
         Oval(hair, 0, -31.2, 5.9, 5.0);
@@ -440,6 +442,7 @@ public sealed partial class MascotPainter
 
     private void Basketball(double cx, double cy, double rot = 0, double r = 4.2)
     {
+        HideLettersBehind(cx, cy, r + 2);
         Push(cx, cy, rot);
         if (_minStroke > 0)
         {
