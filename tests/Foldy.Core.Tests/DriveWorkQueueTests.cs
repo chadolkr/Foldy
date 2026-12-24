@@ -65,7 +65,7 @@ public class DriveWorkQueueTests
         var after = await q.Enqueue(_ => 42, WorkPriority.ActiveTab, Ct);
         after.Should().Be(42);
         sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(1), "새 워커 스레드가 즉시 처리해야 한다");
-        q.Health.Should().Be(DriveHealth.Ok);
+        SpinWait.SpinUntil(() => q.Health == DriveHealth.Ok, TimeSpan.FromSeconds(2)).Should().BeTrue("결과를 돌려준 바로 뒤에 상태가 돌아온다");
         release.Set();
     }
 
