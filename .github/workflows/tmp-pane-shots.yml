@@ -24,11 +24,15 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'shots'
           New-Item -ItemType Directory -Force $out | Out-Null
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          Start-Sleep 3
           cargo build --release --manifest-path engine/Cargo.toml
           dotnet build src/Foldy.App -c Release -p:Platform=x64
           $l = if ($env:PICK -eq 'ko') { '' } else { $env:PICK }
           ./build/doc-screenshots.ps1 -Out $out -Lang $l
-          foreach ($f in Get-ChildItem $out | Where-Object { $_.Name -in 'main.png', 'main.focus.json', 'review-small.png', 'review-dark.png', 'review-large.png', 'hero.png' }) {
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem $out | Where-Object { $_.Name -ne 'jobs-mascot.png' }) {
+            if ($f.Extension -eq '.png') { $im = [System.Drawing.Image]::FromFile($f.FullName); $w = $im.Width; $im.Dispose(); Write-Host "$($f.Name) $w"; if ($w -lt 1300) { continue } }
             $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
             Write-Host "@@FILE $($f.Name)"
             for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Host "@@$($b.Substring($i, [Math]::Min(4000, $b.Length - $i)))" }
