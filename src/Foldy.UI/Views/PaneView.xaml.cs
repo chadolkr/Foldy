@@ -125,6 +125,34 @@ public partial class PaneView : UserControl
         pane.Drives.CollectionChanged += (_, _) => _tree.SetDrives(pane.Drives);
         ShowTab(pane.ActiveTab);
         UpdateActive();
+        UpdateActionDirection(otherHidden: false);
+    }
+
+    // ───────────── 창 위 단추 줄 ─────────────
+
+    /// <summary>복사·이동 단추에 반대쪽 창이 있는 쪽 화살표를 붙인다. 이 창만 크게 볼 때는 뺀다.</summary>
+    private void UpdateActionDirection(bool otherHidden)
+    {
+        var direction = otherHidden || _host is null ? 0 : ReferenceEquals(_pane, _host.Shell.Left) ? 1 : -1;
+        ActCopy.Direction = direction;
+        ActMove.Direction = direction;
+        Actions.InvalidateMeasure();
+    }
+
+    /// <summary>단추는 자기가 있는 창에 적용된다. 마우스가 아닌 방법(화면 낭독기 등)으로 눌러도 먼저 이 창을 고른다.</summary>
+    private void OnAction(object sender, RoutedEventArgs e)
+    {
+        Activate();
+        if (sender is FrameworkElement { Tag: string id })
+        {
+            _host?.RunCommand(id == "file.delete" && (Keyboard.Modifiers & ModifierKeys.Shift) != 0 ? "file.deletePermanent" : id);
+        }
+    }
+
+    private void OnActionPreview(object sender, RoutedEventArgs e)
+    {
+        Activate();
+        TogglePreview();
     }
 
     /// <summary>성능 측정(--bench-shell)용: 목록과 그 스크롤러.</summary>
@@ -262,6 +290,7 @@ public partial class PaneView : UserControl
             FolderLayer.Visibility = Visibility.Collapsed;
             ImageLayer.Visibility = Visibility.Collapsed;
             DocumentLayer.Visibility = Visibility.Visible;
+            Actions.Visibility = Visibility.Collapsed; // 문서·Git 화면에는 고를 파일이 없다
             DocumentLayer.Content = _host.CreateTabView(tab, _pane);
             Crumbs.Path = tab.Location ?? "";
             GitChip.Visibility = Visibility.Collapsed;
@@ -271,6 +300,7 @@ public partial class PaneView : UserControl
 
         DocumentLayer.Content = null;
         DocumentLayer.Visibility = Visibility.Collapsed;
+        Actions.Visibility = Visibility.Visible;
         FolderLayer.Visibility = Visibility.Visible;
         if (_search is not null)
         {
@@ -819,6 +849,7 @@ public partial class PaneView : UserControl
     /// <summary>이 창 하나만 크게 보이는 중이면 단추를 [두 창으로 보기]로 바꾼다.</summary>
     public void SetSinglePane(bool onlyThis)
     {
+        UpdateActionDirection(onlyThis);
         SingleBtn.Content = onlyThis ? "\uE73F" : "\uE740";
         var name = Foldy.Core.Localization.Loc.T(onlyThis ? "pane.single.off" : "pane.single.on");
         SingleBtn.ToolTip = Foldy.Core.Localization.Loc.T(onlyThis ? "pane.single.off.tip" : "pane.single.on.tip");

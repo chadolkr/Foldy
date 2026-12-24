@@ -454,8 +454,60 @@ public sealed partial class MainWindowTests
     }
 
     /// <summary>
+    /// 사용자 2026-12-24 "버튼들이 어느 창에 적용되는지 확실하지 않아", "창위로 올리면 어때?":
+    /// 단추 줄이 두 창 위에 각각 있고, 다른 창을 보고 있었어도 누른 단추가 있는 창에 적용된다.
+    /// </summary>
+    [Fact]
+    public void Each_pane_has_its_own_buttons_above_the_list_and_they_act_on_that_pane()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "foldy-act-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            using var app = FoldyApp.Start(openPath: root); // 왼쪽 창이 지금 보는 창
+            app.Main.Patterns.Window.Pattern.SetWindowVisualState(WindowVisualState.Maximized);
+            AutomationElement[] Buttons(string id) => [.. app.Main.FindAllDescendants(app.By.ByAutomationId(id)).OrderBy(b => b.BoundingRectangle.Left)];
+            Retry.WhileFalse(() => Buttons("ActPreview").Length == 2, TimeSpan.FromSeconds(15), ignoreException: true).Result.Should().BeTrue("창마다 단추 줄이 있다");
+            Thread.Sleep(1000);
+            var lists = app.Main.FindAllDescendants(app.By.ByClassName("FastFileList")).OrderBy(l => l.BoundingRectangle.Left).ToArray();
+            lists.Should().HaveCount(2);
+            foreach (var id in new[] { "ActNewFolder", "ActTemplate", "ActTidy", "ActCopy", "ActMove", "ActRename", "ActDelete", "ActPreview" })
+            {
+                var pair = Buttons(id);
+                pair.Should().HaveCount(2, id);
+                for (var i = 0; i < 2; i++)
+                {
+                    pair[i].IsOffscreen.Should().BeFalse(id);
+                    pair[i].Name.Should().NotBeNullOrWhiteSpace("그림만 남아도 이름은 있다");
+                    pair[i].BoundingRectangle.Bottom.Should().BeLessThanOrEqualTo(lists[i].BoundingRectangle.Top + 2, "목록보다 위에 있다");
+                }
+
+                pair[0].BoundingRectangle.Right.Should().BeLessThanOrEqualTo(pair[1].BoundingRectangle.Left);
+                pair[0].BoundingRectangle.Right.Should().BeLessThanOrEqualTo(lists[0].BoundingRectangle.Right + 6, "왼쪽 창 밖으로 나가지 않는다");
+            }
+
+            var before = lists.Select(l => l.BoundingRectangle.Top).ToArray();
+            Buttons("ActPreview")[1].AsButton().Invoke();
+            AutomationElement[] Lists() => [.. app.Main.FindAllDescendants(app.By.ByClassName("FastFileList")).OrderBy(l => l.BoundingRectangle.Left)];
+            Retry.WhileFalse(() => Lists()[1].BoundingRectangle.Top > before[1] + 40, TimeSpan.FromSeconds(10), ignoreException: true)
+                .Result.Should().BeTrue("오른쪽 창의 단추는 오른쪽 창에 미리보기를 연다 (목록이 아래로 내려간다)");
+            Lists()[0].BoundingRectangle.Top.Should().Be(before[0], "왼쪽 창은 그대로다");
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(root, true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    /// <summary>
     /// 사용자 2026-12-23 "폴더 정리기능이 메뉴에 숨어 있어서 활용하기 힘들겠더라": 메뉴를 열지 않고
-    /// 아래 단추 줄의 [폴더 정리] → 방법 하나 → 정리 후 모습까지. 아직 아무것도 옮기지 않는다.
+    /// 창 위 단추 줄의 [폴더 정리] → 방법 하나 → 정리 후 모습까지. 아직 아무것도 옮기지 않는다.
     /// </summary>
     [Fact]
     public void Tidy_button_is_always_in_sight_and_leads_to_the_result_preview()
@@ -468,7 +520,7 @@ public sealed partial class MainWindowTests
         try
         {
             using var app = FoldyApp.Start(openPath: root);
-            var button = Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("FnTidy")), TimeSpan.FromSeconds(15), ignoreException: true).Result;
+            var button = Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("ActTidy")), TimeSpan.FromSeconds(15), ignoreException: true).Result;
             button.Should().NotBeNull("[폴더 정리]가 메뉴 밖에 보여야 한다");
             button!.IsOffscreen.Should().BeFalse();
             button.AsButton().Invoke();

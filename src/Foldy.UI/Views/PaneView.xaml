@@ -216,6 +216,18 @@
     <!-- 3행: Git 바 (저장소 안에서만. 높이를 0에서 빠르게 펼쳐 목록이 튀지 않게 한다) -->
     <!-- 3행: 한 줄 안내들 (Git 바, 관리 방식, 작업 태그) -->
     <StackPanel Grid.Row="3">
+    <!-- 이 창의 파일 작업 단추 (사용자 2026-12-24: "버튼들이 어느 창에 적용되는지 확실하지 않아", "창위로 올리면 어때? 시선이 처음부터 아래로 가지 않거든").
+         누르면 늘 이 창에 적용된다. 좁으면 ActionRow가 덜 중요한 글부터 그림으로 줄인다 -->
+    <fc:ActionRow x:Name="Actions" Margin="8,0,4,6">
+      <fc:ActionButton x:Name="ActNewFolder" Glyph="&#xE8F4;" KeyText="F7" KeepsLabel="2" Label="{loc:T shell.fn.newFolder}" ToolTip="{loc:T shell.fn.newFolder.tip}" Tag="file.newFolder" Click="OnAction" />
+      <fc:ActionButton x:Name="ActTemplate" Glyph="&#xF0E2;" KeepsLabel="2" Label="{loc:T shell.fn.template}" ToolTip="{loc:T side.template.tip}" Tag="folder.fromTemplate" Click="OnAction" />
+      <fc:ActionButton x:Name="ActTidy" Glyph="&#xEA99;" KeepsLabel="2" Label="{loc:T shell.fn.tidy}" ToolTip="{loc:T shell.fn.tidy.tip}" Tag="folder.organize" Click="OnAction" />
+      <fc:ActionButton x:Name="ActCopy" Glyph="&#xE8C8;" KeepsLabel="1" Label="{loc:T shell.fn.copy}" ToolTip="{loc:T shell.fn.copy.tip}" Tag="file.copy" Click="OnAction" />
+      <fc:ActionButton x:Name="ActMove" Glyph="&#xE8DE;" KeyText="F6" KeepsLabel="1" Label="{loc:T shell.fn.move}" ToolTip="{loc:T shell.fn.move.tip}" Tag="file.move" Click="OnAction" />
+      <fc:ActionButton x:Name="ActRename" Glyph="&#xE8AC;" KeyText="F2" Label="{loc:T shell.fn.rename}" ToolTip="{loc:T shell.fn.rename.tip}" Tag="file.rename" Click="OnAction" />
+      <fc:ActionButton x:Name="ActDelete" Glyph="&#xE74D;" KeyText="Del" Label="{loc:T shell.fn.delete}" ToolTip="{loc:T shell.fn.delete.tip}" Tag="file.delete" Click="OnAction" />
+      <fc:ActionButton x:Name="ActPreview" Glyph="&#xE8FF;" KeyText="F3" Label="{loc:T shell.fn.preview}" ToolTip="{loc:T shell.fn.preview.tip}" Click="OnActionPreview" />
+    </fc:ActionRow>
     <Border x:Name="GitBar" Height="0" Margin="8,0,8,0" ClipToBounds="True" Visibility="Collapsed">
       <Border Height="32" VerticalAlignment="Top" Margin="0,0,0,6" Padding="10,0,4,0" CornerRadius="{DynamicResource Radius}"
               Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
@@ -373,7 +385,7 @@
               <Button x:Name="EmptyTemplateButton" HorizontalAlignment="Center" Margin="0,12,0,0" Padding="12,4" MinHeight="32"
                       Visibility="Collapsed" Click="OnEmptyTemplate" ToolTip="{loc:T side.template.tip}" AutomationProperties.Name="{loc:T side.template}">
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="&#xE8F4;" FontFamily="{DynamicResource Font.Icon}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <TextBlock Text="&#xF0E2;" FontFamily="{DynamicResource Font.Icon}" VerticalAlignment="Center" Margin="0,0,8,0" />
                   <TextBlock Text="{loc:T side.template}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>

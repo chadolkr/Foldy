@@ -15,7 +15,7 @@ namespace Foldy.UiTests;
 public sealed class HandHintTests
 {
     /// <summary>
-    /// 마우스로 누른 단추가 안 될 때(파일을 고르지 않고 [F5 복사]) 이유가 아래 상태 칸이 아니라 마우스 포인터 바로 옆에 보인다.
+    /// 마우스로 누른 단추가 안 될 때(파일을 고르지 않고 [복사]) 이유가 아래 상태 칸이 아니라 마우스 포인터 바로 옆에 보인다.
     /// 끌어 놓기도 같은 자리(CursorHint)를 쓴다. 시험 PC에서는 프로그램으로 흉내 낸 끌기가 Windows 끌기로 이어지지 않아,
     /// 끌어 놓기 규칙은 DropRulesTests로, 자리는 이 시험으로 확인한다.
     /// </summary>
@@ -29,9 +29,9 @@ public sealed class HandHintTests
             using var app = FoldyApp.Start(openPath: empty);
             app.Main.Patterns.Window.Pattern.SetWindowVisualState(WindowVisualState.Maximized);
             var copy = Retry.WhileNull(
-                () => app.Main.FindAllDescendants(app.By.ByControlType(ControlType.Button)).FirstOrDefault(b => b.Name.StartsWith("Ctrl+Shift+F5", StringComparison.Ordinal)),
+                () => app.Main.FindFirstDescendant(app.By.ByAutomationId("ActCopy")),
                 TimeSpan.FromSeconds(15), ignoreException: true).Result;
-            copy.Should().NotBeNull("[F5 복사] 단추가 있다");
+            copy.Should().NotBeNull("[복사] 단추가 있다");
             var point = copy!.GetClickablePoint();
             Mouse.Click(point);
 
@@ -45,7 +45,7 @@ public sealed class HandHintTests
             Math.Min(Math.Abs(box.Top - point.Y), Math.Abs(box.Bottom - point.Y)).Should().BeLessThan(60, "포인터 바로 옆");
             Math.Abs(box.Left - point.X).Should().BeLessThan(120, "포인터 옆");
 
-            Mouse.Click(new Point(point.X, point.Y - 200)); // 다른 곳을 누르면 사라진다
+            Mouse.Click(new Point(point.X, point.Y + 250)); // 다른 곳(파일 목록)을 누르면 사라진다. 단추 줄은 창 위에 있다 (1.30.0)
             Retry.WhileFalse(() => FindHint(app) is null, TimeSpan.FromSeconds(5), ignoreException: true).Result.Should().BeTrue("다른 곳을 누르면 안내가 사라져야 한다");
         }
         finally
