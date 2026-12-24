@@ -125,7 +125,7 @@ const zhCN: Dictionary = {
       {
         id: 'template',
         kicker: '用模板创建文件夹',
-        key: 'Ctrl + Shift + N',
+        key: 'Ctrl + Shift + T',
         title: '网上看到的整理方法，\n点一下就搞定',
         summary:
           '听说 PARA 好用，想照着做却卡在建文件夹这一步？选一个模板，整套文件夹一次建好，还会告诉你每个文件夹放什么。',
@@ -147,7 +147,7 @@ const zhCN: Dictionary = {
     title: '日常操作，也更轻松',
     lead: '右键菜单、拖放和快捷键都和资源管理器一样。此外还有这些：',
     items: [
-      { icon: 'panes', title: '双窗格并排', text: '从左往右拖，或按 F5，复制就完成了。标签按颜色区分，打开的文件夹下次还在。' },
+      { icon: 'panes', title: '双窗格并排', text: '从左往右拖，或点“复制”，复制就完成了。标签按颜色区分，打开的文件夹下次还在。' },
       { icon: 'eye', title: '不打开也能看', text: '按 F3 即可在列表上方预览照片、文档、PDF 和代码。笔记（.md）会排版好再显示。' },
       { icon: 'turtle', title: '慢速磁盘也不会卡', text: '每次打开文件夹都会测速，遇到慢的地方先显示列表，繁重的工作放到后面。无需设置。' },
       { icon: 'undo', title: '出错也能找回', text: '用 Foldy 复制时被覆盖的文件会保留 7 天。删除的文件进入回收站。' },

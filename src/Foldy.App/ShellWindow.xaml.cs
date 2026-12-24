@@ -31,7 +31,7 @@ using Serilog;
 namespace Foldy.App;
 
 /// <summary>
-/// 메인 창: 좌우 패널 + 작업 패널 + 기능키 줄 + 상태바 (DESIGN.md 화면 구조). 조립 루트로서 서비스를 만들고 잇는다.
+/// 메인 창: 좌우 패널(각자 단추 줄) + 작업 패널 + 상태바 (DESIGN.md 화면 구조). 조립 루트로서 서비스를 만들고 잇는다.
 /// </summary>
 public partial class ShellWindow : Window, IPaneHost
 {

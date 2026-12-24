@@ -52,7 +52,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Cada plantilla trae una breve guía de uso.
 
 🗂️ El trabajo de cada día, más fácil
-• Dos paneles lado a lado: copia arrastrando o con una pulsación de F5.
+• Dos paneles lado a lado: copia arrastrando o con el botón Copiar.
 • Pestañas de colores, y las carpetas que tenías abiertas siguen ahí la próxima vez.
 • Mira sin abrir: F3 muestra fotos, documentos, PDF y código. Las notas (.md) se ven con buen formato.
 • Las unidades de red lentas y las memorias USB no lo bloquean. Primero aparece la lista.

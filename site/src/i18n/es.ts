@@ -125,7 +125,7 @@ const es: Dictionary = {
       {
         id: 'template',
         kicker: 'Crear carpetas con plantillas',
-        key: 'Ctrl + Mayús + N',
+        key: 'Ctrl + Mayús + T',
         title: 'Ese sistema de carpetas que leíste,\nen un clic',
         summary:
           '¿Querías probar PARA y te quedaste atascado creando carpetas? Elige una plantilla y toda la estructura aparece de golpe, con una nota sobre qué va en cada carpeta.',
@@ -147,7 +147,7 @@ const es: Dictionary = {
     title: 'El día a día, más fácil',
     lead: 'Los menús del clic derecho, arrastrar y soltar y los atajos funcionan igual que en el Explorador de archivos. Y además tienes:',
     items: [
-      { icon: 'panes', title: 'Dos paneles lado a lado', text: 'Arrastra de izquierda a derecha, o pulsa F5, y listo. Pestañas por colores, y tus carpetas siguen abiertas la próxima vez.' },
+      { icon: 'panes', title: 'Dos paneles lado a lado', text: 'Arrastra de izquierda a derecha, o pulsa Copiar, y listo. Pestañas por colores, y tus carpetas siguen abiertas la próxima vez.' },
       { icon: 'eye', title: 'Mira sin abrir', text: 'Pulsa F3 para ver fotos, documentos, PDF y código justo encima de la lista. Las notas (.md) se ven bien formateadas.' },
       { icon: 'turtle', title: 'Las unidades lentas no lo bloquean', text: 'Foldy mide cada unidad al abrir carpetas. En las lentas muestra primero la lista y deja el trabajo pesado para después. Sin configurar nada.' },
       { icon: 'undo', title: 'Deshaz tus errores', text: 'Los archivos sobrescritos al copiar con Foldy se guardan 7 días. Borrar manda los archivos a la Papelera.' },

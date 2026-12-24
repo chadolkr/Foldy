@@ -52,7 +52,7 @@ See screenshots, a full guide and what changed in each version.
 • Every template comes with a short guide on how to use it.
 
 🗂️ Everyday work, made easier
-• Two panes side by side: copy with drag and drop or one press of F5.
+• Two panes side by side: copy with drag and drop or one press of Copy.
 • Color tabs, and the folders you had open are still there next time.
 • Look without opening: F3 previews photos, documents, PDFs and code. Notes (.md) are shown nicely formatted.
 • Slow network drives and USB sticks don't freeze it. The list shows up first.

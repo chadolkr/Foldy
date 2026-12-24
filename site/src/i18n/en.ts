@@ -125,7 +125,7 @@ const en: Dictionary = {
       {
         id: 'template',
         kicker: 'Create folders from templates',
-        key: 'Ctrl + Shift + N',
+        key: 'Ctrl + Shift + T',
         title: 'That folder system you read about,\nin one click',
         summary:
           'Ever wanted to try PARA but got stuck creating all the folders? Pick a template, and the whole structure appears at once, with a note on what goes in each folder.',
@@ -147,7 +147,7 @@ const en: Dictionary = {
     title: 'Everyday work, made easier',
     lead: 'Right-click menus, drag and drop and keyboard shortcuts work just like File Explorer. On top of that, you get:',
     items: [
-      { icon: 'panes', title: 'Two panes side by side', text: 'Drag from left to right, or press F5, and the copy is done. Color-coded tabs, and your folders are still open next time.' },
+      { icon: 'panes', title: 'Two panes side by side', text: 'Drag from left to right, or press Copy, and the copy is done. Color-coded tabs, and your folders are still open next time.' },
       { icon: 'eye', title: 'Look without opening', text: 'Press F3 to preview photos, documents, PDFs and code right above the list. Notes (.md) are shown nicely formatted.' },
       { icon: 'turtle', title: 'Slow drives never freeze it', text: 'Foldy measures each drive as you open folders. On slow ones it shows the list first and does heavy work later. Nothing to configure.' },
       { icon: 'undo', title: 'Undo your mistakes', text: 'Files overwritten while copying with Foldy are kept for 7 days. Deleting sends files to the Recycle Bin.' },
