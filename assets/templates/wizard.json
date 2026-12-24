@@ -37,7 +37,8 @@
       "description": "날짜순으로 쌓이는 미디어에 맞습니다.",
       "weights": {
         "photo-archive": 5,
-        "design-assets": 2
+        "design-assets": 2,
+        "youtube-video": 1
       }
     },
     {
@@ -223,6 +224,14 @@
             "photo-archive": 1
           },
           "reason": "날짜_행사명 폴더로 두면 이름순이 곧 시간순입니다."
+        },
+        {
+          "id": "youtube",
+          "label": "유튜브에 올릴 영상",
+          "weights": {
+            "youtube-video": 8
+          },
+          "reason": "영상마다 폴더 하나에 촬영·소리·그림·편집을 모아 두면 편집 파일이 원본을 잃지 않습니다."
         },
         {
           "id": "design",

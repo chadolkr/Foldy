@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "youtube-video",
+  "name": "유튜브 영상 만들기",
+  "badge": "유튜브",
+  "category": "미디어·창작",
+  "description": "영상 하나에 폴더 하나, 안쪽은 기획·촬영·소리·그림·편집·올리기 순서 (Foldy가 제안하는 틀)",
+  "purposes": [
+    "media"
+  ],
+  "reuseRoot": true,
+  "variables": [
+    {
+      "key": "분야",
+      "label": "분야 (예: 제품, 영화, 책, 시사. 하나만 다루면 비워 두세요)",
+      "required": false
+    },
+    {
+      "key": "제목",
+      "label": "제목 (제품·영화·책 이름도 좋아요)",
+      "required": true
+    }
+  ],
+  "tree": [
+    {
+      "name": "유튜브",
+      "nameEn": "YouTube",
+      "purpose": "채널 전체",
+      "children": [
+        {
+          "name": "_공용",
+          "nameEn": "_Shared",
+          "purpose": "여러 영상에 쓰는 것: 로고, 시작·끝 화면, 자주 쓰는 음악과 글꼴"
+        },
+        {
+          "name": "{{date:yyyy}}/{{date:yyyy-MM-dd}}_{{분야}}_{{제목}}",
+          "purpose": "영상 하나에 폴더 하나",
+          "children": [
+            {
+              "name": "01_기획",
+              "nameEn": "01_Plan",
+              "purpose": "대본, 찍을 장면 목록, 참고 자료와 출처, 협찬 조건"
+            },
+            {
+              "name": "02_촬영",
+              "nameEn": "02_Footage",
+              "purpose": "카메라·휴대폰·화면 녹화 원본 (고치지 않기)"
+            },
+            {
+              "name": "03_소리",
+              "nameEn": "03_Sound",
+              "purpose": "따로 녹음한 목소리, 음악, 효과음, 음악 사용 허락"
+            },
+            {
+              "name": "04_그림",
+              "nameEn": "04_Graphics",
+              "purpose": "사진, 자막 바, 썸네일 만드는 파일"
+            },
+            {
+              "name": "05_편집",
+              "nameEn": "05_Edit",
+              "purpose": "프리미어·다빈치 같은 편집 파일"
+            },
+            {
+              "name": "06_올리기",
+              "nameEn": "06_Upload",
+              "purpose": "완성 영상, 쇼츠, 최종 썸네일, 자막 파일"
+            },
+            {
+              "name": ".foldy-project",
+              "file": "",
+              "purpose": "폴더 정리가 이 영상의 파일을 옮기지 않게 하는 표시 (숨김)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "naming": [
+    {
+      "pattern": "날짜_분야_제목 (분야는 비워도 됨)",
+      "examples": [
+        "2026-12-24_책_책제목",
+        "2026-12-24_제품_무선청소기"
+      ],
+      "regex": "^\\d{4}-\\d{2}-\\d{2}_.+"
+    }
+  ],
+  "firstSteps": [
+    "편집을 시작하기 전에 찍은 원본을 모두 02_촬영에 넣기",
+    "편집 파일은 05_편집에 저장하고, 그 뒤로는 원본을 옮기거나 이름을 바꾸지 않기",
+    "다음 영상도 같은 틀로 만들기 (유튜브 폴더 안에서 만들면 이어서 생기고 _공용은 그대로)"
+  ]
+}

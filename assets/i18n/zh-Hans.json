@@ -1136,6 +1136,7 @@
   "os.hiddenFile": "隐藏文件",
   "os.link": "不跟随链接和联接文件夹。",
   "os.linkSkip": "不跟随符号链接和联接",
+  "os.mediaProject": "这是视频或设计的工作文件夹，所以不整理。编辑文件会记住原始素材的位置，移动文件后，编辑软件里可能找不到视频或图片。请选择其他文件夹。",
   "os.noFolder": "文件夹不存在。",
   "os.project": "不整理 Git 仓库和开发、AI 项目文件夹（含 .git、.sln、package.json、.claude、CLAUDE.md 等）。移动文件可能会破坏构建或 Git 历史。请在项目以外的普通文件夹中整理。",
   "os.system": "不整理 Windows 和程序安装文件夹。",

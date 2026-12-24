@@ -13,7 +13,7 @@ public static class OrganizeScanner
     private static readonly string[] ProjectMarkers =
     [
         ".git", ".hg", ".svn", "package.json", "Cargo.toml", "pyproject.toml", "setup.py", "go.mod", "pom.xml",
-        "build.gradle", "build.gradle.kts", "CMakeLists.txt", "Makefile", "composer.json", "Gemfile", ".foldy-project",
+        "build.gradle", "build.gradle.kts", "CMakeLists.txt", "Makefile", "composer.json", "Gemfile",
         // AI 프로젝트 (Claude Code 등): 정리 도구가 구조를 건드리지 않는다
         ".claude", "CLAUDE.md", "AGENTS.md", "SKILL.md",
     ];
@@ -24,8 +24,30 @@ public static class OrganizeScanner
     /// </summary>
     private static readonly string[] ProjectMarkerExtensions =
     [
-        ".sln", ".slnx", ".csproj", ".vcxproj", ".xcodeproj", ".psd", ".prproj", ".aep", ".blend", ".uproject",
+        ".sln", ".slnx", ".csproj", ".vcxproj", ".xcodeproj", ".uproject",
         ".dproj", ".groupproj", ".dpr", ".dpk", ".cbproj", ".bdsproj", ".vbp", ".vbproj", ".fsproj", ".vcproj", ".dsp", ".dsw",
+    ];
+
+    /// <summary>Foldy가 "이 폴더는 쪼개지 말 것"이라고 표시해 두는 빈 숨김 파일 (유튜브 영상 틀이 영상 폴더마다 하나씩 만든다).</summary>
+    public const string KeepTogetherMarker = ".foldy-project";
+
+    /// <summary>
+    /// 영상·디자인 작업 폴더의 표시. 편집 파일은 촬영 원본을 위치로 기억해서, 파일을 옮기면 편집 화면에서 영상이 사라진다.
+    /// 코드 저장소와 달리 폴더를 비교하고 복사하는 것은 괜찮다 (<see cref="IsCodeProject"/>).
+    /// </summary>
+    private static readonly string[] MediaMarkers =
+    [
+        KeepTogetherMarker,
+        "draft_content.json", "draft_info.json", // CapCut
+    ];
+
+    /// <summary>
+    /// 영상·디자인 편집 파일: 포토샵, 프리미어, 애프터 이펙트, 블렌더, 다빈치 리졸브(.drp), 베가스(.veg), 파이널 컷(.fcpbundle),
+    /// 필모라(.wfp), 파워디렉터(.pds), Kdenlive, Shotcut(.mlt), OpenShot(.osp).
+    /// </summary>
+    private static readonly string[] MediaMarkerExtensions =
+    [
+        ".psd", ".prproj", ".aep", ".blend", ".drp", ".veg", ".fcpbundle", ".wfp", ".pds", ".kdenlive", ".mlt", ".osp",
     ];
 
     private static readonly HashSet<string> NeverMove = new(StringComparer.OrdinalIgnoreCase)
@@ -36,7 +58,29 @@ public static class OrganizeScanner
     // 사용자 폴더(C:\Users\이름)의 .claude는 Claude Code의 사용자 설정이지 프로젝트 표시가 아니다
     private static readonly string UserHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\');
 
-    public static bool IsProjectFolder(string folder)
+    /// <summary>쪼개면 안 되는 폴더인가 (코드 저장소, 영상·디자인 작업 폴더).</summary>
+    public static bool IsProjectFolder(string folder) => ContainsMarker(folder, MarkerNames, MarkerExtensions);
+
+    /// <summary>
+    /// 코드 저장소·개발 프로젝트인가. 영상·디자인 작업 폴더는 아니다: 두 폴더 맞추기에서 빼면 촬영 원본이 복사되지 않은 채 "똑같아요"가 된다.
+    /// </summary>
+    public static bool IsCodeProject(string folder) => ContainsMarker(folder, CodeNames, CodeExtensions);
+
+    /// <summary>"쪼개지 말 것" 표시가 있는 폴더이거나 그 안인가 (영상 폴더의 02_촬영 안도 정리하지 않는다).</summary>
+    public static bool InKeepTogetherFolder(string folder)
+    {
+        for (var d = new DirectoryInfo(folder); d is not null; d = d.Parent)
+        {
+            if (File.Exists(Path.Combine(d.FullName, KeepTogetherMarker)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ContainsMarker(string folder, HashSet<string> names, HashSet<string> extensions)
     {
         try
         {
@@ -49,8 +93,7 @@ public static class OrganizeScanner
                     continue;
                 }
 
-                if (ProjectMarkers.Contains(name, StringComparer.OrdinalIgnoreCase)
-                    || ProjectMarkerExtensions.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase))
+                if (names.Contains(name) || extensions.Contains(Path.GetExtension(name)))
                 {
                     return true;
                 }
@@ -65,6 +108,9 @@ public static class OrganizeScanner
     }
 
     public static string ProjectRootReason => Foldy.Core.Localization.Loc.T("os.project");
+
+    /// <summary>영상·디자인 작업 폴더라서 정리하지 않는 이유.</summary>
+    public static string MediaProjectReason => Foldy.Core.Localization.Loc.T("os.mediaProject");
 
     /// <summary>정리하면 안 되는 폴더면 이유, 아니면 null. <paramref name="allowProject"/>면 프로젝트 폴더도 허용한다.</summary>
     public static string? CheckRoot(string root, bool allowProject = false)
@@ -85,9 +131,17 @@ public static class OrganizeScanner
             return Foldy.Core.Localization.Loc.T("os.database");
         }
 
-        if (!allowProject && IsProjectFolder(full))
+        if (!allowProject)
         {
-            return ProjectRootReason;
+            if (IsCodeProject(full))
+            {
+                return ProjectRootReason;
+            }
+
+            if (IsProjectFolder(full) || InKeepTogetherFolder(full))
+            {
+                return MediaProjectReason;
+            }
         }
 
         var attrs = File.GetAttributes(full);
@@ -184,8 +238,10 @@ public static class OrganizeScanner
     public static bool HasProjectMarker(IEnumerable<string> names) =>
         names.Any(n => MarkerNames.Contains(n) || MarkerExtensions.Contains(Path.GetExtension(n)));
 
-    private static readonly HashSet<string> MarkerNames = new(ProjectMarkers, StringComparer.OrdinalIgnoreCase);
-    private static readonly HashSet<string> MarkerExtensions = new(ProjectMarkerExtensions, StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> CodeNames = new(ProjectMarkers, StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> CodeExtensions = new(ProjectMarkerExtensions, StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> MarkerNames = new(ProjectMarkers.Concat(MediaMarkers), StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> MarkerExtensions = new(ProjectMarkerExtensions.Concat(MediaMarkerExtensions), StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// 여러 스레드가 함께 쓰는 폴더 줄. 폴더 하나를 읽으면 그 안의 파일은 바로 기록하고, 하위 폴더는 줄에 넣는다.

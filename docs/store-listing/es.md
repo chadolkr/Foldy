@@ -47,7 +47,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Justo antes de ordenar, Foldy comprueba otra vez que nada haya cambiado.
 
 📁 Crear carpetas con una plantilla
-• Elige uno de 19 métodos conocidos y todas las carpetas se crean de una vez.
+• Elige uno de 19 métodos conocidos, o la estructura para YouTube que propone Foldy, y todas las carpetas se crean de una vez.
 • PARA, GTD, Johnny.Decimal, gestión de proyectos (PMBOK), gestión documental (ISO 15489), datos de investigación, archivo de fotos, papeles del hogar y más.
 • Cada plantilla trae una breve guía de uso.
 
@@ -89,6 +89,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.31.0
+• Plantilla para vídeos de YouTube: una carpeta Fecha_Tema_Título por vídeo, con seis pasos del plan a la publicación.
+• Al ordenar no se separan las carpetas con archivos de edición de vídeo o diseño, y al sincronizar dos paneles ahora también se comparan.
+
 1.30.0
 • Cada panel tiene ahora sus propios botones encima de la lista de archivos, y siempre actúan en ese panel. La flecha de Copiar y Mover señala el otro panel.
 • [Plantilla], junto a Nueva carpeta, crea varias carpetas de una vez.
@@ -106,9 +110,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.26.1
 • La guía (F1) tiene dos apartados nuevos: "Muchas herramientas en un solo Foldy", que muestra dónde está lo básico de las herramientas que antes instalaba por separado, y "Elegir programas gratuitos con seguridad".
 
-1.26.0
-• OneDrive aparece en la lista de la izquierda con una nube. Los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.
-
 ## Características del producto (una por línea)
 
 - Busca archivos, aplicaciones, configuración de Windows y cálculos con Ctrl+Espacio
@@ -119,7 +120,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 - Ordena el escritorio y Descargas paso a paso, con Deshacer en un clic
 - Ordena carpetas enormes con cientos de miles de archivos y sigue más tarde
 - Ve dónde están los archivos idénticos y elige cuál conservar
-- 19 plantillas de carpetas conocidas: PARA, GTD, PMBOK y más
+- 19 plantillas de carpetas conocidas (PARA, GTD, PMBOK y más) y una para vídeos de YouTube
 - Mismos atajos, menús del botón derecho y arrastrar y soltar que el Explorador
 - Dos paneles, pestañas de colores, recuerda tus carpetas abiertas
 - Vista previa de fotos, documentos, PDF y código con F3

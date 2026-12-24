@@ -135,6 +135,11 @@ public static class TemplateApplier
                 {
                     if (fs.TryCreateFile(n.FullPath, n.Content ?? ""))
                     {
+                        if (string.Equals(n.Name, Foldy.Core.Organize.OrganizeScanner.KeepTogetherMarker, StringComparison.OrdinalIgnoreCase))
+                        {
+                            fs.SetHidden(n.FullPath); // 사용자가 볼 일이 없는 표시 파일
+                        }
+
                         result.Created.Add(new(n.FullPath, true, n.Content ?? ""));
                     }
                     else

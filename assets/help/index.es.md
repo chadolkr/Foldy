@@ -249,6 +249,7 @@ Envíe lo elegido **[A la Papelera]** o **[Archivar]** (Descargas\Archivo\año-m
 Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Primero ve el resultado y puede desmarcar lo que no quiera mover. Los archivos idénticos se agrupan para elegir cuál conservar. Con carpetas grandes, [Cerrar y seguir] trabaja en segundo plano y le avisa al terminar.
 
 - Los repositorios Git y las carpetas de proyectos nunca se ordenan, porque se podría romper la compilación.
+- Las carpetas con archivos de edición de vídeo o diseño (Premiere, DaVinci Resolve, VEGAS, CapCut, Photoshop, etc.) tampoco se separan: al mover los originales, los clips o las imágenes podrían desaparecer en su editor.
 - No se mueven archivos en uso, programas ni accesos directos.
 
 **Un método para cada carpeta**: clic derecho en una carpeta → **Elegir cómo gestionar esta carpeta…** (PARA, Johnny.Decimal, números y fechas, por fecha). De vez en cuando Foldy revisa y le avisa en una línea si hay algo que ordenar. Se guarda en un `.foldy.md` oculto de esa carpeta, así que sigue a la carpeta.
@@ -268,12 +269,12 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 <details>
 <summary>Ver detalles</summary>
 
-**Plantillas incluidas (solo métodos y normas conocidos)**
+**Plantillas incluidas (métodos y normas conocidos, más una para YouTube propuesta por Foldy)**
 
 - **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa
 - **Proyectos (etapas de normas internacionales)**: gestión de proyectos (PMBOK), documentos de desarrollo de sistemas (ISO/IEC/IEEE 12207), información de construcción y diseño (ISO 19650), registros de la organización (ISO 15489)
 - **Investigación y datos**: Cookiecutter Data Science, BIDS (neuroimagen), TIER investigación reproducible
-- **Fotos, creación, archivo**: archivo de fotos y vídeos, recursos de diseño y creación, archivo por fecha
+- **Fotos, creación, archivo**: archivo de fotos y vídeos, recursos de diseño y creación, crear vídeos de YouTube, archivo por fecha
 
 **PARA** reparte en cuatro lugares según "¿cuándo termina?".
 
@@ -290,6 +291,13 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 - ¿No sabe cuál le va? El **asistente de carpetas** hace unas preguntas y le recomienda una.
 
 💡 Use el método que use, ponga arriba una `00_Entrada`. Deje ahí primero los archivos nuevos y repártalos una vez por semana: así nada se acumula.
+
+**Crear vídeos de YouTube** crea una carpeta por vídeo, dividida en 01_Plan, 02_Grabación, 03_Sonido, 04_Gráficos, 05_Edición y 06_Publicación.
+
+- Los nombres siguen `Fecha_Tema_Título`, como `2026-12-24_Libro_Título del libro` o `2026-12-24_Producto_Aspiradora sin cable`, así que el nombre ya dice qué tipo de vídeo es. Si solo trata un tema, déjelo vacío.
+- Use la misma plantilla para el próximo vídeo. Si la crea dentro de la carpeta YouTube, se añade ahí y `_Compartido` (logo, música) queda igual.
+- Cuando empiece a editar, no mueva los originales: los clips desaparecerían en su editor. El orden de carpetas de Foldy tampoco toca estas carpetas.
+- No es un estándar oficial. Es una estructura que propone Foldy, basada en métodos que han compartido varios youtubers.
 
 </details>
 
@@ -351,6 +359,7 @@ Apunte cosas en una **Nota nueva**. Lo que deba ocultar, como la contraseña del
 - Nunca borra archivos que solo están en un lado ni sobrescribe uno nuevo con uno antiguo. Lo sobrescrito se guarda y [Deshacer] lo devuelve.
 - Los archivos cambiados en los dos lados no se eligen solos; Foldy pregunta uno a uno.
 - Si algunos archivos parecen bloqueados por ransomware (un programa malo que bloquea archivos y pide dinero), Foldy se detiene y pregunta antes de sobrescribir los buenos.
+- Los repositorios Git y las carpetas de proyectos de desarrollo se omiten. Las carpetas de vídeo y diseño sí se comparan.
 
 </details>
 
