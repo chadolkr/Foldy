@@ -543,7 +543,7 @@ Foldy gets new versions by itself. When one is ready, a "New version available" 
 <summary>Show details</summary>
 
 - Checks 5 seconds after starting and every 6 hours. Installs only after checking that Foldy really made it (digital signature).
-- While installing, Yeonju and Woojin play basketball in a small window, which closes when the new Foldy opens.
+- While installing, two kids play basketball in a small window, which closes when the new Foldy opens.
 - Works behind company proxies by using the Windows settings as they are.
 - To check now: More (⋯) → **Check for updates…**. If it fails, you see why.
 - Settings and the find-ready file lists stay as they are after an update.

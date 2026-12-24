@@ -103,29 +103,75 @@ public class MascotRenderTests
         }
     });
 
-    [Fact]
-    public void Both_names_are_labelled_in_every_scene() => Sta.Run(() =>
+    /// <summary>한 아이의 가슴 둘레에서 흰 글자 픽셀을 센다.</summary>
+    private static int WhiteOnChest(BitmapSource bmp, double x, double scale)
     {
-        // 이름표가 그려지는지: 이름표 영역(땅 아래 띠)에 글자 픽셀이 있어야 한다
+        var px = Pixels(bmp);
+        var stride = bmp.PixelWidth * 4;
+        var n = 0;
+        for (var y = (int)((MascotPainter.Ground - 19) * scale); y <= (int)((MascotPainter.Ground - 13) * scale); y++)
+        {
+            for (var cx = (int)((x - 4) * scale); cx <= (int)((x + 4) * scale); cx++)
+            {
+                var i = (y * stride) + (cx * 4);
+                if (px[i] > 235 && px[i + 1] > 235 && px[i + 2] > 235 && px[i + 3] > 235)
+                {
+                    n++;
+                }
+            }
+        }
+
+        return n;
+    }
+
+    [Fact]
+    public void Kids_wear_letters_and_no_names_are_drawn() => Sta.Run(() =>
+    {
+        // 사용자 2026-12-24: 이름을 빼고 유니폼에 Y, W만 표시한다
         var painter = new MascotPainter(MascotPalette.Default);
         foreach (var (name, frame) in Showcase())
         {
             var bmp = MascotBitmap.RenderVector(painter, Width, frame, 0.5, 1.5);
+            painter.Kids.Select(k => k.Letter).Should().BeEquivalentTo(new[] { 'Y', 'W' }, "{0}", name);
             var px = Pixels(bmp);
             var stride = bmp.PixelWidth * 4;
-            var strip = 0;
             for (var y = (int)MascotPainter.Ground + 4; y < bmp.PixelHeight; y++)
             {
                 for (var x = 0; x < bmp.PixelWidth; x++)
                 {
-                    if (px[(y * stride) + (x * 4) + 3] > 100)
-                    {
-                        strip++;
-                    }
+                    px[(y * stride) + (x * 4) + 3].Should().Be(0, "{0}: 땅 밑에 이름표가 없어야 한다", name);
                 }
             }
+        }
 
-            strip.Should().BeGreaterThan(40, "{0}: 연주/우진 이름표", name);
+        const double scale = 4;
+        var five = MascotBitmap.RenderVector(painter, Width, F(MascotScene.HighFive), 0.02, 0.02, scale);
+        foreach (var (letter, x) in painter.Kids)
+        {
+            WhiteOnChest(five, x, scale).Should().BeGreaterThan(40, "유니폼 글자 {0}", letter);
+        }
+    });
+
+    [Fact]
+    public void Retro_letters_are_drawn_sharp_after_scaling() => Sta.Run(() =>
+    {
+        var painter = new MascotPainter(MascotPalette.Default, minStroke: 3);
+        const double scale = 4;
+        _ = MascotBitmap.RenderRetro(painter, Width, F(MascotScene.HighFive), 0.02, 0.02);
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.PushTransform(new ScaleTransform(scale, scale));
+            painter.PaintOverlay(dc);
+            dc.Pop();
+        }
+
+        var bmp = new RenderTargetBitmap((int)(Width * scale), (int)(MascotPainter.DesignHeight * scale), 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(dv);
+        painter.Kids.Should().HaveCount(2);
+        foreach (var (letter, x) in painter.Kids)
+        {
+            WhiteOnChest(bmp, x, scale).Should().BeGreaterThan(40, "레트로 유니폼 글자 {0}", letter);
         }
     });
 
@@ -144,8 +190,8 @@ public class MascotRenderTests
             for (var t = 0.0; t < 20; t += 0.5)
             {
                 _ = MascotBitmap.RenderVector(painter, width, frame, 0.3, t);
-                sum += painter.Labels.Sum(l => l.X);
-                n += painter.Labels.Count;
+                sum += painter.Kids.Sum(l => l.X);
+                n += painter.Kids.Count;
             }
 
             means.Add(sum / n);
@@ -171,7 +217,7 @@ public class MascotRenderTests
         for (var t = 0.0; t < 30; t += 0.3)
         {
             _ = MascotBitmap.RenderVector(painter, width, frame, 0.3, t);
-            painter.Labels.Should().OnlyContain(l => l.X < MascotCourt.ArcX(width));
+            painter.Kids.Should().OnlyContain(l => l.X < MascotCourt.ArcX(width));
         }
     });
 
@@ -183,30 +229,9 @@ public class MascotRenderTests
         // 슛이 나가는 순간(u=0.42)의 우진 위치
         var frame = F(MascotScene.Score, finish: MascotFinish.ThreePointer, progress: 1);
         _ = MascotBitmap.RenderVector(painter, width, frame, 0.42, 0.7);
-        var woojin = painter.Labels.Single(l => l.Name == "우진").X;
+        var woojin = painter.Kids.Single(l => l.Letter == 'W').X;
         woojin.Should().BeLessThan(MascotCourt.ArcX(width));
         (MascotCourt.RimX(width) - woojin).Should().BeGreaterThan(width / 3 - 5);
-    });
-
-    [Fact]
-    public void Name_labels_never_overlap_in_any_scene() => Sta.Run(() =>
-    {
-        var painter = new MascotPainter(MascotPalette.Default);
-        foreach (var (name, frame) in Showcase())
-        {
-            for (var t = 0.0; t < 40; t += 0.17)
-            {
-                foreach (var u in new[] { 0.1, 0.45, 0.8 })
-                {
-                    _ = MascotBitmap.RenderVector(painter, 600, frame, u, t);
-                    var l = painter.ResolvedLabels().OrderBy(x => x.X).ToList();
-                    for (var i = 1; i < l.Count; i++)
-                    {
-                        (l[i].X - l[i - 1].X).Should().BeGreaterThanOrEqualTo(((l[i].Width + l[i - 1].Width) / 2) + 2.5, "{0} t={1}", name, t);
-                    }
-                }
-            }
-        }
     });
 
     [Fact]
@@ -233,7 +258,7 @@ public class MascotRenderTests
         var painter = new MascotPainter(MascotPalette.Default, minStroke: 3);
         var bmp = MascotBitmap.RenderRetro(painter, Width, F(MascotScene.Pass), 0.3, 1);
         bmp.PixelWidth.Should().Be((int)Math.Ceiling(Width / 3));
-        bmp.PixelHeight.Should().Be(22);
+        bmp.PixelHeight.Should().Be(19);
         var px = Pixels(bmp);
         var colors = new HashSet<int>();
         for (var i = 0; i < px.Length; i += 4)
@@ -480,7 +505,7 @@ public class MascotRenderTests
                             dc.DrawImage(MascotBitmap.RenderRetro(painter, sceneW, frame, us[r], t), rect);
                             dc.PushTransform(new TranslateTransform(rect.X, rect.Y));
                             dc.PushTransform(new ScaleTransform(scale, scale));
-                            painter.PaintLabels(dc);
+                            painter.PaintOverlay(dc);
                             dc.Pop();
                             dc.Pop();
                         }

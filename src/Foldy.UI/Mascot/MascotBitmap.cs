@@ -43,9 +43,9 @@ public static class MascotBitmap
         var dv = new DrawingVisual();
         RenderOptions.SetEdgeMode(dv, EdgeMode.Aliased);
         RenderOptions.SetBitmapScalingMode(dv, BitmapScalingMode.NearestNeighbor);
-        // 이름표 글자는 1/pixel로 줄이면 읽을 수 없으므로 기록만 하고, 확대한 뒤 painter.PaintLabels로 얹는다.
-        var inline = painter.DrawLabelsInline;
-        painter.DrawLabelsInline = false;
+        // 유니폼 글자(Y·W)는 1/pixel로 줄이면 읽을 수 없으므로 기록만 하고, 확대한 뒤 painter.PaintOverlay로 얹는다.
+        var inline = painter.DrawLettersInline;
+        painter.DrawLettersInline = false;
         try
         {
             using var dc = dv.RenderOpen();
@@ -55,7 +55,7 @@ public static class MascotBitmap
         }
         finally
         {
-            painter.DrawLabelsInline = inline;
+            painter.DrawLettersInline = inline;
         }
 
         var w = Math.Max(1, (int)Math.Ceiling(width / pixel));
