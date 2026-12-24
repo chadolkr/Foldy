@@ -5,19 +5,19 @@ namespace Foldy.UI.Mascot;
 
 /// <summary>
 /// 마스코트가 쓰는 색 모음. 테마 토큰(Brush.Accent 등)에서 읽고, 없으면 밝은 테마 값으로 대체한다.
-/// 연주의 유니폼은 앱 강조색(모던) 또는 고정 주황(레트로, Accent가 남색이라), 우진은 파랑.
+/// Y의 유니폼은 앱 강조색(모던) 또는 고정 주황(레트로, Accent가 남색이라), W는 파랑.
 /// 캐릭터 색(피부·머리·공)은 어느 테마에서도 같다.
 /// </summary>
 public sealed class MascotPalette
 {
     public static readonly Color FoldyOrange = Color.FromRgb(0xF2, 0x8C, 0x1B);
 
-    /// <summary>연주 유니폼.</summary>
+    /// <summary>Y 유니폼.</summary>
     public Color Body { get; init; } = FoldyOrange;
 
     public Color BodyDark { get; init; } = Color.FromRgb(0xC9, 0x6A, 0x0B);
 
-    /// <summary>우진 유니폼.</summary>
+    /// <summary>W 유니폼.</summary>
     public Color Jersey2 { get; init; } = Color.FromRgb(0x3F, 0x7F, 0xE0);
 
     public Color Jersey2Dark { get; init; } = Color.FromRgb(0x2B, 0x5C, 0xAA);

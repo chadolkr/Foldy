@@ -77,7 +77,7 @@ public sealed partial class JobViewModel : ObservableObject, IProgress<FileOpPro
         _cts.Dispose();
     }
 
-    /// <summary>마스코트(연주·우진) 장면을 고르는 작업 종류.</summary>
+    /// <summary>마스코트(두 아이) 장면을 고르는 작업 종류.</summary>
     public Foldy.Presentation.Mascot.JobKind MascotKind { get; init; } = Foldy.Presentation.Mascot.JobKind.Copy;
 
     /// <summary>설정의 애니메이션 켜기/끄기.</summary>
