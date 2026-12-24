@@ -31,7 +31,7 @@ using Serilog;
 namespace Foldy.App;
 
 /// <summary>
-/// 메인 창: 좌우 패널 + 작업 패널 + 기능키 줄 + 상태바 (DESIGN.md 화면 구조). 조립 루트로서 서비스를 만들고 잇는다.
+/// 메인 창: 좌우 패널(각자 단추 줄) + 작업 패널 + 상태바 (DESIGN.md 화면 구조). 조립 루트로서 서비스를 만들고 잇는다.
 /// </summary>
 public partial class ShellWindow : Window, IPaneHost
 {
@@ -1960,6 +1960,7 @@ public partial class ShellWindow : Window, IPaneHost
     {
         if (Shell.ActivePane.ActiveFolder is not { } tab || Foldy.Presentation.Navigation.PathUtil.IsSftp(tab.Path))
         {
+            Shell.Hint(Foldy.Core.Localization.Loc.T("sw.template.need")); // 눌렀는데 아무 일도 없으면 고장처럼 보인다
             return;
         }
 
@@ -3392,25 +3393,6 @@ public partial class ShellWindow : Window, IPaneHost
 
     // ───────────── 버튼 ─────────────
 
-    private void OnFnRename(object sender, RoutedEventArgs e) => ActiveView.BeginRename();
-
-    private void OnFnCopy(object sender, RoutedEventArgs e) => _ = Shell.CopyToOtherAsync();
-
-    private void OnFnMove(object sender, RoutedEventArgs e) => _ = Shell.MoveToOtherAsync();
-
-    private void OnFnNewFolder(object sender, RoutedEventArgs e) => NewFolder();
-
-    private void OnFnTidy(object sender, RoutedEventArgs e) => RunCommand("folder.organize");
-
-    /// <summary>좁은 화면에서는 가장 긴 단축키 글(Ctrl+Shift+F5)을 줄여 단추 글이 잘리지 않게 한다 (단축키는 말풍선에 있다).</summary>
-    private void OnFnBarSize(object sender, SizeChangedEventArgs e)
-    {
-        FnCopyKey.Text = e.NewSize.Width < 960 ? "" : "Ctrl+Shift+F5 ";
-        System.Windows.Automation.AutomationProperties.SetName(FnCopy, "Ctrl+Shift+F5 " + Foldy.Core.Localization.Loc.T("shell.fn.copy"));
-    }
-
-    private void OnFnDelete(object sender, RoutedEventArgs e) => _ = Shell.DeleteSelectionAsync(permanent: (Keyboard.Modifiers & ModifierKeys.Shift) != 0);
-
     private void OnFnPalette(object sender, RoutedEventArgs e) => ShowPalette();
 
     private void OnMore(object sender, RoutedEventArgs e)
@@ -4063,8 +4045,6 @@ public partial class ShellWindow : Window, IPaneHost
     }
 
     private void OnTour(object sender, RoutedEventArgs e) => _ = FirstRunTour.RunAsync(this);
-
-    private void OnFnPreview(object sender, RoutedEventArgs e) => ActiveView.TogglePreview();
 
     private void OnHelp(object sender, RoutedEventArgs e) => ShowHelp();
 

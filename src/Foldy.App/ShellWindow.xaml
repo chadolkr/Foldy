@@ -3,7 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="clr-namespace:Foldy.UI.Localization;assembly=Foldy.UI"
         xmlns:views="clr-namespace:Foldy.UI.Views;assembly=Foldy.UI"
-        xmlns:fc="clr-namespace:Foldy.UI.Controls;assembly=Foldy.UI"
         xmlns:mascot="clr-namespace:Foldy.UI.Mascot;assembly=Foldy.UI"
         xmlns:jobs="clr-namespace:Foldy.Presentation.Jobs;assembly=Foldy.Presentation"
         xmlns:sb="clr-namespace:Foldy.Presentation.Sidebar;assembly=Foldy.Presentation"
@@ -157,7 +156,7 @@
             </Button>
             <Button Style="{DynamicResource Foldy.SideItem}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" ToolTip="{loc:T side.template.tip}" AutomationProperties.Name="{loc:T side.template}">
               <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{StaticResource SideIcon}" Text="&#xE8F4;" />
+                <TextBlock Style="{StaticResource SideIcon}" Text="&#xF0E2;" />
                 <TextBlock Style="{StaticResource SideName}" Text="{loc:T side.template}" />
               </StackPanel>
             </Button>
@@ -508,52 +507,7 @@
       </DockPanel>
     </Border>
 
-    <!-- 기능키 줄 -->
-    <DockPanel Grid.Row="3" Grid.Column="1" Margin="8,0,8,4" x:Name="FnBar" SizeChanged="OnFnBarSize" LastChildFill="True">
-      <DockPanel.Resources>
-        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-          <Setter Property="Margin" Value="0,0,6,0" />
-          <Setter Property="Padding" Value="10,3" />
-        </Style>
-      </DockPanel.Resources>
-      <!-- 파일 작업: 두 패널 너비에 고르게 (앱 공통 기능은 왼쪽 사이드바로 옮겼다) -->
-      <fc:FairRow>
-        <fc:FairRow.Resources>
-          <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Margin" Value="0,0,6,0" />
-            <Setter Property="Padding" Value="6,3" />
-            <Setter Property="MinHeight" Value="32" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-          </Style>
-        </fc:FairRow.Resources>
-
-        <Button Click="OnFnRename" ToolTip="{loc:T shell.fn.rename}">
-          <TextBlock><Run Text="F2 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.rename}" /></TextBlock>
-        </Button>
-        <Button Click="OnFnPreview" ToolTip="{loc:T shell.fn.preview.tip}">
-          <TextBlock><Run Text="F3 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.preview}" /></TextBlock>
-        </Button>
-        <Button x:Name="FnCopy" Click="OnFnCopy" ToolTip="{loc:T shell.fn.copy.tip}">
-          <TextBlock><Run x:Name="FnCopyKey" Text="Ctrl+Shift+F5 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.copy}" /></TextBlock>
-        </Button>
-        <Button Click="OnFnMove" ToolTip="{loc:T shell.fn.move.tip}">
-          <TextBlock><Run Text="F6 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.move}" /></TextBlock>
-        </Button>
-        <Button Click="OnFnNewFolder" ToolTip="{loc:T shell.fn.newFolder.tip}">
-          <TextBlock><Run Text="F7 " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.newFolder}" /></TextBlock>
-        </Button>
-        <!-- 지금 보는 폴더 정리: 늘 보이는 자리에 글자와 함께 (사용자 2026-12-23) -->
-        <Button x:Name="FnTidy" Click="OnFnTidy" ToolTip="{loc:T shell.fn.tidy.tip}" AutomationProperties.Name="{loc:T shell.fn.tidy}">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Text="&#xEA99;" FontFamily="{DynamicResource Font.Icon}" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
-            <TextBlock Text="{loc:T shell.fn.tidy}" VerticalAlignment="Center" />
-          </StackPanel>
-        </Button>
-        <Button Click="OnFnDelete" ToolTip="{loc:T shell.fn.delete.tip}">
-          <TextBlock><Run Text="Del " Foreground="{DynamicResource Brush.TextSecondary}" /><Run Text="{loc:T shell.fn.delete}" /></TextBlock>
-        </Button>
-      </fc:FairRow>
-    </DockPanel>
+    <!-- 파일 작업 단추는 두 창 위에 각각 있다 (PaneView의 Actions, 사용자 2026-12-24). 3행은 비워 둔다 -->
 
     <!-- 상태바: 메시지는 가운데에 크게, 새 메시지는 잠깐 강조색으로 깜빡인다 -->
     <Border Grid.Row="4" Grid.ColumnSpan="2" Style="{DynamicResource Foldy.StatusBar}">

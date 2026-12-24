@@ -52,7 +52,7 @@ See screenshots, a full guide and what changed in each version.
 • Every template comes with a short guide on how to use it.
 
 🗂️ Everyday work, made easier
-• Two panes side by side: copy with drag and drop or one press of F5.
+• Two panes side by side: copy with drag and drop or one press of Copy.
 • Color tabs, and the folders you had open are still there next time.
 • Look without opening: F3 previews photos, documents, PDFs and code. Notes (.md) are shown nicely formatted.
 • Slow network drives and USB sticks don't freeze it. The list shows up first.
@@ -89,8 +89,12 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.30.0
+• Each pane now has its own buttons above the file list, and they always act on that pane. The arrow on Copy and Move points to the other pane.
+• [Template], next to New folder, creates a whole set of folders at once.
+
 1.29.0
-• Tidying a folder is easier to find: press [Tidy folder] in the bottom row, or right-click and choose "Tidy this folder". Foldy asks how, and shows the result first.
+• Tidying a folder is easier to find: press [Tidy folder] above the file list, or right-click and choose "Tidy this folder". Foldy asks how, and shows the result first.
 
 1.28.0
 • Back up to an external drive (Protect menu): copies only what changed, keeps the earlier backup too, and reminds you to unplug the drive.
@@ -107,9 +111,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.25.5
 • Cloud drives that could not be expanded in the folder tree now expand. When hidden files are shown, the tree shows hidden folders too.
-
-1.25.4
-• Log cleanup never compresses, moves or deletes database logs (such as Oracle) or files that aren't text. Folder, desktop and downloads tidying follow the same rule, and Folder analysis no longer suggests deleting Oracle backups (.dmp).
 
 ## Product features (one per line)
 

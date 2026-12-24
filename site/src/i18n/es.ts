@@ -43,17 +43,17 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.29: botón Ordenar carpeta",
-    eyebrow: 'Foldy 1.29.0',
+    badge: "Nuevo en la 1.30: botones sobre cada panel",
+    eyebrow: 'Foldy 1.30.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
-      { icon: 'check', title: 'Un botón para ordenar la carpeta', text: '¿Una carpeta desordenada? Pulsa Ordenar carpeta en la fila inferior o haz clic derecho. Elige por tipo o por fecha, mira antes el resultado y deshazlo si cambias de idea.' },
+      { icon: 'pointer', title: 'Botones justo encima de cada panel', text: 'Nueva carpeta, Plantilla, Ordenar carpeta, Copiar y Mover están ahora encima de cada panel. Cada botón actúa en su propio panel, y la flecha de Copiar y Mover señala adónde irán los archivos.' },
+      { icon: 'check', title: 'Un botón para ordenar la carpeta', text: '¿Una carpeta desordenada? Pulsa Ordenar carpeta encima de la lista de archivos o haz clic derecho. Elige por tipo o por fecha, mira antes el resultado y deshazlo si cambias de idea.' },
       { icon: 'shield', title: 'Copia de seguridad en un disco externo', text: 'Conecta un disco y pulsa Hacer copia. Solo se copia lo que cambió. No se borra nada de la copia y se conservan las anteriores. Al terminar, Foldy te recuerda desconectar el disco.' },
       { icon: 'shield', title: 'Revisión contra ransomware', text: 'Foldy busca carpetas compartidas que otros PC pueden abrir sin contraseña y explica, paso a paso, qué hacer si ya te afectó. Al sincronizar dos paneles, pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.' },
       { icon: 'check', title: 'OneDrive de un vistazo', text: 'OneDrive aparece en la lista de la izquierda con una nube. Los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.' },
       { icon: 'heart', title: 'Deshacer con Ctrl+Z', text: 'Ctrl+Z deshace cambios de nombre, movimientos, copias, carpetas nuevas y envíos a la Papelera, paso a paso. Lo que cambió mientras tanto no se toca.' },
-      { icon: 'pointer', title: 'Suelta sobre cualquier carpeta', text: 'Suelta sobre una carpeta de la lista de la izquierda, un nombre de carpeta en la barra de ubicación o una pestaña para moverlo allí. Haz clic con el botón central en una carpeta para abrirla en otra pestaña, y clic derecho en una pestaña para Duplicar pestaña y Cerrar las demás.' },
     ],
     link: 'Ver todos los cambios',
   },
@@ -125,7 +125,7 @@ const es: Dictionary = {
       {
         id: 'template',
         kicker: 'Crear carpetas con plantillas',
-        key: 'Ctrl + Mayús + N',
+        key: 'Ctrl + Mayús + T',
         title: 'Ese sistema de carpetas que leíste,\nen un clic',
         summary:
           '¿Querías probar PARA y te quedaste atascado creando carpetas? Elige una plantilla y toda la estructura aparece de golpe, con una nota sobre qué va en cada carpeta.',
@@ -147,7 +147,7 @@ const es: Dictionary = {
     title: 'El día a día, más fácil',
     lead: 'Los menús del clic derecho, arrastrar y soltar y los atajos funcionan igual que en el Explorador de archivos. Y además tienes:',
     items: [
-      { icon: 'panes', title: 'Dos paneles lado a lado', text: 'Arrastra de izquierda a derecha, o pulsa F5, y listo. Pestañas por colores, y tus carpetas siguen abiertas la próxima vez.' },
+      { icon: 'panes', title: 'Dos paneles lado a lado', text: 'Arrastra de izquierda a derecha, o pulsa Copiar, y listo. Pestañas por colores, y tus carpetas siguen abiertas la próxima vez.' },
       { icon: 'eye', title: 'Mira sin abrir', text: 'Pulsa F3 para ver fotos, documentos, PDF y código justo encima de la lista. Las notas (.md) se ven bien formateadas.' },
       { icon: 'turtle', title: 'Las unidades lentas no lo bloquean', text: 'Foldy mide cada unidad al abrir carpetas. En las lentas muestra primero la lista y deja el trabajo pesado para después. Sin configurar nada.' },
       { icon: 'undo', title: 'Deshaz tus errores', text: 'Los archivos sobrescritos al copiar con Foldy se guardan 7 días. Borrar manda los archivos a la Papelera.' },

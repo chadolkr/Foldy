@@ -268,8 +268,7 @@ public partial class ShellWindow
             await DocGoAsync(left, DocShotsSandbox.Repo(r), "README.md");
             await DocGoAsync(right, DocShotsSandbox.Downloads(r), Foldy.Core.Localization.Loc.T("cf.demo.minutes"));
             DocActivate(left);
-            await DocShotWindowAsync("main", 1500, root => [DocFind<TextBlock>(root).FirstOrDefault(t => t.Inlines.OfType<System.Windows.Documents.Run>().FirstOrDefault()?.Text == "F5 ") is { } f5 ? DocAncestorButton(f5) : null,
-                DocFind<TextBlock>(root).FirstOrDefault(t => t.Inlines.OfType<System.Windows.Documents.Run>().FirstOrDefault()?.Text == "F6 ") is { } f6 ? DocAncestorButton(f6) : null]); // 소개: 두 창 사이로 끌거나 F5 복사·F6 이동
+            await DocShotWindowAsync("main", 1500, _ => [DocNamed(LeftPane, "ActCopy"), DocNamed(LeftPane, "ActMove")]); // 소개: 두 창 사이로 끌거나 단추로 복사·이동
         });
 
         // UX 점검용: 작은 노트북 화면(1366×768)과 다크 테마
