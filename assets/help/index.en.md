@@ -216,7 +216,7 @@ Deleting a folder with more than 5,000 files asks first. The default is the Recy
 
 ## Tidy the Desktop and Downloads
 
-**To tidy the folder you're viewing**, press **[Tidy folder]** in the row of buttons at the bottom, or right-click a folder and choose **Tidy this folder…**. Pick a way, such as by type or by date, and you see the result first.
+**To tidy the folder you're viewing**, press **[Tidy folder]** in the row of buttons above the file list, or right-click a folder and choose **Tidy this folder…**. Pick a way, such as by type or by date, and you see the result first.
 
 Click **Tidy Desktop, Downloads, folders** in the left menu and Foldy asks one step at a time, like tidying a room. It first shows what it found and what will happen, then you choose **[Tidy as shown] [Show details] [Later]**.
 
@@ -261,7 +261,7 @@ Move a messy folder by type, by date or into a method like PARA. You see the res
 
 ## Make folders from a template
 
-Ever tried a method like PARA and got stuck making the folders? Click **Make folders from a template** in the left menu (**Ctrl+Shift+T**), pick one, and the folders appear at once, each with a note on what goes inside.
+Ever tried a method like PARA and got stuck making the folders? Click **[Template]** next to **New folder** above the file list (**Ctrl+Shift+T**, also in the left menu), pick one, and the folders appear at once, each with a note on what goes inside.
 
 ![Picking a template](images/en/para-template.png)
 
@@ -471,8 +471,9 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 1. **Tab bar**: each folder tab has its own color. Drive buttons and the SFTP button on the right.
 2. **Location bar**: click a part to go there; click empty space or press **Ctrl+L** to type. Even when the window is narrow, the blank spot at the right end shows the full location, and the copy button next to it copies the current folder's path.
 3. **Toolbar**: show or hide the folder list (**Ctrl+B**), back·forward·up, search box, refresh, terminal.
-4. **Folder list | File list**: the folder list follows the folder you're in. Drag the edge to change its width.
-5. At the bottom: the **jobs pane** (copy progress), the **file action buttons** (F2·F3·Ctrl+Shift+F5·F6·F7·Del) and the **status bar**.
+4. **Button row**: New folder, Template, Tidy folder, Copy, Move, Rename, Delete, Preview. Each pane has its own, and a button always acts on the pane it belongs to. The arrow on Copy and Move points to the other pane. In a narrow pane some buttons show only an icon; point at one to see its name.
+5. **Folder list | File list**: the folder list follows the folder you're in. Drag the edge to change its width.
+6. Below the two panes: the **jobs pane** (copy progress) and the **status bar**.
 
 To make one pane big, use the single-pane button in the toolbar. Only one Foldy runs at a time; starting it again brings the open window to the front.
 

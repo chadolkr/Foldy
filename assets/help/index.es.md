@@ -216,7 +216,7 @@ Al borrar una carpeta con más de 5.000 archivos, Foldy pregunta antes. Lo norma
 
 ## Ordenar el Escritorio y Descargas
 
-**Para ordenar la carpeta que está viendo**, pulse **[Ordenar carpeta]** en la fila de botones de abajo, o haga clic derecho en una carpeta y elija **Ordenar esta carpeta…**. Elija una forma, por ejemplo por tipo o por fecha, y primero verá el resultado.
+**Para ordenar la carpeta que está viendo**, pulse **[Ordenar carpeta]** en la fila de botones sobre la lista de archivos, o haga clic derecho en una carpeta y elija **Ordenar esta carpeta…**. Elija una forma, por ejemplo por tipo o por fecha, y primero verá el resultado.
 
 Pulse **Ordenar Escritorio, Descargas, carpetas** en el menú izquierdo y Foldy pregunta paso a paso, como quien ordena una habitación. Primero muestra lo que encontró y qué pasará, y luego usted elige **[Ordenar así] [Ver detalles] [Más tarde]**.
 
@@ -261,7 +261,7 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 ## Crear carpetas con una plantilla
 
-¿Alguna vez quiso probar un método como PARA y se quedó atascado creando carpetas? Pulse **Crear carpetas con una plantilla** en el menú izquierdo (**Ctrl+Shift+T**), elija una y las carpetas aparecen de golpe, cada una con una nota de qué va dentro.
+¿Alguna vez quiso probar un método como PARA y se quedó atascado creando carpetas? Pulse **[Plantilla]** junto a **Nueva carpeta**, sobre la lista de archivos (**Ctrl+Shift+T**, también en el menú izquierdo), elija una y las carpetas aparecen de golpe, cada una con una nota de qué va dentro.
 
 ![Elegir una plantilla](images/es/para-template.png)
 
@@ -471,8 +471,9 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 1. **Barra de pestañas**: cada pestaña tiene su color. A la derecha, botones de unidades y el botón SFTP.
 2. **Barra de ubicación**: pulse una parte para ir ahí; pulse en vacío o **Ctrl+L** para escribir. Aunque la ventana sea estrecha, el hueco del extremo derecho muestra la ubicación completa, y el botón de copiar que está al lado copia la ruta de la carpeta actual.
 3. **Barra de herramientas**: mostrar u ocultar la lista de carpetas (**Ctrl+B**), atrás·adelante·arriba, cuadro de búsqueda, actualizar, terminal.
-4. **Lista de carpetas | Lista de archivos**: la lista de carpetas sigue a la carpeta en la que está. Arrastre el borde para cambiar el ancho.
-5. Abajo: el **panel de tareas** (progreso de copia), los **botones de archivo** (F2·F3·Ctrl+Shift+F5·F6·F7·Supr) y la **barra de estado**.
+4. **Fila de botones**: Nueva carpeta, Plantilla, Ordenar carpeta, Copiar, Mover, Cambiar nombre, Eliminar, Vista previa. Cada panel tiene la suya, y cada botón actúa en su propio panel. La flecha de Copiar y Mover señala el otro panel. Si el panel es estrecho, algunos botones muestran solo el icono; pase el ratón por encima para ver el nombre.
+5. **Lista de carpetas | Lista de archivos**: la lista de carpetas sigue a la carpeta en la que está. Arrastre el borde para cambiar el ancho.
+6. Debajo de los dos paneles: el **panel de tareas** (progreso de copia) y la **barra de estado**.
 
 Para ver un solo panel en grande, use el botón de un panel de la barra. Solo funciona un Foldy a la vez; si lo abre otra vez, la ventana abierta pasa al frente.
 

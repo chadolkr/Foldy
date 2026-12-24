@@ -89,8 +89,12 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.30.0
+• Cada panel tiene ahora sus propios botones encima de la lista de archivos, y siempre actúan en ese panel. La flecha de Copiar y Mover señala el otro panel.
+• [Plantilla], junto a Nueva carpeta, crea varias carpetas de una vez.
+
 1.29.0
-• Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] en la fila inferior o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
+• Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] encima de la lista de archivos o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
 
 1.28.0
 • Copia de seguridad en un disco externo (menú Proteger): copia solo lo que cambió, conserva también la copia anterior y te recuerda desconectar el disco.
@@ -104,9 +108,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.26.0
 • OneDrive aparece en la lista de la izquierda con una nube. Los archivos solo en línea llevan una pequeña nube y no se descargan hasta que los abres.
-
-1.25.5
-• Las unidades en la nube que no se podían desplegar en el árbol de carpetas ya se despliegan. Al mostrar los archivos ocultos, el árbol también muestra las carpetas ocultas.
 
 ## Características del producto (una por línea)
 

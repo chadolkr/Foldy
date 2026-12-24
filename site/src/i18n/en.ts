@@ -43,17 +43,17 @@ const en: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "New in 1.29: a Tidy folder button",
-    eyebrow: 'Foldy 1.29.0',
+    badge: "New in 1.30: buttons above each pane",
+    eyebrow: 'Foldy 1.30.0',
     title: 'What’s new lately',
     lead: 'Since 1.0 we have kept polishing Foldy through daily use. If you already use it, it updates to the latest version on its own.',
     items: [
-      { icon: 'check', title: 'A Tidy folder button', text: 'Looking at a messy folder? Press Tidy folder in the bottom row, or right-click it. Pick by type or by date, see the result first, and undo it if you change your mind.' },
+      { icon: 'pointer', title: 'Buttons right above each pane', text: 'New folder, Template, Tidy folder, Copy and Move now sit above each pane. A button always acts on its own pane, and the arrow on Copy and Move points to where files will go.' },
+      { icon: 'check', title: 'A Tidy folder button', text: 'Looking at a messy folder? Press Tidy folder above the file list, or right-click it. Pick by type or by date, see the result first, and undo it if you change your mind.' },
       { icon: 'shield', title: 'Back up to an external drive', text: 'Plug in a drive and press Back up. Only what changed is copied. Nothing is deleted from the backup, and earlier copies are kept. When it is done, Foldy reminds you to unplug the drive.' },
       { icon: 'shield', title: 'Ransomware check', text: 'Foldy finds shared folders that other PCs can open without a password, and explains what to do, step by step, if you have been hit. When syncing two panes, it asks before files that look locked overwrite your good backup.' },
       { icon: 'check', title: 'OneDrive at a glance', text: 'OneDrive appears in the left list with a cloud. Online-only files show a small cloud, and Foldy does not download them until you open them.' },
       { icon: 'heart', title: 'Undo with Ctrl+Z', text: 'Ctrl+Z undoes renaming, moving, copying, new folders and sending to the Recycle Bin, one step at a time. Anything changed in the meantime is left alone.' },
-      { icon: 'pointer', title: 'Drop on any folder', text: 'Drop on a folder in the left folder list, a folder name in the location bar, or a tab to move things there. Middle-click a folder to open it in a new tab, and right-click a tab for Duplicate tab and Close other tabs.' },
     ],
     link: 'See everything that changed',
   },
