@@ -8,7 +8,7 @@ internal enum EyeStyle { Open, Happy, Worried, Closed }
 
 internal enum MouthStyle { Smile, Flat, Open, Frown }
 
-internal enum Who { Yeonju, Woojin }
+internal enum Who { Y, W }
 
 /// <summary>아이 한 명의 자세. 좌표는 몸 기준(발 중앙이 원점, 위쪽이 -y, 앞쪽이 +x), 단위는 축소 전.</summary>
 internal sealed class Pose
@@ -155,7 +155,7 @@ public sealed partial class MascotPainter
         dc.Pop();
     }
 
-    /// <summary>유니폼 글자: 연주는 Y, 우진은 W. 좌우 대칭이라 왼쪽을 볼 때 뒤집혀도 그대로 읽힌다. 짙은 테두리로 밝은 강조색에서도 보이게 한다.</summary>
+    /// <summary>유니폼 글자 Y와 W. 좌우 대칭이라 왼쪽을 볼 때 뒤집혀도 그대로 읽힌다. 짙은 테두리로 밝은 강조색에서도 보이게 한다.</summary>
     private void DrawLetter(char letter)
     {
         var g = new StreamGeometry();
@@ -287,10 +287,10 @@ public sealed partial class MascotPainter
 
     // ───────────────────────── 아이들 ─────────────────────────
 
-    /// <summary>연주(Yeonju: 여, 포니테일)와 우진(Woojin: 남, 짧은 머리). 발이 (x, 땅)에 선다. 유니폼에 Y, W를 단다.</summary>
+    /// <summary>Y(여, 포니테일)와 W(남, 짧은 머리). 발이 (x, 땅)에 선다. 유니폼에 Y, W를 단다.</summary>
     private void Kid(Who who, double x, Pose p)
     {
-        var girl = who == Who.Yeonju;
+        var girl = who == Who.Y;
         var jersey = girl ? _p.Body : _p.Jersey2;
         var jerseyDark = girl ? _p.BodyDark : _p.Jersey2Dark;
         var hair = girl ? _p.HairGirl : _p.HairBoy;

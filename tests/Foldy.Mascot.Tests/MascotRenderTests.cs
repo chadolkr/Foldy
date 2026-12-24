@@ -226,12 +226,12 @@ public class MascotRenderTests
     {
         const double width = 600;
         var painter = new MascotPainter(MascotPalette.Default);
-        // 슛이 나가는 순간(u=0.42)의 우진 위치
+        // 슛이 나가는 순간(u=0.42)의 W 위치
         var frame = F(MascotScene.Score, finish: MascotFinish.ThreePointer, progress: 1);
         _ = MascotBitmap.RenderVector(painter, width, frame, 0.42, 0.7);
-        var woojin = painter.Kids.Single(l => l.Letter == 'W').X;
-        woojin.Should().BeLessThan(MascotCourt.ArcX(width));
-        (MascotCourt.RimX(width) - woojin).Should().BeGreaterThan(width / 3 - 5);
+        var shooter = painter.Kids.Single(l => l.Letter == 'W').X;
+        shooter.Should().BeLessThan(MascotCourt.ArcX(width));
+        (MascotCourt.RimX(width) - shooter).Should().BeGreaterThan(width / 3 - 5);
     });
 
     [Fact]

@@ -19,7 +19,7 @@ public enum JobKind
 }
 
 /// <summary>
-/// 화면에 그릴 장면. 두 아이 "연주"(여)와 "우진"(남)의 농구 이야기.
+/// 화면에 그릴 장면. 두 아이 "Y"(여)와 "W"(남)의 농구 이야기.
 /// 장면 정의(길이·반복)는 assets/mascot/scenes.json과 이름이 같아야 한다.
 /// </summary>
 public enum MascotScene
@@ -30,11 +30,11 @@ public enum MascotScene
     Pass,
     /// <summary>복사·이동·삭제 진행 중: 다양한 동작을 이어 붙이며 진행률만큼 왼쪽에서 오른쪽으로 전진.</summary>
     Dribble,
-    /// <summary>우진의 점프슛 반복 (Git push).</summary>
+    /// <summary>W의 점프슛 반복 (Git push).</summary>
     Shoot,
     /// <summary>완료(복사): 3점 라인 밖에서 3점슛 성공 → 하이파이브.</summary>
     Score,
-    /// <summary>완료(이동): 속공, 연주의 앨리웁 패스를 우진이 덩크 → 하이파이브.</summary>
+    /// <summary>완료(이동): 속공, Y의 앨리웁 패스를 W가 덩크 → 하이파이브.</summary>
     Dunk,
     /// <summary>진행 100% 근처: 마무리 위치 바깥에서 슛 없이 준비.</summary>
     Setup,
@@ -46,13 +46,13 @@ public enum MascotScene
     OutOfBounds,
     /// <summary>검색·네트워크 대기·끊김: 둘이 두리번거리며 공을 찾는다.</summary>
     Search,
-    /// <summary>색인·폴더 분석: 우진은 드리블 연습, 연주는 기록.</summary>
+    /// <summary>색인·폴더 분석: W는 드리블 연습, Y는 기록.</summary>
     Practice,
-    /// <summary>일시정지·이름 충돌: 우진이 공을 안고 서 있다.</summary>
+    /// <summary>일시정지·이름 충돌: W가 공을 안고 서 있다.</summary>
     Hold,
     /// <summary>오류: 슛이 림에 맞고 튕겨 나온다.</summary>
     Miss,
-    /// <summary>업데이트 완료: 연주가 달려가는 우진에게 패스, 우진이 받아서 레이업 2점슛 → 하이파이브.</summary>
+    /// <summary>업데이트 완료: Y가 달려가는 W에게 패스, W가 받아서 레이업 2점슛 → 하이파이브.</summary>
     Layup,
 }
 

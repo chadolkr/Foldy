@@ -20,7 +20,7 @@ internal static class UpdateProgressWindow
     private static string? _framesReady;
 
     /// <summary>
-    /// 연주·우진 농구 그림을 미리 그려 두기 시작한다 (새 버전이 준비됐을 때 부른다, UI 스레드).
+    /// 두 아이 농구 그림을 미리 그려 두기 시작한다 (새 버전이 준비됐을 때 부른다, UI 스레드).
     /// 예전에는 [업데이트]를 누른 순간 UI 스레드에서 400장 가까이 그려 Foldy가 몇 초 멈춘 뒤에야 닫혔다
     /// (사용자 2026-12-05 "업데이트가 너무 오래 걸린다"). 이제 낮은 우선순위 STA 스레드에서 미리 그리고, 누를 때는 기다리지 않는다.
     /// 같은 테마·언어·버전이면 한 번만 그린다. 실패해도 업데이트에는 영향이 없다 (글자만 보인다).
@@ -152,7 +152,7 @@ internal static class UpdateProgressWindow
 
     /// <summary>
     /// 그림 파일로 그린다 (STA 스레드에서). 설치하는 동안: 코트에서 드리블 기술과 패스(반복).
-    /// 끝날 때: 연주의 패스를 받은 우진이 레이업 2점슛 → 하이파이브(한 번). 다 그린 뒤에 표시 파일을 둔다.
+    /// 끝날 때: Y의 패스를 받은 W가 레이업 2점슛 → 하이파이브(한 번). 다 그린 뒤에 표시 파일을 둔다.
     /// </summary>
     private static void RenderInto(string dir, Foldy.UI.Mascot.MascotPalette palette, double layupSeconds)
     {
@@ -182,7 +182,7 @@ internal static class UpdateProgressWindow
         // 한 바퀴 시간에 딱 맞춰 그려서 다시 처음으로 이어져도 끊기지 않는다 (사용자: "같은 동작이 반복돼서 지루하다")
         var loop = Foldy.Presentation.Mascot.PlayPlan.Create(4, Foldy.Presentation.Mascot.PlaySet.All).TotalDuration;
         Render("work", Foldy.Presentation.Mascot.MascotScene.Dribble, Foldy.Presentation.Mascot.MascotFinish.Dunk, (int)Math.Round(loop * 10), loop, progress: -1);
-        // 끝: 연주의 패스를 받은 우진이 레이업 2점슛 → 하이파이브 (사용자 요청)
+        // 끝: Y의 패스를 받은 W가 레이업 2점슛 → 하이파이브 (사용자 요청)
         Render("done", Foldy.Presentation.Mascot.MascotScene.Layup, Foldy.Presentation.Mascot.MascotFinish.Dunk, 40, Math.Max(1.5, layupSeconds));
         File.WriteAllText(Path.Combine(dir, ReadyMark), "");
     }
@@ -194,7 +194,7 @@ internal static class UpdateProgressWindow
     /// </param>
     /// <param name="installer">
     /// 설치 스크립트의 프로세스 ID (직접 설치일 때, 없으면 0). 이것이 끝났는데 새 Foldy가 안 뜨면 진행 창이 Foldy를 직접 열고,
-    /// Foldy.exe가 아예 없으면 다시 설치하는 길을 알린다 (2026-11-30 제보: "Foldy.exe를 찾을 수 없다" 뒤 연주·우진만 계속 뛰던 일).
+    /// Foldy.exe가 아예 없으면 다시 설치하는 길을 알린다 (2026-11-30 제보: "Foldy.exe를 찾을 수 없다" 뒤 두 아이만 계속 뛰던 일).
     /// </param>
     public static void Show(string version, string? animDir = null, bool direct = false, int installer = 0)
     {
@@ -314,7 +314,7 @@ internal static class UpdateProgressWindow
         $f = New-Object System.Windows.Forms.Form
         $f.Text = "Foldy 업데이트"
         $f.BackColor = C $Bg; $f.ForeColor = C $Fg
-        # 연주·우진 농구 그림 (Foldy가 닫히기 전에 그려 둔 것): 설치 중엔 드리블·패스, 끝나면 레이업 → 하이파이브
+        # 두 아이 농구 그림 (Foldy가 닫히기 전에 그려 둔 것): 설치 중엔 드리블·패스, 끝나면 레이업 → 하이파이브
         $work = @(); $donePics = @()
         if ($Anim -and (Test-Path $Anim)) {
             # 그림은 경로만 모아 두고 보여 줄 때 한 장씩 읽는다 (수백 장이라 메모리를 아낀다)

@@ -2537,7 +2537,7 @@ public partial class ShellWindow : Window, IPaneHost
         {
             if (version is not null)
             {
-                // Foldy가 닫혀 있는 동안 단계를 보여 주는 작은 창 (새 Foldy가 뜨면 닫힘). 애니메이션을 켰으면 연주·우진도 함께
+                // Foldy가 닫혀 있는 동안 단계를 보여 주는 작은 창 (새 Foldy가 뜨면 닫힘). 애니메이션을 켰으면 두 아이도 함께
                 UpdateProgressWindow.Show(version, frames, direct, (_updater as LegacyUpdateSource)?.InstallerProcessId ?? 0);
             }
 

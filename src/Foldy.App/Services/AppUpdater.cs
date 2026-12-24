@@ -256,7 +256,7 @@ public sealed class AppUpdater : IDisposable
     /// </summary>
     /// <summary>
     /// 마지막으로 띄운 설치 스크립트(PowerShell)의 프로세스 ID. 진행 창이 이것이 끝났는지 보고, 끝났는데 새 Foldy가 안 뜨면
-    /// 계속 기다리지 않고 알린다 (2026-11-30 제보: 설치가 끝났는데 연주·우진만 계속 뛰고 진행이 없던 일).
+    /// 계속 기다리지 않고 알린다 (2026-11-30 제보: 설치가 끝났는데 두 아이만 계속 뛰고 진행이 없던 일).
     /// </summary>
     public int? InstallerProcessId { get; private set; }
 

@@ -143,9 +143,9 @@ public sealed partial class MascotPainter
             PlanCourt(_f.Finish);
         }
 
-        var h = seg.Holder; // 0 = 연주, 1 = 우진
+        var h = seg.Holder; // 0 = Y, 1 = W
         var p = 1 - h;
-        double[] off = [-14, 14]; // 기본: 우진이 앞, 연주가 뒤
+        double[] off = [-14, 14]; // 기본: W가 앞, Y가 뒤
         double[] x = new double[2];
         double[] face = [f, f];
         double[] lift = new double[2];
@@ -443,7 +443,7 @@ public sealed partial class MascotPainter
         for (var k = 0; k < 2; k++)
         {
             Kid(
-                k == 0 ? Who.Yeonju : Who.Woojin,
+                k == 0 ? Who.Y : Who.W,
                 x[k],
                 new Pose
                 {
@@ -589,7 +589,7 @@ public sealed partial class MascotPainter
 
         HoopFront(basket ? wiggle : 0);
 
-        // 우진
+        // W
         var wFace = 1.0;
         Point? wf;
         Point? wb = null;
@@ -635,7 +635,7 @@ public sealed partial class MascotPainter
             wb = new Point(-8, -31);
         }
 
-        // 연주: 뒤에서 따라붙어 달려 들어온다
+        // Y: 뒤에서 따라붙어 달려 들어온다
         var yx = (running ? wx : xs) - 28 - (30 * (1 - Smooth(Seg(T, 0, aEnd))));
         var good = hit || punt;
         var yEyes = T > 0.7 ? (good ? EyeStyle.Happy : EyeStyle.Worried) : EyeStyle.Happy;
@@ -659,7 +659,7 @@ public sealed partial class MascotPainter
         var highFive = mode != 0 && good;
         if (highFive)
         {
-            // 성공하면 연주가 달려와 하이파이브
+            // 성공하면 Y가 달려와 하이파이브
             var walk = Smooth(Seg(T, 0.62, 0.8));
             yx = Lerp(xs - 28, xs - 22, walk);
             yRun = T is > 0.6 and < 0.8;
@@ -687,7 +687,7 @@ public sealed partial class MascotPainter
         }
 
         Kid(
-            Who.Yeonju,
+            Who.Y,
             yx,
             new Pose
             {
@@ -701,7 +701,7 @@ public sealed partial class MascotPainter
                 LookX = 1.0,
             });
         Kid(
-            Who.Woojin,
+            Who.W,
             wx,
             new Pose
             {
@@ -730,7 +730,7 @@ public sealed partial class MascotPainter
     // ───────────────────────── 이동 마무리: 속공 앨리웁 덩크 / 업데이트 마무리: 패스 받아 레이업 ─────────────────────────
 
     /// <param name="layup">
-    /// 레이업 (업데이트 완료, 사용자 요청 2026-11-20): 연주가 가슴 높이로 패스하고, 우진이 받아 한 손으로 살짝 올려
+    /// 레이업 (업데이트 완료, 사용자 요청 2026-11-20): Y가 가슴 높이로 패스하고, W가 받아 한 손으로 살짝 올려
     /// 림 위에서 떨어뜨리는 2점슛. 림을 잡지 않으니 림이 흔들리지 않는다.
     /// </param>
     private void DunkScene(bool layup = false)
@@ -806,7 +806,7 @@ public sealed partial class MascotPainter
         };
         var hop = Bump(T, 0.9, 1.0) * 2.5;
         Kid(
-            Who.Yeonju,
+            Who.Y,
             yx,
             new Pose
             {
@@ -826,7 +826,7 @@ public sealed partial class MascotPainter
                 LookX = 1,
             });
         Kid(
-            Who.Woojin,
+            Who.W,
             wx,
             new Pose
             {
@@ -867,7 +867,7 @@ public sealed partial class MascotPainter
         for (var k = 0; k < 2; k++)
         {
             Kid(
-                k == 0 ? Who.Yeonju : Who.Woojin,
+                k == 0 ? Who.Y : Who.W,
                 k == 0 ? xa : xb,
                 new Pose
                 {
@@ -905,7 +905,7 @@ public sealed partial class MascotPainter
         var y = Cl(g - (f * 20), 20, _w - HoopClear);
         var w = Cl(g + (f * 20), 20, _w - HoopClear);
         Kid(
-            Who.Yeonju,
+            Who.Y,
             y,
             new Pose
             {
@@ -918,7 +918,7 @@ public sealed partial class MascotPainter
                 Mouth = MouthStyle.Open,
             });
         Kid(
-            Who.Woojin,
+            Who.W,
             w,
             new Pose
             {
@@ -962,7 +962,7 @@ public sealed partial class MascotPainter
         var yx = Lerp(lineA, lineB, Smooth(tri));
         var yFace = Frac(_u * 2) < 0.5 ? 1 : -1;
         Kid(
-            Who.Yeonju,
+            Who.Y,
             yx,
             new Pose
             {
@@ -977,7 +977,7 @@ public sealed partial class MascotPainter
         var by = variant == 0 ? DribbleBallY() : Ground - 4.2 - (6 * Math.Sin(Frac(_t * 4.4) * Math.PI));
         var off = CrossOffset();
         Kid(
-            Who.Woojin,
+            Who.W,
             wx,
             new Pose
             {
@@ -1003,7 +1003,7 @@ public sealed partial class MascotPainter
         var wx = c + 14;
         var breath = Sin01(_u * 2) * 0.6;
         Kid(
-            Who.Yeonju,
+            Who.Y,
             c - 22,
             new Pose
             {
@@ -1014,7 +1014,7 @@ public sealed partial class MascotPainter
                 Eyes = question ? EyeStyle.Worried : EyeStyle.Open,
             });
         Kid(
-            Who.Woojin,
+            Who.W,
             wx,
             new Pose
             {
