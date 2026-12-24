@@ -2108,7 +2108,7 @@ public partial class ShellWindow : Window, IPaneHost
                 return;
             case "more":
                 w.Close();
-                OpenOrganize(folder); // 폴더 틀 19가지와 내가 만든 규칙까지 고르는 정리 창
+                OpenOrganize(folder); // 폴더 틀 20가지와 내가 만든 규칙까지 고르는 정리 창
                 return;
         }
 

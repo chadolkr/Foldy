@@ -182,8 +182,9 @@ public sealed class DriveWorkQueue : IAsyncDisposable
                 try { _nativeIo.Cancel(stalledNativeId); } catch (Exception) { /* 진단용 시도 */ }
             }
 
-            stalled.Fail(new DriveUnresponsiveException(Drive));
+            // 상태를 먼저 바꾼다: 기다리던 쪽은 예외를 받자마자 Health를 읽는다 (순서가 반대면 가끔 아직 Ok로 보였다)
             SetHealth(DriveHealth.Unresponsive);
+            stalled.Fail(new DriveUnresponsiveException(Drive));
             if (stalledThread is not null)
             {
                 try { _onStall?.Invoke(stalledThread); } catch (Exception) { /* 진단 훅 실패는 무시 */ }

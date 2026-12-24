@@ -249,6 +249,7 @@ Send what you picked **[To Recycle Bin]** or **[Archive]** (Downloads\Archive\ye
 Move a messy folder by type, by date or into a method like PARA. You see the result first and can untick anything you don't want moved. Identical files are grouped so you can pick which to keep. For big folders, [Close and keep going] works in the background and tells you when it's done.
 
 - Git repositories and developer project folders are never tidied, because builds could break.
+- Folders holding video or design editing files (Premiere, DaVinci Resolve, VEGAS, CapCut, Photoshop and so on) are kept together too, because moving originals could make clips or images go missing in your editor.
 - Files in use, programs and shortcuts are not moved.
 
 **Set a method per folder**: right-click a folder → **Choose how to manage this folder…** (PARA, Johnny.Decimal, numbers and dates, by date). Foldy checks now and then and tells you in one line when something needs tidying. The choice is kept in a hidden `.foldy.md` in that folder, so it follows the folder.
@@ -268,12 +269,12 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 <details>
 <summary>Show details</summary>
 
-**Built-in templates (well-known methods and standards only)**
+**Built-in templates (well-known methods and standards, plus a YouTube layout suggested by Foldy)**
 
 - **Personal and work**: PARA, Johnny.Decimal, numbers and dates, GTD, client and project work, document stages, research and study, household papers
 - **Projects (international standard stages)**: project management (PMBOK), IT system development documents (ISO/IEC/IEEE 12207), construction and design information (ISO 19650), business records (ISO 15489)
 - **Research and data**: Cookiecutter Data Science, BIDS (brain imaging), TIER reproducible research
-- **Photos, creative work, archives**: photo and video archive, design and creative assets, archive by date
+- **Photos, creative work, archives**: photo and video archive, design and creative assets, YouTube video making, archive by date
 
 **PARA** sorts by "when does it end?" into four places.
 
@@ -290,6 +291,13 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 - Not sure which fits? The **folder wizard** asks a few questions and recommends one.
 
 💡 Whatever method you use, keep one `00_Inbox` at the top. Put new files there first and sort them once a week, and nothing piles up.
+
+**YouTube video making** creates one folder per video, split into 01_Plan, 02_Footage, 03_Sound, 04_Graphics, 05_Edit and 06_Upload.
+
+- Names follow `Date_Topic_Title`, such as `2026-12-24_Book_Book title` or `2026-12-24_Product_Cordless vacuum`, so the name alone tells you what kind of video it is. If you cover just one topic, leave it empty.
+- Use the same template for your next video. Made inside the YouTube folder, it's added there, and `_Shared` (logo, music) stays as it is.
+- Once you start editing, don't move the originals, or clips go missing in your editor. Foldy's folder tidying leaves these folders alone too.
+- This isn't an official standard. It's a layout Foldy suggests, based on methods several YouTubers have shared.
 
 </details>
 
@@ -351,6 +359,7 @@ Not sure whether the folder on your USB stick or the one on your PC is newer? Op
 - It never deletes files that are only on one side, and never overwrites a newer file with an older one. Overwritten files are kept, and [Undo] puts things back.
 - Files changed on both sides are not picked automatically; Foldy asks one by one.
 - If some files look like ransomware locked them (a bad program that locks files and asks for money), Foldy stops and asks before overwriting the good ones.
+- Git repositories and developer project folders are skipped. Video and design work folders are compared.
 
 </details>
 

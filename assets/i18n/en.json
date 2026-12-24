@@ -1136,6 +1136,7 @@
   "os.hiddenFile": "Hidden file",
   "os.link": "Link and junction folders aren't followed.",
   "os.linkSkip": "Symbolic links and junctions aren't followed",
+  "os.mediaProject": "This is a video or design work folder, so it isn't tidied. Editing files remember where the originals are, and moving files could make clips or images go missing in your editor. Please pick another folder.",
   "os.noFolder": "The folder doesn't exist.",
   "os.project": "Git repositories and development or AI project folders (with .git, .sln, package.json, .claude, CLAUDE.md, etc.) aren't tidied. Moving files could break builds or Git history. Please tidy a regular folder outside the project.",
   "os.system": "Windows and program install folders aren't tidied.",

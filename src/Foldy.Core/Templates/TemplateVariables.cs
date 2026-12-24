@@ -99,6 +99,28 @@ public static partial class TemplateVariables
         });
     }
 
+    /// <summary>
+    /// 비워 둔 변수(<paramref name="emptyKeys"/>)를 이름에서 뺀다. 옆의 <c>_</c>도 하나 빼서 <c>날짜__제목</c>이 되지 않는다.
+    /// 그 변수만으로 된 칸은 빼면 이름이 없어지므로 그대로 둔다 (채워야 만들 수 있다).
+    /// </summary>
+    public static string WithoutEmpty(string name, IReadOnlyCollection<string> emptyKeys)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(emptyKeys);
+        if (emptyKeys.Count == 0 || !name.Contains("{{", StringComparison.Ordinal))
+        {
+            return name;
+        }
+
+        foreach (var key in emptyKeys)
+        {
+            var slot = @"\{\{\s*" + Regex.Escape(key) + @"\s*\}\}";
+            name = Regex.Replace(name, slot + "_|_" + slot, "", RegexOptions.CultureInvariant);
+        }
+
+        return name;
+    }
+
     /// <summary>날짜 자리면 .NET 형식 문자열, 아니면 null.</summary>
     public static string? DateFormatOf(string key)
     {
