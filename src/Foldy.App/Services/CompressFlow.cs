@@ -24,7 +24,7 @@ public static class CompressFlow
 
     private const int MaxParts = 999;
 
-    private static string TuningFile => Path.Combine(App.DataDir, "compress-tuning.json");
+    internal static string TuningFile => Path.Combine(App.DataDir, "compress-tuning.json");
 
     private static (string, string) C(string id, string label) => (id, label);
 
@@ -465,15 +465,19 @@ public static class CompressFlow
 
     // ───────────── 만들기 ─────────────
 
-    private static async Task<CompressResult> WorkAsync(GuideWindow w, CompressSelection s, string output, string? password, long part, int threads)
+    private static Task<CompressResult> WorkAsync(GuideWindow w, CompressSelection s, string output, string? password, long part, int threads) =>
+        WithProgressAsync(w, "cz.title", "cz.working", Loc.F("cz.workTip", threads), s.Bytes, (report, ct) => Compressor.Run(s, output, password, part, threads, report, ct));
+
+    /// <summary>진행 막대와 [그만두기]를 보여 주며 일한다 (압축하기와 압축 풀기가 같이 쓴다). 끝나면 진행 안내는 사라진다.</summary>
+    internal static async Task<T> WithProgressAsync<T>(GuideWindow w, string titleKey, string workingKey, string tip, long total, Func<Action<CompressProgress>, CancellationToken, T> run)
     {
         w.ClearMessages();
-        var head = new TextBlock { Text = Loc.F("cz.working", 0), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+        var head = new TextBlock { Text = Loc.F(workingKey, 0), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
         var bar = new ProgressBar { Maximum = 100, Height = 6, Margin = new Thickness(0, 6, 0, 4), MinWidth = 420 };
-        AutomationProperties.SetName(bar, Loc.T("cz.title"));
+        AutomationProperties.SetName(bar, Loc.T(titleKey));
         var now = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14 };
         now.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSecondary");
-        var panel = new StackPanel { Children = { head, bar, now, new TextBlock { Text = Loc.F("cz.workTip", threads), TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 6, 0, 0) } } };
+        var panel = new StackPanel { Children = { head, bar, now, new TextBlock { Text = tip, TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 6, 0, 0) } } };
         w.ShowContent(panel);
 
         var gate = new Lock();
@@ -482,7 +486,7 @@ public static class CompressFlow
         timer.Start();
         using var cts = new CancellationTokenSource();
         var stop = w.AskAsync(null, C("stop", Loc.T("dlg.cancel")));
-        var work = Task.Run(() => Compressor.Run(s, output, password, part, threads, p =>
+        var work = Task.Run(() => run(p =>
         {
             lock (gate)
             {
@@ -513,8 +517,8 @@ public static class CompressFlow
                 p = at;
             }
 
-            var percent = (int)Math.Min(99, 100.0 * p.Bytes / Math.Max(1, s.Bytes));
-            head.Text = Loc.F("cz.working", percent);
+            var percent = (int)Math.Min(99, 100.0 * p.Bytes / Math.Max(1, total));
+            head.Text = Loc.F(workingKey, percent);
             bar.Value = percent;
             now.Text = p.Current ?? "";
         }
@@ -547,7 +551,7 @@ public static class CompressFlow
         }
     }
 
-    private static void Cancel(CancellationTokenSource cts)
+    internal static void Cancel(CancellationTokenSource cts)
     {
         try
         {

@@ -767,6 +767,19 @@ public partial class ShellWindow
             g.Close();
         });
 
+        await DocSceneAsync("extract-steps", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("ex.title")) { Height = 420 });
+            Foldy.App.Services.ExtractFlow.Describe(g, new(Path.Combine(DemoProj, "project.zip"), false, 128, 312_000_000, ["setup.exe"]));
+            _ = g.AskAsync(Foldy.Core.Localization.Loc.T("ex.where.ask"), Foldy.App.Services.ExtractFlow.WhereChoices());
+            await DocShotDialogAsync("extract-steps", g, 600);
+            g.ClearMessages();
+            Foldy.App.Services.ExtractFlow.DescribeDone(g, [Path.Combine(DemoProj, "project")]);
+            _ = g.AskAsync(null, ("look", Foldy.Core.Localization.Loc.T("cz.look")), ("close", Foldy.Core.Localization.Loc.T("cf.close")));
+            await DocShotDialogAsync("extract-done", g, 600);
+            g.Close();
+        });
+
         await DocSceneAsync("secure-memo-new", async () =>
         {
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("sec.newLocked")) { Height = 620 });

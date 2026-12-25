@@ -58,6 +58,7 @@ See screenshots, a full guide and what changed in each version.
 • Slow network drives and USB sticks don't freeze it. The list shows up first.
 • Mistakes are OK: files overwritten while copying are kept aside for 7 days.
 • Compress: Foldy asks about a password, splitting and where to save, one at a time, and works at the best speed for your PC.
+• Extract: opens zip, 7z and tar archives, including password-protected and split ones.
 • Password-locked notes, and vaults that lock several files together.
 • Kids play basketball while your files copy. You can turn it off in Settings.
 
@@ -89,6 +90,9 @@ It is off by default, read-only when on, and only works inside this computer.
 • Privacy policy: https://chadolkr.github.io/Foldy/en/privacy/
 
 ## What's new in this version
+
+1.33.0
+• Extract: right-click an archive → Extract. Opens zip, 7z and tar, even with a password or split, and never overwrites your files.
 
 1.32.0
 • Compress: right-click → Compress. Foldy asks about a password, splitting and where to save, one at a time. With a password, file names are hidden too.

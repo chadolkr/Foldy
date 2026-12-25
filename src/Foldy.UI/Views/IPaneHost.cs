@@ -41,6 +41,9 @@ public interface IPaneHost
     /// <summary>고른 파일·폴더 압축하기 (대화 창).</summary>
     void Compress(IReadOnlyList<string> paths);
 
+    /// <summary>압축 풀기 (1.33.0).</summary>
+    void Extract(IReadOnlyList<string> paths);
+
     /// <summary>이전 버전 보기 (덮어쓰기 복구).</summary>
     void ShowVersions(string file);
 

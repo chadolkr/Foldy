@@ -17,16 +17,16 @@ for (var i = 0; i < N; i++) {
 Console.WriteLine($"@@ files={N} total={total / 1048576.0:F0}MB cores={Environment.ProcessorCount} {Environment.OSVersion}");
 var sw = Stopwatch.StartNew(); var s = CompressScan.Scan([src]); Console.WriteLine($"@@ scan {sw.Elapsed.TotalSeconds:F2}s files={s.Files} unreadable={s.Unreadable.Count}");
 _ = Compressor.Run(s, Path.Combine(root, "warm.zip"), null, 0, 4, null, default);
-sw.Restart(); var t = CompressTuning.Measure(Path.GetTempPath(), Environment.ProcessorCount, x => Console.WriteLine($"@@  tune {(x.Big ? "big" : "small")} {x.Threads}: {x.Speed / 1e6:F0}MB/s"), default); Console.WriteLine($"@@ tuning {sw.Elapsed.TotalSeconds:F1}s {t}");
+Go("make zip", Path.Combine(root, "a.zip"), null, 4); Go("make 7z", Path.Combine(root, "b.7z"), "시험 암호 1234", 4);
 for (var round = 1; round <= 2; round++) {
-    foreach (var n in new[] { 1, 2, 3, 4 }) Go($"zip x{n}", Path.Combine(root, "a.zip"), null, n);
-    Go("7z+password x" + t.ThreadsFor(s), Path.Combine(root, "b.7z"), "시험 암호 1234", t.ThreadsFor(s));
-    var o = Path.Combine(root, "net.zip"); File.Delete(o); sw.Restart(); ZipFile.CreateFromDirectory(src, o, CompressionLevel.Optimal, true, Encoding.UTF8); Console.WriteLine($"@@ r{round} one-core .NET zip {sw.Elapsed.TotalSeconds:F2}s {new FileInfo(o).Length / 1048576.0:F0}MB");
+    foreach (var n in new[] { 1, 2, 4 }) Un($"unzip x{n}", "a.zip", null, n);
+    Un("un7z+password", "b.7z", "시험 암호 1234", 4);
+    var od = Path.Combine(root, "net"); sw.Restart(); ZipFile.ExtractToDirectory(Path.Combine(root, "a.zip"), od); Console.WriteLine($"@@ .NET one-core {sw.Elapsed.TotalSeconds:F2}s"); Directory.Delete(od, true);
 }
-sw.Restart(); var bad = 0; var count = 0; using (var z = ZipFile.OpenRead(Path.Combine(root, "a.zip"))) foreach (var e in z.Entries) { using var st = e.Open(); count++; if (want[e.FullName[(e.FullName.IndexOf('/') + 1)..]] != Convert.ToHexString(SHA256.HashData(st))) bad++; }
-Console.WriteLine($"@@ verify zip: {count} files, different {bad}, {sw.Elapsed.TotalSeconds:F1}s");
-var outDir = Path.Combine(root, "out"); var psi = new ProcessStartInfo(sz) { RedirectStandardInput = true, RedirectStandardOutput = true, StandardInputEncoding = new UTF8Encoding(false) }; foreach (var a in new[] { "x", "-y", "-bso0", "-bsp0", "-sccUTF-8", "-o" + outDir, Path.Combine(root, "b.7z") }) psi.ArgumentList.Add(a);
-using (var p = Process.Start(psi)) { p.StandardInput.Write("시험 암호 1234\n"); p.StandardInput.Close(); p.StandardOutput.ReadToEnd(); p.WaitForExit(); Console.WriteLine($"@@ 7z extract code={p.ExitCode}"); }
-bad = want.Count(w => { var p = Path.Combine(outDir, "자료 1만 개", w.Key); return !File.Exists(p) || Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))) != w.Value; });
-Console.WriteLine($"@@ verify 7z: {want.Count} files, different {bad}");
+void Un(string name, string f, string pw, int n) {
+    var o = Path.Combine(root, "out" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(o); sw.Restart();
+    var (info, bad0) = Extractor.Look(Path.Combine(root, f), pw, default, sz); var look = sw.Elapsed.TotalSeconds; sw.Restart();
+    var r = Extractor.Run(info, o, pw, n, null, default, sz); var sec = sw.Elapsed.TotalSeconds;
+    var diff = want.Count(w => { var p = Path.Combine(o, "자료 1만 개", w.Key); return !File.Exists(p) || Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))) != w.Value; });
+    Console.WriteLine($"@@ {name} {r.End} look {look:F2}s extract {sec:F2}s different={diff} {r.Error}"); Directory.Delete(o, true); }
 void Go(string name, string o, string pw, int n) { sw.Restart(); var r = Compressor.Run(s, o, pw, 0, n, null, default, sz); Console.WriteLine($"@@ {name} {r.End} {sw.Elapsed.TotalSeconds:F2}s {r.Packed / 1048576.0:F0}MB skipped={r.Skipped.Count} {r.Error}"); }

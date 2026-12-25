@@ -25,7 +25,7 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 5. [Free up space](#free-up-space) · folder analysis
 6. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
 7. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
-8. [Compress files](#compress-files) · password, split, email
+8. [Compress and extract](#compress-and-extract) · password, split, extract, email
 9. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
 10. [Notes and locks](#notes-and-locks) · locked notes, vault
 11. [Compare and sync two folders](#compare-and-sync-two-folders)
@@ -310,7 +310,7 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 </details>
 
-## Compress files
+## Compress and extract
 
 Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks just three things, one at a time.
 
@@ -324,18 +324,30 @@ The originals stay as they are. The first time, Foldy asks whether to **tune for
 
 ![The Compress window asking about a password](images/en/compress-steps.png)
 
+### Extract an archive
+
+Right-click an archive → **Extract…** and choose where to put it. If it has a password, Foldy asks for that first. It's also under **Tidy up** in the left menu, or type "extract" in Ctrl+Space.
+
+The archive stays as it is, and nothing is overwritten. If a name is already taken, (2) is added. If there are files that can run programs inside, Foldy tells you first.
+
+![The Extract window asking where to extract](images/en/extract-steps.png)
+
 <details>
 <summary>Show details</summary>
 
 ![Measuring the best number of parallel tasks](images/en/compress-tune.png)
 
 - **Without a password: `.zip`**. It opens right in Windows. Many files or one big file, the work is spread over several cores.
-- **With a password: `.7z`**. It uses strong encryption (AES-256). To open it, people need a program such as 7-Zip. If the password is forgotten, no one can open it, and Foldy doesn't save it.
-- **Split files: `.001`, `.002`…**. Put them all in one folder and open the `.001` file with a program such as 7-Zip.
+- **With a password: `.7z`**. It uses strong encryption (AES-256). To open it, people need Foldy or a program such as 7-Zip. If the password is forgotten, no one can open it, and Foldy doesn't save it.
+- **Split files: `.001`, `.002`…**. Put them all in one folder and open the `.001` file with Foldy or a program such as 7-Zip.
 - Links and online-only files are left out. If some files can't be read, Foldy tells you which.
 - If you stop, the unfinished archive is removed. Items on different drives can't be compressed together.
 - The number of parallel tasks is based on your logical cores and measured separately for many small files and for one big file. It's saved on this PC only.
 - Archives with a password are made by [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), which comes with Foldy.
+- **What it can extract**: zip, 7z, tar, gz, bz2, xz, and zip or 7z split into `.001` parts. Keep all parts in one folder; you can pick any of them. rar, alz and egg aren't supported yet, so use another program for those.
+- **Where things go**: a single folder or file is placed as it is. Several items go into a new folder named after the archive. If you stop or something goes wrong, the files extracted so far are removed.
+- **Safe extracting**: files that try to leave the folder you chose are blocked, and links aren't created. If the archive came from the internet, the extracted files keep that mark, so Windows checks them when you open them.
+- File names in older zips are read using this PC's language.
 
 </details>
 

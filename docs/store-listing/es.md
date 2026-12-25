@@ -58,6 +58,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Las unidades de red lentas y las memorias USB no lo bloquean. Primero aparece la lista.
 • Equivocarse no pasa nada: los archivos sobrescritos al copiar se guardan aparte 7 días.
 • Comprimir: Foldy pregunta por la contraseña, la división y el lugar, paso a paso, y trabaja a la mejor velocidad para tu PC.
+• Extraer: abre archivos zip, 7z y tar, también con contraseña o divididos.
 • Notas con contraseña y cajas fuertes que bloquean varios archivos juntos.
 • Unos niños juegan al baloncesto mientras se copian tus archivos. Se puede desactivar en Configuración.
 
@@ -90,6 +91,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.33.0
+• Extraer: clic derecho en el archivo → Extraer. Abre zip, 7z y tar, también con contraseña o divididos, sin sobrescribir nada.
+
 1.32.0
 • Comprimir: clic derecho → Comprimir. Foldy pregunta por la contraseña, la división y el lugar, paso a paso. Con contraseña también se ocultan los nombres.
 • Mide una vez cuántas tareas en paralelo convienen a tu PC. Antes pregunta si hacerlo ahora o después.
@@ -107,9 +111,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.30.0
 • Cada panel tiene ahora sus propios botones encima de la lista de archivos, y siempre actúan en ese panel. La flecha de Copiar y Mover señala el otro panel.
 • [Plantilla], junto a Nueva carpeta, crea varias carpetas de una vez.
-
-1.29.0
-• Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] encima de la lista de archivos o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
 
 ## Características del producto (una por línea)
 
