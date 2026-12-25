@@ -60,6 +60,10 @@ public sealed class IdeaTests
 
         // 그래도 적어서 누르면 이 PC에 남고, 오류라고 하지 않는다
         ById(app, win, "IdeaInput").AsTextBox().Text = "오프라인에서 쓴 의견";
+        app.Find("휴대폰으로 보내기", win).AsButton().Invoke();
+        var phone = app.FindWindow("휴대폰으로 보내기");
+        ById(app, phone, "IdeaQr").BoundingRectangle.Width.Should().BeGreaterThan(300, "휴대폰 카메라로 읽을 만큼 커야 한다");
+        phone.Close();
         app.Find("보내기", win).AsButton().Invoke();
         Retry.WhileFalse(() => ById(app, win, "IdeaResult").Name.StartsWith('✓'), TimeSpan.FromSeconds(30), ignoreException: true)
             .Result.Should().BeTrue("적어 뒀다고 나와야 한다");

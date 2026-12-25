@@ -67,7 +67,7 @@ public partial class IdeaWindow : Window
     private void ShowCount()
     {
         Counter.Text = Loc.F("idea.count", Input.Text.Length, IdeaBox.MaxTextLength);
-        SendButton.IsEnabled = !string.IsNullOrWhiteSpace(Input.Text);
+        SendButton.IsEnabled = PhoneButton.IsEnabled = !string.IsNullOrWhiteSpace(Input.Text);
     }
 
     private async void OnSend(object sender, RoutedEventArgs e)
@@ -93,8 +93,12 @@ public partial class IdeaWindow : Window
         }
 
         MailText.Text = Loc.F("idea.mail", mail);
-        MailHelp.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        MailHelp.Visibility = PhoneButton.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private void OnPhone(object sender, RoutedEventArgs e) => ShowPhone(Input.Text);
+
+    private void ShowPhone(string text) => new IdeaPhoneWindow(ReportingConfig.ContactEmail!, text, _box.AppVersion) { Owner = this }.ShowDialog();
 
     private void OnCopyMail(object sender, RoutedEventArgs e) =>
         MailCopy.Content = Loc.T(Copy(ReportingConfig.ContactEmail!) ? "idea.copied" : "idea.copyFailed");
@@ -138,6 +142,11 @@ public partial class IdeaWindow : Window
         if (idea.State == IdeaState.Waiting)
         {
             // 인터넷이 아예 안 되는 PC: 글을 옮겨 다른 기기에서 보낼 수 있게
+            if (ReportingConfig.ContactEmail is not null)
+            {
+                AddLink(foot, Loc.T("idea.phone"), () => ShowPhone(idea.Text));
+            }
+
             AddLink(foot, Loc.T("idea.copy"), () =>
             {
                 Say(Loc.T(Copy(idea.Text) ? "idea.copied" : "idea.copyFailed"));

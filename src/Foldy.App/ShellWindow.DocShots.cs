@@ -976,7 +976,11 @@ public partial class ShellWindow
             var ideas = new IdeaWindow(empty) { Height = 620 };
             ideas.ShowMail(true);
             var win = DocOpen(ideas);
+            ideas.Input.Text = Foldy.Core.Localization.Loc.T("demo.idea1");
             await DocShotDialogAsync("ideas-mail", win, 700);
+            var phone = DocOpen(new IdeaPhoneWindow(Foldy.Reporting.ReportingConfig.ContactEmail!, ideas.Input.Text, "1.33.0"));
+            await DocShotDialogAsync("ideas-phone", phone, 500);
+            phone.Close();
             win.Close();
         });
 

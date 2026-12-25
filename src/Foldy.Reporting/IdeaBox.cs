@@ -37,6 +37,8 @@ public sealed class IdeaBox : IDisposable
         _draft = file.Draft;
     }
 
+    public string AppVersion => _appVersion;
+
     /// <summary>최근에 쓴 것부터.</summary>
     public IReadOnlyList<Idea> Ideas
     {

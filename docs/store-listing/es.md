@@ -94,7 +94,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.33.0
 • Hazme esto: un botón nuevo abajo del menú izquierdo. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
 • Mira en la misma ventana qué pasó con tus ideas. Foldy te avisa cuando tu idea esté en la versión que usas.
-• Sin Internet, la idea se guarda y se envía cuando haya conexión.
+• ¿PC sin Internet? Escanea un código QR con el móvil y envía la idea por correo.
 
 1.32.0
 • Comprimir: clic derecho → Comprimir. Foldy pregunta por la contraseña, la división y el lugar, paso a paso. Con contraseña también se ocultan los nombres.

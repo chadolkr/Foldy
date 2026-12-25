@@ -94,7 +94,7 @@ It is off by default, read-only when on, and only works inside this computer.
 1.33.0
 • Make this for me: a new button at the bottom of the left menu. Tell us what's inconvenient or missing, no sign-up needed.
 • See what happened to your ideas in the same window. Foldy tells you once your idea is in the version you use.
-• Without internet, the idea is kept and sent once you're connected.
+• PC never online? Scan a QR code with your phone to email the idea.
 
 1.32.0
 • Compress: right-click → Compress. Foldy asks about a password, splitting and where to save, one at a time. With a password, file names are hidden too.

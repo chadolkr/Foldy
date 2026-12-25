@@ -11,6 +11,9 @@
     <FoldyContactEmail Condition="'$(FoldyContactEmail)' == ''">foldyfilemanager@gmail.com</FoldyContactEmail>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="QRCoder" />
+  </ItemGroup>
+  <ItemGroup>
     <AssemblyMetadata Include="FoldyContactEmail" Value="$(FoldyContactEmail)" />
     <AssemblyMetadata Include="FoldyCrashRelayUrl" Value="$(FoldyCrashRelayUrl)" />
     <AssemblyMetadata Include="FoldyRepositoryUrl" Value="$(RepositoryUrl)" />
