@@ -47,7 +47,7 @@ See screenshots, a full guide and what changed in each version.
 • Right before tidying, Foldy checks again that nothing has changed.
 
 📁 Create folders from a template
-• Pick one of 19 well-known methods, or the YouTube layout suggested by Foldy, and all the folders are made in one go.
+• Pick one of 19 well-known methods, or a layout suggested by Foldy for government work or YouTube videos, and all the folders are made in one go.
 • PARA, GTD, Johnny.Decimal, project management (PMBOK), records management (ISO 15489), research data, photo archive, home paperwork and more.
 • Every template comes with a short guide on how to use it.
 
@@ -89,6 +89,10 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.32.0
+• Government work template: one folder per duty, split by year, so handing over means passing on just one folder.
+• The folder wizard recommends it when you choose government or public office work.
+
 1.31.1
 • Fixed: deleting with administrator rights could end in an error even though it had worked, and closing a document tab while it was loading, or closing Foldy, could cause an error.
 
@@ -110,9 +114,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • Ransomware check (Protect menu): finds shared folders that open without a password and explains in plain words what to do if you've been hit.
 • Syncing two panes stops and asks before files that look locked overwrite your good backup.
 
-1.26.1
-• The user guide (F1) has two new parts: "Many tools in one Foldy", which shows where to find the everyday basics of tools you used to install separately, and "Choosing free software safely".
-
 ## Product features (one per line)
 
 - Find files, apps, Windows settings and math with Ctrl+Space
@@ -123,7 +124,7 @@ It is off by default, read-only when on, and only works inside this computer.
 - Tidy Desktop and Downloads step by step, with one-click Undo
 - Tidy huge folders with hundreds of thousands of files, and continue later
 - See where identical files are and pick the one to keep
-- 19 well-known folder templates (PARA, GTD, PMBOK and more) plus one for YouTube videos
+- 19 well-known folder templates (PARA, GTD, PMBOK and more) plus government work and YouTube videos
 - Same shortcuts, right-click menus and drag and drop as File Explorer
 - Two panes, color tabs, remembers your open folders
 - Preview photos, documents, PDFs and code with F3
