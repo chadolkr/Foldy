@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "public-service",
+  "name": "공무원 업무 자료",
+  "badge": "공무원",
+  "category": "개인·업무",
+  "description": "업무 하나에 폴더 하나, 그 안을 연도로 나눠 인계하기 쉬운 구조 (인사혁신처가 공개한 폴더 정리 방법 참고)",
+  "purposes": [
+    "work"
+  ],
+  "reuseRoot": true,
+  "variables": [
+    {
+      "key": "번호",
+      "label": "업무 번호 (예: 01, 02)",
+      "required": true,
+      "default": "01"
+    },
+    {
+      "key": "업무",
+      "label": "업무 이름 (단위과제 이름과 같으면 더 좋아요)",
+      "required": true
+    }
+  ],
+  "tree": [
+    {
+      "name": "업무자료",
+      "nameEn": "Work files",
+      "purpose": "맡은 업무 전체",
+      "children": [
+        {
+          "name": "{{번호}}_{{업무}}",
+          "purpose": "업무 하나에 폴더 하나",
+          "children": [
+            {
+              "name": "00_편람·인계",
+              "nameEn": "00_Handover",
+              "purpose": "업무 연혁, 처리 절차, 보존문서 목록, 참고 자료"
+            },
+            {
+              "name": "{{date:yyyy}}",
+              "purpose": "올해 자료",
+              "children": [
+                {
+                  "name": "01_계획",
+                  "nameEn": "01_Plan",
+                  "purpose": "계획서, 방침, 예산"
+                },
+                {
+                  "name": "02_추진",
+                  "nameEn": "02_Progress",
+                  "purpose": "회의, 계약, 공문 붙임, 중간 보고"
+                },
+                {
+                  "name": "03_결과",
+                  "nameEn": "03_Results",
+                  "purpose": "결과 보고, 정산, 통계"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "98_자료 요구/{{date:yyyy}}",
+          "nameEn": "98_Data requests/{{date:yyyy}}",
+          "purpose": "국회, 감사, 정보공개에 낸 자료"
+        },
+        {
+          "name": "99_공통",
+          "nameEn": "99_Common",
+          "purpose": "서식, 지침, 자주 보는 규정"
+        }
+      ]
+    }
+  ],
+  "naming": [
+    {
+      "pattern": "날짜_업무_제목_단계 (쓰는 중 V1, 결재 올린 뒤 고침 F1, 결재 끝 FF)",
+      "examples": [
+        "2026-03-02_청년지원_추진계획_V1.hwpx",
+        "2026-03-06_청년지원_추진계획_FF.hwpx"
+      ],
+      "regex": "^\\d{4}-\\d{2}-\\d{2}_.+"
+    }
+  ],
+  "firstSteps": [
+    "지금 쓰는 계획서를 01_계획에 넣고 파일 이름 끝에 V1 붙이기",
+    "업무 처리 절차와 참고 자료를 00_편람·인계에 모으기 (담당이 바뀌면 업무 폴더째 넘기기)",
+    "다음 업무는 업무자료 폴더 안에서 번호만 바꿔 같은 틀로 만들기 (새해에는 같은 번호와 이름으로 만들면 새 연도 칸만 생김)"
+  ]
+}

@@ -106,13 +106,14 @@ Choose *where* and *how*. Foldy shows the result first and moves files only when
 
 ### 6. Folders from a template · Ctrl+Shift+T
 
-Preview and create folder structures such as PARA, Johnny.Decimal, household papers, project phases (PMBOK, IT development, construction design) and YouTube videos.
+Preview and create folder structures such as PARA, Johnny.Decimal, household papers, project phases (PMBOK, IT development, construction design), government work files and YouTube videos.
 
 <details>
 <summary>Show details</summary>
 
 - Each folder says what belongs in it.
-- 19 well-known methods and standards, plus a YouTube video layout suggested by Foldy.
+- 19 well-known methods and standards, plus layouts suggested by Foldy for government work files and YouTube videos.
+- The government layout keeps one folder per duty, split by year, so handing over means passing on one folder. It's based on folder tips published by Korea's Ministry of Personnel Management.
 - The YouTube layout keeps everything for a video, from plan to upload, in one `Date_Topic_Title` folder, and folder tidying never moves your footage.
 - You can also tidy an existing folder into a template.
 
