@@ -22,8 +22,8 @@ Claude Code, Codex, Copilot 같은 AI 도구로 Foldy를 고칠 때 먼저 읽�
 5. **버전**: [유의적 버전](docs/versioning.md)을 따라요.
 6. **라이선스**: GPL-3.0-or-later. 새 의존 패키지는 GPL-3.0과 호환되는 것만.
 7. **소개 페이지와 Store 글은 함께**: 소개 페이지(`site/src/i18n/*.ts`)의 기능·약속 설명을 바꾸면 Microsoft Store 글([docs/store-listing/](docs/store-listing/), 5개 언어)도 같은 PR에서 맞춰요. 반대도 같아요. Store 판(Foldy Desktop)은 설치판과 같은 서명된 MSI라 기능이 같아요. 릴리스 때 "새로운 기능"(셋째 칸)은 자동으로 올라가고, 나머지 칸은 사람이 Partner Center에서 고쳐요([docs/store.md](docs/store.md)).
-8. **문서는 늘 지금 버전에 맞게**: 기능이나 화면을 바꾸면 같은 PR에서 문서도 함께 고쳐요. 문서를 나중으로 미루고 배포하지 않아요.
-   - 고칠 곳: 설명서(`assets/help/index*.md`, 5개 언어), README(한국어·영어), [CHANGELOG.md](CHANGELOG.md), 소개 페이지와 Store 글, 그리고 화면이 달라졌으면 그림(`docs/images/`, `assets/help/images/`).
+8. **문서는 늘 지금 버전에 맞게**: 기능을 더하거나 바꾸면(화면, 단추, 단축키 포함) 같은 PR에서 **소개 페이지와 설명서를 5개 언어 모두** 고쳐요. 한 언어라도 빠지면 병합하지 않고, 문서를 나중으로 미루고 배포하지 않아요.
+   - 고칠 곳: 소개 페이지(`site/src/i18n/*.ts`, 5개 언어), 앱과 함께 배포되는 설명서(`assets/help/index*.md`, 5개 언어), Store 글(`docs/store-listing/`, 5개 언어), README(한국어·영어), [CHANGELOG.md](CHANGELOG.md), 그리고 화면이 달라졌으면 그림(`docs/images/`, `assets/help/images/`).
    - 새 설명만 더하지 말고, 없어지거나 옮긴 단추·단축키·이름을 저장소에서 찾아 옛 설명도 고쳐요.
    - 버전 번호를 올리면 `DocsMatchVersionTests`가 CHANGELOG, Store 글, 소개 페이지에 그 버전이 있는지 확인해요. 내용이 맞는지는 사람이 봐요.
 
