@@ -28,7 +28,7 @@ jobs:
           dotnet build src/Foldy.App -c Release -p:Platform=x64
           $l = if ($env:PICK -eq 'ko') { '' } else { $env:PICK }
           ./build/doc-screenshots.ps1 -Out $out -Lang $l
-          foreach ($f in Get-ChildItem $out | Where-Object { $_.Name -like 'ideas*' }) {
+          foreach ($f in Get-ChildItem $out | Where-Object { $_.Name -match '^(ideas.*|main|analysis|git-changes)\.png$' -or ($env:PICK -eq 'ko' -and $_.Name -match '^(git-blame|git-history|help|hero|images-grid|markdown|palette|preview-image|preview-markdown|review-dark|review-small|search)\.png$') }) {
             $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
             Write-Host "@@FILE $($f.Name)"
             for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Host "@@$($b.Substring($i, [Math]::Min(4000, $b.Length - $i)))" }

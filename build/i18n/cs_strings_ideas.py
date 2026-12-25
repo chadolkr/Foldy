@@ -3,9 +3,11 @@
 다 반영하지는 못한다는 것과, 무엇을 보내는지를 꼭 말한다. 해 주겠다고 약속하지 않는다."""
 
 IDEAS = [
-    ("idea.menu", "의견 보내기…", "Send an idea…", "Enviar una idea…", "ご意見を送る…", "提建议…"),
-    ("idea.command", "의견 보내기", "Send an idea", "Enviar una idea", "ご意見を送る", "提建议"),
-    ("qi.app.ideas", "의견 보내기 건의 제안 요청 불편해요 이런 기능 있으면 보낸 의견 답", "idea feedback suggestion request feature wish improve sent ideas", "idea sugerencia opinión comentario petición función mejora ideas enviadas", "意見 要望 提案 フィードバック 機能がほしい 改善 送った意見", "建议 意见 反馈 需求 想要功能 改进 已发送的建议"),
+    ("idea.menu", "맹글어줘…", "Make this for me…", "Hazme esto…", "これ作って…", "帮我做这个…"),
+    # 메인 화면 단추 이름 (사용자 2026-12-25 "맹글어줘로 변경하고 메인화면에 보이게"). 무엇을 하는 단추인지는 풍선 도움말이 말한다
+    ("idea.command", "맹글어줘", "Make this for me", "Hazme esto", "これ作って", "帮我做这个"),
+    ("idea.tip", "바라는 기능이나 불편한 점을 적어 만든 사람에게 보내요", "Tell the developer what you wish Foldy could do, or what's inconvenient", "Cuéntale al desarrollador qué función quieres o qué te resulta incómodo", "ほしい機能や不便なところを開発者に送ります", "把想要的功能或不方便的地方告诉开发者"),
+    ("qi.app.ideas", "맹글어줘 만들어줘 의견 보내기 건의 제안 요청 불편해요 이런 기능 있으면 보낸 의견 답", "make this send an idea feedback suggestion request feature wish improve sent ideas", "hazme esto enviar una idea sugerencia opinión comentario petición función mejora ideas enviadas", "これ作って 意見 要望 提案 フィードバック 機能がほしい 改善 送った意見", "帮我做这个 提建议 意见 反馈 需求 想要功能 改进 已发送的建议"),
     ("idea.hello",
      "불편한 점이나 있으면 좋겠다 싶은 기능을 알려 주세요. 만든 사람이 직접 읽고 정해요. 모두 반영하지는 못해도, 어떻게 됐는지는 이 창에서 볼 수 있어요.",
      "Tell us what's inconvenient or what you wish Foldy could do. The developer reads every idea and decides. Not everything can be added, but you can see what happened to yours in this window.",

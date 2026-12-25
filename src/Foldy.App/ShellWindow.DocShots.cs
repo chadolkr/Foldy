@@ -969,43 +969,26 @@ public partial class ShellWindow
             win.Close();
         });
 
-        // 의견 보내기가 어디 있는지: 창 왼쪽 아래와 그 위에 열린 ? 메뉴를 한 그림에. 누를 두 곳에 테두리를 두른다
-        await DocSceneAsync("ideas-menu", async () =>
+        // 맹글어줘 단추가 어디 있는지: 창 왼쪽 아래만 크게, 단추에 테두리
+        await DocSceneAsync("ideas-button", async () =>
         {
-            OnHelpButton(HelpButton, new RoutedEventArgs());
-            await DocSettleAsync(900);
-            HelpMenu.UpdateLayout();
-            if (HelpMenu.ActualWidth < 1 || HelpMenu.ActualHeight < 1)
-            {
-                Log.Warning("Doc scene ideas-menu: menu not rendered yet, skipped"); // 팝업은 시험 PC에서 늦게 뜰 수 있다. 장면 실패로 치지 않는다
-                return;
-            }
-
+            await DocSettleAsync(500);
             const int Scale = 2;
             var root = (FrameworkElement)Content;
-            Rect At(FrameworkElement e) => new(root.PointFromScreen(e.PointToScreen(new Point())), new Size(e.ActualWidth, e.ActualHeight));
-            var (menuAt, buttonAt, itemAt) = (At(HelpMenu), At(HelpButton), At(HelpMenu.Items.OfType<MenuItem>().Last()));
+            var at = new Rect(IdeasButton.TranslatePoint(new Point(), root), new Size(IdeasButton.ActualWidth, IdeasButton.ActualHeight));
             var windowShot = DocRender(root, Background, Scale);
-            var menuShot = DocRender(HelpMenu, Brushes.Transparent, Scale);
-            HelpMenu.IsOpen = false;
-
-            var crop = new Size(Math.Min(root.ActualWidth, Math.Max(480, menuAt.Right + 24)), Math.Min(root.ActualHeight, 380));
-            var pen = new Pen((Brush)FindResource("Brush.Accent"), 3);
+            var crop = new Size(Math.Min(root.ActualWidth, 440), Math.Min(root.ActualHeight, 320));
             var visual = new DrawingVisual();
             using (var dc = visual.RenderOpen())
             {
                 dc.PushTransform(new TranslateTransform(0, crop.Height - root.ActualHeight));
                 dc.DrawImage(windowShot, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
-                dc.DrawImage(menuShot, menuAt);
-                foreach (var mark in new[] { buttonAt, itemAt })
-                {
-                    dc.DrawRoundedRectangle(null, pen, Rect.Inflate(mark, 2, 2), 6, 6);
-                }
+                dc.DrawRoundedRectangle(null, new Pen((Brush)FindResource("Brush.Accent"), 3), at, 6, 6);
             }
 
             var shot = new RenderTargetBitmap((int)(crop.Width * Scale), (int)(crop.Height * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
             shot.Render(visual);
-            DocSave("ideas-menu", shot, 1);
+            DocSave("ideas-button", shot, 1);
         });
 
         await DocSceneAsync("about", async () =>

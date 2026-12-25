@@ -601,7 +601,9 @@ Foldy gets new versions by itself. When one is ready, a "New version available" 
 
 ## Sending an idea
 
-Is something inconvenient, or is a feature missing? Click **?** at the bottom of the left menu → **Send an idea…**, write it down and press **Send**. No sign-up and no email address needed.
+Is something inconvenient, or is a feature missing? Click **Make this for me** at the bottom of the left menu, write it down and press **Send**. No sign-up and no email address needed.
+
+![The Make this for me button at the bottom of the left menu](images/en/ideas-button.png)
 
 The developer reads every idea and decides. Not everything can be added, but you can see what happened to yours under **Your ideas** in the same window.
 

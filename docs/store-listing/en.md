@@ -92,7 +92,7 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 1.33.0
-• Send an idea: click ? at the bottom of the left menu → Send an idea. Tell us what's inconvenient or missing, no sign-up needed.
+• Make this for me: a new button at the bottom of the left menu. Tell us what's inconvenient or missing, no sign-up needed.
 • See what happened to your ideas in the same window. Foldy tells you once your idea is in the version you use.
 • Without internet, the idea is kept and sent once you're connected.
 

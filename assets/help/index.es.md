@@ -601,7 +601,9 @@ Foldy consigue las versiones nuevas por sí solo. Cuando hay una lista, aparece 
 
 ## Enviar una idea
 
-¿Algo le resulta incómodo o echa en falta una función? Pulse **?** abajo del menú izquierdo → **Enviar una idea…**, escríbala y pulse **Enviar**. No hace falta registrarse ni dar un correo.
+¿Algo le resulta incómodo o echa en falta una función? Pulse **Hazme esto** abajo del menú izquierdo, escríbala y pulse **Enviar**. No hace falta registrarse ni dar un correo.
+
+![El botón Hazme esto abajo del menú izquierdo](images/es/ideas-button.png)
 
 El desarrollador lee todas las ideas y decide. No todo se podrá incluir, pero en **Tus ideas**, en la misma ventana, verá qué pasó con la suya.
 

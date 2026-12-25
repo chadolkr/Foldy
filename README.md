@@ -215,7 +215,7 @@ Claude, Codex, Gemini, Cursor, VS Code, Antigravity를 단추 하나로 연결�
 
 누구나 함께할 수 있어요.
 
-- **의견**: 앱의 **?** → **의견 보내기**로 가입 없이 보낼 수 있어요. 어떻게 됐는지도 같은 창에서 볼 수 있어요.
+- **의견**: 앱 왼쪽 메뉴 맨 아래의 **맹글어줘**로 가입 없이 보낼 수 있어요. 어떻게 됐는지도 같은 창에서 볼 수 있어요.
 - **버그**: [이슈](https://github.com/chadolkr/Foldy/issues)에 남겨 주세요. 앱의 도움말 → 버그 신고를 쓰면 버전과 기록이 저절로 채워져요.
 - **코드**: 포크해서 고친 뒤 PR을 보내 주세요. 보내기 전에 `./build.ps1`이 통과하는지 확인해 주세요. AI로 만든 코드도 괜찮아요. PR에 밝혀 주세요([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **원칙**: 복잡한 기능보다 단순하고 안정적인 쪽을 골라요. [디자인 원칙](docs/DESIGN-PRINCIPLES.md)을 먼저 읽어 주세요.
@@ -244,7 +244,7 @@ This program will not transfer any information to other networked systems unless
 > — CHA SEONG HYUN
 
 그래서 Foldy는 GPL-3.0으로 공개합니다.
-쓰다가 불편한 점이나 아이디어가 있으면 언제든 앱의 의견 보내기나 메일([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)), [이슈](https://github.com/chadolkr/Foldy/issues)와 PR로 함께해 주세요.
+쓰다가 불편한 점이나 아이디어가 있으면 언제든 앱의 **맹글어줘**나 메일([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)), [이슈](https://github.com/chadolkr/Foldy/issues)와 PR로 함께해 주세요.
 
 ## 라이선스
 

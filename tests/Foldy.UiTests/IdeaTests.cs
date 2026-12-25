@@ -7,23 +7,32 @@ using FlaUI.Core.Tools;
 namespace Foldy.UiTests;
 
 /// <summary>
-/// 의견 보내기 (사용자 2026-12-25): ? 단추에서 열어 적고 보내면 받았다고 나오고, 반영되면 한 줄로 알린다.
+/// 맹글어줘(의견 보내기, 사용자 2026-12-25): 메인 화면 단추나 ? 메뉴에서 열어 적고 보내면 받았다고 나오고, 반영되면 한 줄로 알린다.
 /// 진짜 서버로는 보내지 않는다: 이 PC 안의 가짜 서버(FOLDY_TEST_IDEAS_URL)를 쓴다.
 /// </summary>
 [Collection("ui")]
 public sealed class IdeaTests
 {
-    [Fact]
-    public void An_idea_is_sent_from_the_help_menu()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_idea_is_sent_from_the_main_window_or_the_help_menu(bool fromMenu)
     {
         using var relay = new FakeRelay("reviewing");
         using var app = FoldyApp.Start(env: relay.Env);
-        app.Find("도움말").AsButton().Invoke();
-        Retry.WhileNull(
-            () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("의견 보내기…").And(app.By.ByControlType(ControlType.MenuItem))),
-            TimeSpan.FromSeconds(10), ignoreException: true).Result!.AsMenuItem().Invoke();
+        if (fromMenu)
+        {
+            app.Find("도움말").AsButton().Invoke();
+            Retry.WhileNull(
+                () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("맹글어줘…").And(app.By.ByControlType(ControlType.MenuItem))),
+                TimeSpan.FromSeconds(10), ignoreException: true).Result!.AsMenuItem().Invoke();
+        }
+        else
+        {
+            app.Find("맹글어줘").AsButton().Invoke();
+        }
 
-        var win = app.FindWindow("의견 보내기");
+        var win = app.FindWindow("맹글어줘");
         var send = app.Find("보내기", win).AsButton();
         send.IsEnabled.Should().BeFalse("빈 글은 보낼 수 없다");
         ById(app, win, "IdeaInput").AsTextBox().Text = "사진을 날짜별로 보고 싶어요";
@@ -44,9 +53,9 @@ public sealed class IdeaTests
             $$"""{"ideas":[{"id":"{{id}}","kind":"new","text":"날짜별 보기","appVersion":"1.0.0","language":"ko","writtenAt":"2026-12-01T00:00:00+00:00","state":"reviewing"}]}"""));
         app.Find("🎉 보내 주신 의견이 반영됐어요: “날짜별 보기”", seconds: 30);
         app.Find("보러 가기").AsButton().Invoke();
-        app.Find("✓ 반영됐어요", app.FindWindow("의견 보내기"));
+        app.Find("✓ 반영됐어요", app.FindWindow("맹글어줘"));
         File.ReadAllText(Path.Combine(app.DataDir, "ideas.json")).Should().Contain("\"announced\":true");
-        app.FindWindow("의견 보내기").Close();
+        app.FindWindow("맹글어줘").Close();
     }
 
     private static AutomationElement ById(FoldyApp app, AutomationElement root, string id) =>

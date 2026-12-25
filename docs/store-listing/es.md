@@ -92,7 +92,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 ## Novedades de esta versión
 
 1.33.0
-• Enviar una idea: pulsa ? abajo del menú izquierdo → Enviar una idea. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
+• Hazme esto: un botón nuevo abajo del menú izquierdo. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
 • Mira en la misma ventana qué pasó con tus ideas. Foldy te avisa cuando tu idea esté en la versión que usas.
 • Sin Internet, la idea se guarda y se envía cuando haya conexión.
 
