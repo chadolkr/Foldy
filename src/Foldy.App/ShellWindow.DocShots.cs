@@ -733,7 +733,7 @@ public partial class ShellWindow
         // 압축하기 (1.32.0): 처음 한 번의 최적화 과정, 차례로 묻는 화면, 다 만든 뒤
         await DocSceneAsync("compress-tune", async () =>
         {
-            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 900 });
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 560 });
             _ = g.AskAsync(Foldy.App.Services.CompressFlow.TuneQuestion(16), Foldy.App.Services.CompressFlow.TuneChoices());
             await DocShotDialogAsync("compress-tune-ask", g, 600);
             g.ClearMessages();
@@ -753,9 +753,9 @@ public partial class ShellWindow
         await DocSceneAsync("compress-steps", async () =>
         {
             var s = new Foldy.Core.Compress.CompressSelection(DemoProj, [], 128, 312_000_000, 90_000_000, 0, [], ["setup.exe"]);
-            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 720 });
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 420 });
             Foldy.App.Services.CompressFlow.Describe(g, s);
-            _ = g.AskAsync(Foldy.App.Services.CompressFlow.PasswordQuestion(s), Foldy.App.Services.CompressFlow.PasswordChoices());
+            _ = g.AskAsync(Foldy.App.Services.CompressFlow.PasswordQuestion(s), Foldy.App.Services.CompressFlow.PasswordChoices(s));
             await DocShotDialogAsync("compress-steps", g, 600);
             g.ClearMessages();
             _ = g.AskAsync(Foldy.Core.Localization.Loc.T("cz.split.ask"), Foldy.App.Services.CompressFlow.SplitChoices());

@@ -320,7 +320,12 @@ public static class CompressFlow
 
     // ───────────── 1. 암호 → 2. 나누기 → 3. 저장할 곳 ─────────────
 
-    internal static (string, string)[] PasswordChoices() => [C("none", Loc.T("cz.pw.none")), C("set", Loc.T("cz.pw.set")), C("close", Loc.T("dlg.cancel"))];
+    /// <summary>메일이 막는 파일이 들어 있으면 [암호 걸기]를 먼저 권한다.</summary>
+    internal static (string, string)[] PasswordChoices(CompressSelection s)
+    {
+        var (none, set, close) = (C("none", Loc.T("cz.pw.none")), C("set", Loc.T("cz.pw.set")), C("close", Loc.T("dlg.cancel")));
+        return s.Runnable.Count > 0 ? [set, none, close] : [none, set, close];
+    }
 
     internal static string PasswordQuestion(CompressSelection s) =>
         Loc.T("cz.pw.ask") + "\n\n" + (s.Runnable.Count > 0 ? Loc.F("cz.pw.found", s.Runnable.Count, s.Runnable[0]) : Loc.T("cz.pw.mailTip"));
@@ -330,7 +335,7 @@ public static class CompressFlow
     {
         while (!w.IsClosed)
         {
-            switch (await w.AskAsync(PasswordQuestion(s), PasswordChoices()))
+            switch (await w.AskAsync(PasswordQuestion(s), PasswordChoices(s)))
             {
                 case "none":
                     return "";
