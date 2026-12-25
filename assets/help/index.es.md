@@ -316,6 +316,8 @@ Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. Tamb
 
 Primero aparece una lista con los archivos y carpetas del lugar actual. Lo que seleccionó ya está marcado, y también funciona sin seleccionar nada. Marque la casilla a la izquierda de lo que quiera añadir y pulse **Siguiente**. Lo marcado se conserva aunque pulse **Abrir** en una carpeta o vaya a otra.
 
+![Elegir con casillas los archivos y carpetas que se van a comprimir](images/es/compress-pick.png)
+
 1. **¿Poner una contraseña?** Con ella se ocultan hasta los nombres de los archivos.
 2. **¿Dividir en varios archivos?** Elija el tamaño para correo (18 MB cada uno) o el que quiera.
 3. **¿Dónde lo guardo?** En la misma carpeta, en el escritorio o donde prefiera.

@@ -316,6 +316,8 @@ Select files or folders, right-click and choose **Compress…**. It's also under
 
 First, Foldy lists the files and folders where you are. What you selected is already ticked, and it works with nothing selected too. Tick the box to the left of anything else you want and press **Next**. Your ticks stay when you **Open** a folder or go to another one.
 
+![Choosing files and folders to compress with tick boxes](images/en/compress-pick.png)
+
 1. **Add a password?** With one, even the names of the files inside are hidden.
 2. **Split into several files?** Pick the email size (18 MB each) or choose your own.
 3. **Where should I save it?** The same folder, the desktop, or anywhere you like.
