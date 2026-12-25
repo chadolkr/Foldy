@@ -970,6 +970,68 @@ public partial class ShellWindow
             g.Close();
         });
 
+        await DocSceneAsync("ideas", async () =>
+        {
+            // 가짜 의견 셋: 검토 중·반영하기로 함·반영됨 (주소가 없는 의견함이라 아무것도 보내지 않는다)
+            var file = Path.Combine(App.DataDir, "ideas-demo.json");
+            using var box = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
+            var day = new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+            string[] ids = [.. Enumerable.Range(1, 3).Select(i => box.Add(Foldy.Reporting.IdeaKind.New, Foldy.Core.Localization.Loc.T($"demo.idea{i}"), "ko", day.AddDays(-7 * i)).Id)];
+            var json = await File.ReadAllTextAsync(file);
+            string[] states = ["\"reviewing\"", "\"planned\"", "\"done\",\"version\":\"1.33.0\""];
+            for (var i = 0; i < ids.Length; i++)
+            {
+                var at = json.IndexOf("\"waiting\"", json.IndexOf(ids[i], StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
+                json = json[..at] + states[i] + json[(at + "\"waiting\"".Length)..];
+            }
+
+            await File.WriteAllTextAsync(file, json);
+            using var shown = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
+            shown.Draft = Foldy.Core.Localization.Loc.T("demo.idea0");
+            var ideas = new IdeaWindow(shown) { Height = 830 };
+            ideas.KindNew.IsChecked = true;
+            var win = DocOpen(ideas);
+            await DocShotDialogAsync("ideas", win, 700);
+            win.Close();
+        });
+
+        // 서버에 연결되지 않을 때: 쓰는 칸 위에 메일 주소
+        await DocSceneAsync("ideas-mail", async () =>
+        {
+            using var empty = new Foldy.Reporting.IdeaBox(Path.Combine(App.DataDir, "ideas-mail-demo.json"), null, "1.33.0");
+            var ideas = new IdeaWindow(empty) { Height = 620 };
+            ideas.ShowMail(true);
+            var win = DocOpen(ideas);
+            ideas.Input.Text = Foldy.Core.Localization.Loc.T("demo.idea1");
+            await DocShotDialogAsync("ideas-mail", win, 700);
+            var phone = DocOpen(new IdeaPhoneWindow(Foldy.Reporting.ReportingConfig.ContactEmail!, ideas.Input.Text, "1.33.0"));
+            await DocShotDialogAsync("ideas-phone", phone, 500);
+            phone.Close();
+            win.Close();
+        });
+
+        // 맹글어줘 단추가 어디 있는지: 창 왼쪽 아래만 크게, 단추에 테두리
+        await DocSceneAsync("ideas-button", async () =>
+        {
+            await DocSettleAsync(500);
+            const int Scale = 2;
+            var root = (FrameworkElement)Content;
+            var at = new Rect(IdeasButton.TranslatePoint(new Point(), root), new Size(IdeasButton.ActualWidth, IdeasButton.ActualHeight));
+            var windowShot = DocRender(root, Background, Scale);
+            var crop = new Size(Math.Min(root.ActualWidth, 440), Math.Min(root.ActualHeight, 320));
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.PushTransform(new TranslateTransform(0, crop.Height - root.ActualHeight));
+                dc.DrawImage(windowShot, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+                dc.DrawRoundedRectangle(null, new Pen((Brush)FindResource("Brush.Accent"), 3), at, 6, 6);
+            }
+
+            var shot = new RenderTargetBitmap((int)(crop.Width * Scale), (int)(crop.Height * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+            shot.Render(visual);
+            DocSave("ideas-button", shot, 1);
+        });
+
         await DocSceneAsync("about", async () =>
         {
             var win = DocOpen(new AboutWindow());

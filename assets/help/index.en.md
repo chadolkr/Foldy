@@ -37,10 +37,11 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 17. [Text size and settings](#text-size-and-settings)
 18. [Keyboard shortcuts](#keyboard-shortcuts)
 19. [Updates](#updates)
-20. [Reporting problems](#reporting-problems)
-21. [Choosing free software safely](#choosing-free-software-safely)
-22. [FAQ](#faq)
-23. [Learn more](#learn-more)
+20. [Sending an idea](#sending-an-idea)
+21. [Reporting problems](#reporting-problems)
+22. [Choosing free software safely](#choosing-free-software-safely)
+23. [FAQ](#faq)
+24. [Learn more](#learn-more)
 
 ## Many tools in one Foldy
 
@@ -615,6 +616,32 @@ Foldy gets new versions by itself. When one is ready, a "New version available" 
 
 </details>
 
+## Sending an idea
+
+Is something inconvenient, or is a feature missing? Click **Make this for me** at the bottom of the left menu, write it down and press **Send**. No sign-up and no email address needed.
+
+![The Make this for me button at the bottom of the left menu](images/en/ideas-button.png)
+
+The developer reads every idea and decides. Not everything can be added, but you can see what happened to yours under **Your ideas** in the same window.
+
+![The idea box, with the status of three sent ideas below it](images/en/ideas.png)
+
+<details>
+<summary>Show details</summary>
+
+- **Status**: Under review → Planned → Added. If it can't be done, it says "Not this time". If the developer left a reply, you see it too.
+- **Foldy tells you when it's added.** Once you're using the version that has your idea, one line at the top of the window lets you know, once.
+- **No connection?** The window shows an email address instead. You can still write and press **Send**: the idea is kept on this PC and sent by itself when you're connected.
+- **PC that is never online?** Write your idea and press **Send from phone**. Point your phone's camera at the QR code and an email opens with the address ([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)) and your text filled in. If the text is long, only the address is filled in. The status of emailed ideas isn't shown in the app.
+
+  ![The QR code that opens an email on your phone](images/en/ideas-phone.png)
+
+- **What is sent**: your text, the type of idea, the Foldy version and the display language. Your name and files are not sent. Ideas aren't published, but please don't write anything secret.
+- **You can see the status only on the PC you sent it from.**
+- If something is broken or shows an error, use [Reporting problems](#reporting-problems) instead. It includes logs that help find the cause.
+
+</details>
+
 ## Reporting problems
 
 If something looks wrong, click **Report a problem** at the bottom of the left menu. A GitHub page opens with the app and Windows versions and recent logs filled in.
@@ -664,7 +691,7 @@ Getting ready to find isn't finished yet, or it's turned off. Look at the status
 <details>
 <summary>Is it really free? Does it work without internet?</summary>
 
-Yes. No ads, no paid features. Everything works offline. The internet is used only for update checks, problem reports you agreed to, and SFTP·Git connections you make yourself.
+Yes. No ads, no paid features. Everything works offline. The internet is used only for update checks, problem reports you agreed to, ideas you send, and SFTP·Git connections you make yourself.
 
 </details>
 
@@ -708,5 +735,6 @@ Turn off Settings → General → "Show motion effects".
 - **Technical notes**: how Foldy is built (architecture diagram) and the hidden tricks that make it fast and never freeze → [docs/TECHNICAL.en.md](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md)
 - **Website**: https://chadolkr.github.io/Foldy/en/
 - **Source code and issues**: https://github.com/chadolkr/Foldy
+- **Contact**: [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)
 - **Privacy**: no ads, no analytics, no tracking. Your files stay on your PC.
 - **License**: GPL-3.0-or-later. Anyone can use, change and share it for free.

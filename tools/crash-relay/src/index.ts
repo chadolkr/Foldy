@@ -1,17 +1,24 @@
 // Foldy 크래시 릴레이.
 // POST /v1/crash  ← 앱이 사용자 동의 후 스크럽된 리포트를 보낸다.
+// POST /v1/ideas, /v1/ideas/status  ← 사용자 의견과 그 상태 (ideas.ts, 비공개 저장소)
 // 같은 서명의 열린 이슈가 있으면 댓글(발생 횟수), 없으면 새 이슈, 닫힌 이슈면 재발 이슈를 새로 만든다.
 
 import { GitHub, type Issue } from "./github";
+import { IDEA_LIMITS, IdeasLimitError, ideaStatuses, submitIdea, validateIdea, validateIds } from "./ideas";
 import { crashSignature, LIMITS, validateReport, type CrashReport } from "./report";
 import { neutralizeMarkdown, scrubText } from "./scrub";
 
 export interface Env {
   GITHUB_TOKEN: string;
   GITHUB_REPO: string;
+  /** 사용자 의견이 쌓이는 비공개 저장소. GITHUB_TOKEN에 이 저장소의 Issues 권한도 있어야 한다 */
+  IDEAS_REPO: string;
+  MAX_NEW_IDEAS_PER_DAY?: string;
   CRASH_KV: KVNamespace;
   /** IP당 요청 제한 (wrangler.jsonc ratelimits) */
   RATE_LIMITER?: RateLimit;
+  /** 의견은 따로 센다: 회사처럼 여러 사람이 한 IP를 쓰면 시작할 때 상태 확인이 겹친다 */
+  IDEAS_RATE_LIMITER?: RateLimit;
   /** 하루 새 이슈 상한. 폭주·악용 시 이슈 트래커가 덮이지 않게 한다 */
   MAX_NEW_ISSUES_PER_DAY?: string;
   /** 같은 이슈에 댓글을 다는 발생 횟수 상한. 이후엔 N번째마다만 단다 */
@@ -40,19 +47,22 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET") return json(200, { ok: true });
-    if (url.pathname !== "/v1/crash") return json(404, { error: "not found" });
+    const ideas = url.pathname === "/v1/ideas" || url.pathname === "/v1/ideas/status";
+    if (url.pathname !== "/v1/crash" && !ideas) return json(404, { error: "not found" });
     if (request.method !== "POST") return json(405, { error: "POST only" });
 
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
-    if (env.RATE_LIMITER) {
-      const { success } = await env.RATE_LIMITER.limit({ key: ip });
+    const limiter = ideas ? env.IDEAS_RATE_LIMITER : env.RATE_LIMITER;
+    if (limiter) {
+      const { success } = await limiter.limit({ key: ip });
       if (!success) return json(429, { error: "요청이 너무 많습니다" });
     }
 
+    const maxBytes = ideas ? IDEA_LIMITS.bodyBytes : LIMITS.bodyBytes;
     const length = Number(request.headers.get("Content-Length") ?? "0");
-    if (length > LIMITS.bodyBytes) return json(413, { error: "본문이 너무 큽니다" });
+    if (length > maxBytes) return json(413, { error: "본문이 너무 큽니다" });
     const raw = await request.text();
-    if (raw.length > LIMITS.bodyBytes) return json(413, { error: "본문이 너무 큽니다" });
+    if (raw.length > maxBytes) return json(413, { error: "본문이 너무 큽니다" });
 
     let parsed: unknown;
     try {
@@ -60,6 +70,8 @@ export default {
     } catch {
       return json(400, { error: "JSON 파싱 실패" });
     }
+    if (ideas) return handleIdeas(url.pathname, parsed, env, new GitHub(env.GITHUB_TOKEN, env.IDEAS_REPO));
+
     const v = validateReport(parsed);
     if (!v.ok) return json(400, { error: v.error });
 
@@ -73,6 +85,23 @@ export default {
     }
   },
 } satisfies ExportedHandler<Env>;
+
+export async function handleIdeas(path: string, body: unknown, env: Env, gh: GitHub): Promise<Response> {
+  if (path === "/v1/ideas/status") {
+    const ids = validateIds(body);
+    return ids ? json(200, { ideas: await ideaStatuses(ids, env, gh) }) : json(400, { error: "ids 형식 오류" });
+  }
+  const v = validateIdea(body);
+  if (!v.ok) return json(400, { error: v.error });
+  try {
+    await submitIdea(v.idea, env, gh);
+    return json(200, { received: true });
+  } catch (e) {
+    if (e instanceof IdeasLimitError) return json(429, { error: e.message });
+    console.error("의견 전달 실패", e);
+    return json(502, { error: "GitHub 전달 실패" });
+  }
+}
 
 class DailyLimitError extends Error {}
 

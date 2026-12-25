@@ -30,7 +30,8 @@ public sealed class MarkdownDragScrollTests
             var loaded = new TaskCompletionSource();
             view.DocumentLoaded += (_, _) => loaded.TrySetResult();
             view.DataContext = new MarkdownTabViewModel(path);
-            (await Task.WhenAny(loaded.Task, Task.Delay(10000))).Should().Be(loaded.Task);
+            // 다른 화면 시험과 함께 도는 CI에서는 창 하나 여는 데도 5초가 걸린 적이 있다 (2026-12-25). 끝내 안 열리면 화면에 나온 말을 함께 남긴다.
+            (await Task.WhenAny(loaded.Task, Task.Delay(40000))).Should().Be(loaded.Task, "화면 상태: {0}", (view.FindName("StatusText") as TextBlock)?.Text);
             await Dispatcher.CurrentDispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
 
             var viewer = (FlowDocumentScrollViewer)view.FindName("Viewer");

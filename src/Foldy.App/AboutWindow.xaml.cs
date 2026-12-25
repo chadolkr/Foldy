@@ -21,5 +21,7 @@ public partial class AboutWindow : Window
         e.Handled = true;
     }
 
+    private void OnIdeas(object sender, RoutedEventArgs e) => IdeaWindow.Open(this);
+
     private void OnReportBug(object sender, RoutedEventArgs e) => App.OpenBugReport();
 }

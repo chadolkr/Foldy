@@ -43,12 +43,13 @@ const en: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "New in 1.33: extract archives",
+    badge: "New in 1.33: extract archives, send ideas",
     eyebrow: 'Foldy 1.33.0',
     title: 'What’s new lately',
     lead: 'Since 1.0 we have kept polishing Foldy through daily use. If you already use it, it updates to the latest version on its own.',
     items: [
       { icon: 'check', title: 'Extract archives', text: 'Right-click an archive and choose where to put it. It opens zip, 7z, rar, alz and egg, including password-protected and split ones. Nothing is overwritten, and it tells you first if there are programs inside.' },
+      { icon: 'check', title: 'Make this for me: send an idea, see what happens', text: 'Click Make this for me at the bottom left and tell us what’s inconvenient or missing. No sign-up, no email. The developer reads it and decides, you see the result in the same window, and Foldy lets you know once your idea is in the version you use. On a PC that’s never online, scan a QR code with your phone and email it.' },
       { icon: 'check', title: 'Compress, one question at a time', text: 'Right-click and choose Compress. Foldy asks only about a password, splitting and where to save. It measures the best number of parallel tasks for your PC once, now or later, whenever you have time. Tick the files and folders you want in one list. It also tells you what to watch for when emailing programs.' },
       { icon: 'check', title: 'Folders for government work', text: 'One folder per duty, split by year, so handing over means passing on just one folder. It is based on folder tips published by Korea’s Ministry of Personnel Management and is not a government standard.' },
       { icon: 'eye', title: 'Folders for YouTube videos', text: 'One folder per video, split into six steps from plan to upload. Names follow Date_Topic_Title, so you can tell videos apart at a glance. Folder tidying never moves your footage.' },
@@ -297,6 +298,7 @@ const en: Dictionary = {
     privacy: 'Privacy',
     security: "Security",
     issues: 'Report a problem',
+    mail: 'Email us',
     source: 'Source code',
     note: 'Every screenshot on this site is real Foldy, taken with made-up sample folders.',
   },

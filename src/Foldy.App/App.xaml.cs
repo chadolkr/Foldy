@@ -309,6 +309,12 @@ public partial class App : Application
         });
     }
 
+    private static IdeaBox? s_ideas;
+
+    /// <summary>의견함. 처음 쓸 때 연다.</summary>
+    public static IdeaBox Ideas => s_ideas ??= new IdeaBox(Path.Combine(DataDir, "ideas.json"), ReportingConfig.IdeasUrl,
+        AppEnvironment.Current(typeof(App).Assembly).AppVersion);
+
     protected override void OnExit(ExitEventArgs e)
     {
         _stallDetector?.Dispose();

@@ -37,10 +37,11 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 17. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
 18. [Atajos de teclado](#atajos-de-teclado)
 19. [Actualizaciones](#actualizaciones)
-20. [Avisar de un problema](#avisar-de-un-problema)
-21. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
-22. [Preguntas frecuentes](#preguntas-frecuentes)
-23. [Para saber más](#para-saber-más)
+20. [Enviar una idea](#enviar-una-idea)
+21. [Avisar de un problema](#avisar-de-un-problema)
+22. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
+23. [Preguntas frecuentes](#preguntas-frecuentes)
+24. [Para saber más](#para-saber-más)
 
 ## Muchas herramientas en un solo Foldy
 
@@ -615,6 +616,32 @@ Foldy consigue las versiones nuevas por sí solo. Cuando hay una lista, aparece 
 
 </details>
 
+## Enviar una idea
+
+¿Algo le resulta incómodo o echa en falta una función? Pulse **Hazme esto** abajo del menú izquierdo, escríbala y pulse **Enviar**. No hace falta registrarse ni dar un correo.
+
+![El botón Hazme esto abajo del menú izquierdo](images/es/ideas-button.png)
+
+El desarrollador lee todas las ideas y decide. No todo se podrá incluir, pero en **Tus ideas**, en la misma ventana, verá qué pasó con la suya.
+
+![El cuadro para escribir la idea y, debajo, el estado de tres ideas enviadas](images/es/ideas.png)
+
+<details>
+<summary>Ver detalles</summary>
+
+- **Estado**: En revisión → Se va a incluir → Incluida. Si no es posible, dice "Esta vez no será posible". Si el desarrollador dejó una respuesta, también se ve.
+- **Foldy avisa cuando está incluida.** Cuando use la versión que lleva su idea, una línea arriba de la ventana se lo dirá una sola vez.
+- **¿Sin conexión?** La ventana muestra una dirección de correo. También puede escribirla y pulsar **Enviar**: se guarda en este PC y se envía sola cuando haya conexión.
+- **¿Un PC que nunca tiene Internet?** Escriba la idea y pulse **Enviar desde el móvil**. Apunte al código QR con la cámara del móvil y se abrirá un correo con la dirección ([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)) y el texto ya escritos. Si el texto es largo, solo se rellena la dirección. El estado de las ideas enviadas por correo no aparece en la aplicación.
+
+  ![El código QR que abre un correo en el móvil](images/es/ideas-phone.png)
+
+- **Qué se envía**: su texto, el tipo de idea, la versión de Foldy y el idioma de la pantalla. No se envían su nombre ni sus archivos. Las ideas no se publican, pero no escriba nada secreto.
+- **El estado solo se ve en el PC desde el que la envió.**
+- Si algo falla o muestra un error, use [Avisar de un problema](#avisar-de-un-problema). Incluye registros que ayudan a encontrar la causa.
+
+</details>
+
 ## Avisar de un problema
 
 Si algo no va bien, pulse **Avisar de un problema** abajo del menú izquierdo. Se abre una página de GitHub con las versiones de la aplicación y de Windows y los registros recientes ya rellenados.
@@ -664,7 +691,7 @@ La preparación para buscar aún no ha terminado o está apagada. Mire el estado
 <details>
 <summary>¿De verdad es gratis? ¿Funciona sin internet?</summary>
 
-Sí. Sin anuncios ni funciones de pago. Todo funciona sin conexión. Internet solo se usa para buscar actualizaciones, los informes de problemas que acepte y las conexiones SFTP·Git que haga usted.
+Sí. Sin anuncios ni funciones de pago. Todo funciona sin conexión. Internet solo se usa para buscar actualizaciones, los informes de problemas que acepte, las ideas que envíe y las conexiones SFTP·Git que haga usted.
 
 </details>
 
@@ -708,5 +735,6 @@ Desactive Ajustes → General → "Mostrar efectos de movimiento".
 - **Notas técnicas** (en inglés): cómo está hecho Foldy (diagrama de arquitectura) y los trucos ocultos que lo hacen rápido y sin bloqueos → [docs/TECHNICAL.en.md](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md)
 - **Sitio web**: https://chadolkr.github.io/Foldy/es/
 - **Código fuente y avisos**: https://github.com/chadolkr/Foldy
+- **Contacto**: [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)
 - **Privacidad**: sin anuncios, sin estadísticas, sin rastreo. Sus archivos se quedan en su PC.
 - **Licencia**: GPL-3.0-or-later. Cualquiera puede usarlo, cambiarlo y compartirlo gratis.

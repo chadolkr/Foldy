@@ -43,12 +43,13 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.33: extraer archivos",
+    badge: "Nuevo en la 1.33: extraer archivos y enviar ideas",
     eyebrow: 'Foldy 1.33.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
       { icon: 'check', title: 'Extraer archivos comprimidos', text: 'Haz clic derecho en el archivo y elige dónde dejarlo. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos. No sobrescribe nada y avisa antes si hay programas dentro.' },
+      { icon: 'check', title: 'Hazme esto: envía una idea y mira qué pasa', text: 'Pulsa Hazme esto, abajo a la izquierda, y cuéntanos qué te resulta incómodo o qué falta. Sin registro ni correo. El desarrollador la lee y decide, ves el resultado en la misma ventana y Foldy te avisa cuando tu idea esté en la versión que usas. Si el PC no tiene Internet, escanea un código QR con el móvil y envíala por correo.' },
       { icon: 'check', title: 'Comprimir, paso a paso', text: 'Haz clic derecho y elige Comprimir. Foldy solo pregunta por la contraseña, la división y el lugar. Mide una vez cuántas tareas en paralelo convienen a tu PC, ahora o cuando tengas tiempo. Marca en una sola lista los archivos y carpetas que quieras. También avisa de qué tener en cuenta al enviar programas por correo.' },
       { icon: 'check', title: 'Carpetas para la administración pública', text: 'Una carpeta por tarea, dividida por años: para traspasarla basta con entregar una carpeta. Se basa en los consejos publicados por el Ministerio de Gestión de Personal de Corea y no es una norma oficial.' },
       { icon: 'eye', title: 'Carpetas para vídeos de YouTube', text: 'Una carpeta por vídeo, dividida en seis pasos, del plan a la publicación. El nombre es Fecha_Tema_Título, así distingues cada vídeo de un vistazo. El orden de carpetas nunca mueve tus grabaciones.' },
@@ -297,6 +298,7 @@ const es: Dictionary = {
     privacy: 'Privacidad',
     security: "Seguridad",
     issues: 'Informar de un problema',
+    mail: 'Escríbenos',
     source: 'Código fuente',
     note: 'Todas las capturas de este sitio son de Foldy real, hechas con carpetas de ejemplo inventadas.',
   },

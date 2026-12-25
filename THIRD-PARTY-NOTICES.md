@@ -13,6 +13,7 @@ Foldy uses the following open-source components, each under its own license.
 | Markdig | BSD-2-Clause |
 | SharpZipLib | MIT |
 | SSH.NET | MIT |
+| QRCoder | MIT |
 | SQLitePCLRaw, SQLite | Apache-2.0 / Public Domain |
 
 ## Rust (crates.io)

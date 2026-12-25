@@ -1,5 +1,7 @@
 # 버그 신고와 크래시 자동 보고
 
+기능 의견은 다른 길로 받는다: [ideas.md](ideas.md) (같은 서버, 비공개 저장소).
+
 두 가지 경로가 있다.
 
 | | 버그 신고 버튼 | 크래시 자동 보고 |
@@ -69,7 +71,7 @@ npx wrangler deploy
 ```
 
 GitHub 토큰: Settings → Developer settings → Fine-grained personal access tokens →
-Repository access "Only select repositories" = `chadolkr/Foldy`, Permissions → Issues: Read and write. 다른 권한은 주지 않는다.
+Repository access "Only select repositories" = `chadolkr/Foldy`와 의견이 쌓이는 비공개 저장소(wrangler.jsonc의 `IDEAS_REPO`), Permissions → Issues: Read and write. 다른 권한은 주지 않는다.
 
 배포 주소: `https://foldy-crash-relay.foldy-crash-relay.workers.dev/v1/crash` (`FoldyCrashRelayUrl`에 들어 있음).
 

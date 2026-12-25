@@ -86,6 +86,7 @@ It is off by default, read-only when on, and only works inside this computer.
 🔗 Learn more
 • Website: https://chadolkr.github.io/Foldy/en/
 • Source code: https://github.com/chadolkr/Foldy
+• Email: foldyfilemanager@gmail.com
 • Report a problem or ask a question: https://github.com/chadolkr/Foldy/issues
 • Privacy policy: https://chadolkr.github.io/Foldy/en/privacy/
 
@@ -93,6 +94,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.33.0
 • Extract: right-click an archive → Extract. Opens zip, 7z, rar, alz and egg, even with a password or split, and never overwrites your files.
+• Make this for me: a new button at the bottom of the left menu. Tell us what's inconvenient or missing, no sign-up needed.
+• See what happened to your ideas in the same window. Foldy tells you once your idea is in the version you use.
+• PC never online? Scan a QR code with your phone to email the idea.
 
 1.32.0
 • Compress: right-click → Compress. Foldy asks about a password, splitting and where to save, one at a time. With a password, file names are hidden too.
@@ -107,13 +111,6 @@ It is off by default, read-only when on, and only works inside this computer.
 1.31.0
 • YouTube video template: one Date_Topic_Title folder per video, with six steps from plan to upload.
 • Tidying keeps folders with video or design editing files together, and syncing two panes now compares them too.
-
-1.30.0
-• Each pane now has its own buttons above the file list, and they always act on that pane. The arrow on Copy and Move points to the other pane.
-• [Template], next to New folder, creates a whole set of folders at once.
-
-1.29.0
-• Tidying a folder is easier to find: press [Tidy folder] above the file list, or right-click and choose "Tidy this folder". Foldy asks how, and shows the result first.
 
 ## Product features (one per line)
 

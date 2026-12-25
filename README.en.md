@@ -195,7 +195,7 @@ Download `Foldy-<version>-x64.msi` from the [latest release](https://github.com/
 >
 > — CHA SEONG HYUN
 
-That is why Foldy is released under GPL-3.0. If something bugs you or you have an idea, [open an issue](https://github.com/chadolkr/Foldy/issues) or send a pull request.
+That is why Foldy is released under GPL-3.0. If something bugs you or you have an idea, use **Make this for me** in the app (no sign-up), email [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com), [open an issue](https://github.com/chadolkr/Foldy/issues) or send a pull request.
 
 ## License
 

@@ -4,6 +4,10 @@ export interface Issue {
   number: number;
   html_url: string;
   state: "open" | "closed";
+  state_reason?: "completed" | "not_planned" | "duplicate" | "reopened" | null;
+  labels?: { name: string }[];
+  milestone?: { title: string } | null;
+  comments?: number;
 }
 
 export class GitHubError extends Error {
@@ -59,6 +63,12 @@ export class GitHub {
 
   async comment(n: number, body: string): Promise<void> {
     await this.call("POST", `/repos/${this.repo}/issues/${n}/comments`, { body });
+  }
+
+  /** 이슈 댓글 글 (오래된 것부터, 100개까지). */
+  async comments(n: number): Promise<string[]> {
+    const list = await this.call<{ body?: string | null }[]>("GET", `/repos/${this.repo}/issues/${n}/comments?per_page=100`);
+    return list.map((c) => c.body ?? "");
   }
 
   /** KV가 비었을 때(재배포·삭제) 제목의 [crash:서명] 태그로 기존 이슈를 찾는다. */
