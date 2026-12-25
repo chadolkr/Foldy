@@ -110,13 +110,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 • Plantilla para vídeos de YouTube: una carpeta Fecha_Tema_Título por vídeo, con seis pasos del plan a la publicación.
 • Al ordenar no se separan las carpetas con archivos de edición de vídeo o diseño, y al sincronizar dos paneles ahora también se comparan.
 
-1.30.0
-• Cada panel tiene ahora sus propios botones encima de la lista de archivos, y siempre actúan en ese panel. La flecha de Copiar y Mover señala el otro panel.
-• [Plantilla], junto a Nueva carpeta, crea varias carpetas de una vez.
-
-1.29.0
-• Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] encima de la lista de archivos o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
-
 ## Características del producto (una por línea)
 
 - Busca archivos, aplicaciones, configuración de Windows y cálculos con Ctrl+Espacio

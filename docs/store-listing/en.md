@@ -114,9 +114,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • Each pane now has its own buttons above the file list, and they always act on that pane. The arrow on Copy and Move points to the other pane.
 • [Template], next to New folder, creates a whole set of folders at once.
 
-1.29.0
-• Tidying a folder is easier to find: press [Tidy folder] above the file list, or right-click and choose "Tidy this folder". Foldy asks how, and shows the result first.
-
 ## Product features (one per line)
 
 - Find files, apps, Windows settings and math with Ctrl+Space
