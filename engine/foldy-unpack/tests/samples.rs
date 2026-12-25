@@ -7,7 +7,10 @@ use std::time::{Duration, SystemTime};
 
 use foldy_unpack::{Fail, Progress, extract, list};
 
-const PASSWORD: Option<&str> = Some("암호 1234");
+/// 암호를 건 시험 파일의 암호.
+fn password() -> String {
+    std::fs::read_to_string(sample("password.txt")).unwrap()
+}
 
 fn sample(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -130,7 +133,8 @@ fn passwords_are_checked() {
         "aes.egg",
     ] {
         assert_eq!(
-            unpacked(&sample(name), PASSWORD, 4).unwrap_or_else(|e| panic!("{name}: {e:?}")),
+            unpacked(&sample(name), Some(&password()), 4)
+                .unwrap_or_else(|e| panic!("{name}: {e:?}")),
             expected(),
             "{name}"
         );

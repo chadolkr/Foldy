@@ -5,8 +5,9 @@ alz·egg는 Linux에서 만드는 프로그램이 없어 형식 설명대로 직
 import bz2, hashlib, hmac, os, shutil, struct, subprocess, sys, tempfile, zlib
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-U, PW = struct.pack, "암호 1234"
+U = struct.pack
 HERE = os.path.dirname(os.path.abspath(__file__))
+PW = open(os.path.join(HERE, "password.txt"), encoding="utf-8").read()
 BIG = "".join(f"{i}번째 줄: 압축 풀기 시험입니다.\n" for i in range(3000)).encode()
 FILES = [("자료/보고서.txt", "내용입니다".encode()), ("자료/큰 글.txt", BIG), ("자료/빈 파일.txt", b""), ("자료/하위/실행.exe", b"MZ" + bytes(range(256)) * 8)]
 DOS = ((2026 - 1980) << 9 | 12 << 5 | 25) << 16 | (21 << 11 | 30 << 5 | 10)
