@@ -25,21 +25,22 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 5. [Free up space](#free-up-space) · folder analysis
 6. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
 7. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
-8. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
-9. [Notes and locks](#notes-and-locks) · locked notes, vault
-10. [Compare and sync two folders](#compare-and-sync-two-folders)
-11. [Connect to AI](#connect-to-ai)
-12. [Work drives and slow drives](#work-drives-and-slow-drives)
-13. [Developer features](#developer-features) · Git, SFTP, terminal
-14. [First run](#first-run)
-15. [A tour of the screen](#a-tour-of-the-screen)
-16. [Text size and settings](#text-size-and-settings)
-17. [Keyboard shortcuts](#keyboard-shortcuts)
-18. [Updates](#updates)
-19. [Reporting problems](#reporting-problems)
-20. [Choosing free software safely](#choosing-free-software-safely)
-21. [FAQ](#faq)
-22. [Learn more](#learn-more)
+8. [Compress files](#compress-files) · password, split, email
+9. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
+10. [Notes and locks](#notes-and-locks) · locked notes, vault
+11. [Compare and sync two folders](#compare-and-sync-two-folders)
+12. [Connect to AI](#connect-to-ai)
+13. [Work drives and slow drives](#work-drives-and-slow-drives)
+14. [Developer features](#developer-features) · Git, SFTP, terminal
+15. [First run](#first-run)
+16. [A tour of the screen](#a-tour-of-the-screen)
+17. [Text size and settings](#text-size-and-settings)
+18. [Keyboard shortcuts](#keyboard-shortcuts)
+19. [Updates](#updates)
+20. [Reporting problems](#reporting-problems)
+21. [Choosing free software safely](#choosing-free-software-safely)
+22. [FAQ](#faq)
+23. [Learn more](#learn-more)
 
 ## Many tools in one Foldy
 
@@ -269,9 +270,9 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 <details>
 <summary>Show details</summary>
 
-**Built-in templates (well-known methods and standards, plus a YouTube layout suggested by Foldy)**
+**Built-in templates (well-known methods and standards, plus government and YouTube layouts suggested by Foldy)**
 
-- **Personal and work**: PARA, Johnny.Decimal, numbers and dates, GTD, client and project work, document stages, research and study, household papers
+- **Personal and work**: PARA, Johnny.Decimal, numbers and dates, GTD, client and project work, document stages, research and study, household papers, government work files
 - **Projects (international standard stages)**: project management (PMBOK), IT system development documents (ISO/IEC/IEEE 12207), construction and design information (ISO 19650), business records (ISO 15489)
 - **Research and data**: Cookiecutter Data Science, BIDS (brain imaging), TIER reproducible research
 - **Photos, creative work, archives**: photo and video archive, design and creative assets, YouTube video making, archive by date
@@ -292,12 +293,49 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 💡 Whatever method you use, keep one `00_Inbox` at the top. Put new files there first and sort them once a week, and nothing piles up.
 
+**Government work files** creates one folder per duty, split by year inside. When someone takes over, you hand on just one folder.
+
+- Each duty folder has `00_Handover` for procedures and handover notes, plus a folder per year with 01_Plan, 02_Progress and 03_Results. Files submitted for parliament, audits and information requests go in `98_Data requests`, forms and guidelines in `99_Common`.
+- For your next duty, use the template inside the Work files folder with a new number. In a new year, the same number and duty name adds only the new year, and your files stay as they are.
+- End file names with V1 while drafting, F1 when revised after sending for approval, and FF once approved.
+- Don't put classified or restricted documents here. Register official records in your office's records system.
+- Sorting by duty and period and the file names are based on folder tips published by Korea's Ministry of Personnel Management. The plan, progress and results folders are Foldy's suggestion, not a government standard.
+
 **YouTube video making** creates one folder per video, split into 01_Plan, 02_Footage, 03_Sound, 04_Graphics, 05_Edit and 06_Upload.
 
 - Names follow `Date_Topic_Title`, such as `2026-12-24_Book_Book title` or `2026-12-24_Product_Cordless vacuum`, so the name alone tells you what kind of video it is. If you cover just one topic, leave it empty.
 - Use the same template for your next video. Made inside the YouTube folder, it's added there, and `_Shared` (logo, music) stays as it is.
 - Once you start editing, don't move the originals, or clips go missing in your editor. Foldy's folder tidying leaves these folders alone too.
 - This isn't an official standard. It's a layout Foldy suggests, based on methods several YouTubers have shared.
+
+</details>
+
+## Compress files
+
+Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks just three things, one at a time.
+
+1. **Add a password?** With one, even the names of the files inside are hidden.
+2. **Split into several files?** Pick the email size (18 MB each) or choose your own.
+3. **Where should I save it?** The same folder, the desktop, or anywhere you like.
+
+The originals stay as they are. The first time, Foldy asks whether to **tune for your computer** now. It measures once how many files to compress together for the best speed and remembers the result. It usually takes about 10 seconds, or a few minutes on a slow computer. If you're busy, choose **Do it later**. You can compress right away, and choose **Tune for my computer** after any archive is done.
+
+**Emailing programs (.exe and so on)**: add a password. Without one, services like Gmail block the archive. Even with a password it may be blocked. If so, upload it to Google Drive or another cloud and send the link. Don't put the password in the same email; tell the person by phone or text.
+
+![The Compress window asking about a password](images/en/compress-steps.png)
+
+<details>
+<summary>Show details</summary>
+
+![Measuring the best number of parallel tasks](images/en/compress-tune.png)
+
+- **Without a password: `.zip`**. It opens right in Windows. Many files or one big file, the work is spread over several cores.
+- **With a password: `.7z`**. It uses strong encryption (AES-256). To open it, people need a program such as 7-Zip. If the password is forgotten, no one can open it, and Foldy doesn't save it.
+- **Split files: `.001`, `.002`…**. Put them all in one folder and open the `.001` file with a program such as 7-Zip.
+- Links and online-only files are left out. If some files can't be read, Foldy tells you which.
+- If you stop, the unfinished archive is removed. Items on different drives can't be compressed together.
+- The number of parallel tasks is based on your logical cores and measured separately for many small files and for one big file. It's saved on this PC only.
+- Archives with a password are made by [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), which comes with Foldy.
 
 </details>
 

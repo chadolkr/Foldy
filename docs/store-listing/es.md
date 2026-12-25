@@ -47,7 +47,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Justo antes de ordenar, Foldy comprueba otra vez que nada haya cambiado.
 
 📁 Crear carpetas con una plantilla
-• Elige uno de 19 métodos conocidos, o la estructura para YouTube que propone Foldy, y todas las carpetas se crean de una vez.
+• Elige uno de 19 métodos conocidos, o una estructura propuesta por Foldy para la administración pública o YouTube, y todas las carpetas se crean de una vez.
 • PARA, GTD, Johnny.Decimal, gestión de proyectos (PMBOK), gestión documental (ISO 15489), datos de investigación, archivo de fotos, papeles del hogar y más.
 • Cada plantilla trae una breve guía de uso.
 
@@ -57,6 +57,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Mira sin abrir: F3 muestra fotos, documentos, PDF y código. Las notas (.md) se ven con buen formato.
 • Las unidades de red lentas y las memorias USB no lo bloquean. Primero aparece la lista.
 • Equivocarse no pasa nada: los archivos sobrescritos al copiar se guardan aparte 7 días.
+• Comprimir: Foldy pregunta por la contraseña, la división y el lugar, paso a paso, y trabaja a la mejor velocidad para tu PC.
 • Notas con contraseña y cajas fuertes que bloquean varios archivos juntos.
 • Unos niños juegan al baloncesto mientras se copian tus archivos. Se puede desactivar en Configuración.
 
@@ -89,6 +90,13 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.32.0
+• Comprimir: clic derecho → Comprimir. Foldy pregunta por la contraseña, la división y el lugar, paso a paso. Con contraseña también se ocultan los nombres.
+• Mide una vez cuántas tareas en paralelo convienen a tu PC. Antes pregunta si hacerlo ahora o después.
+• También avisa de qué tener en cuenta al enviar programas por correo.
+• Plantilla para la administración pública: una carpeta por tarea, dividida por años; para traspasarla basta con entregar una carpeta.
+• El asistente de carpetas la recomienda si eliges trabajo de la administración pública.
+
 1.31.1
 • Corregido: eliminar con permisos de administrador podía acabar en error aunque hubiera funcionado, y cerrar la pestaña de un documento mientras se cargaba, o cerrar Foldy, podía causar un error.
 
@@ -103,13 +111,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.29.0
 • Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] encima de la lista de archivos o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
 
-1.28.0
-• Copia de seguridad en un disco externo (menú Proteger): copia solo lo que cambió, conserva también la copia anterior y te recuerda desconectar el disco.
-
-1.27.0
-• Revisión contra ransomware (menú Proteger): busca carpetas compartidas que se abren sin contraseña y explica con palabras sencillas qué hacer si ya te afectó.
-• Al sincronizar dos paneles, se detiene y pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.
-
 ## Características del producto (una por línea)
 
 - Busca archivos, aplicaciones, configuración de Windows y cálculos con Ctrl+Espacio
@@ -120,7 +121,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 - Ordena el escritorio y Descargas paso a paso, con Deshacer en un clic
 - Ordena carpetas enormes con cientos de miles de archivos y sigue más tarde
 - Ve dónde están los archivos idénticos y elige cuál conservar
-- 19 plantillas de carpetas conocidas (PARA, GTD, PMBOK y más) y una para vídeos de YouTube
+- 19 plantillas de carpetas conocidas (PARA, GTD, PMBOK y más) y otras para la administración pública y YouTube
 - Mismos atajos, menús del botón derecho y arrastrar y soltar que el Explorador
 - Dos paneles, pestañas de colores, recuerda tus carpetas abiertas
 - Vista previa de fotos, documentos, PDF y código con F3
