@@ -407,6 +407,57 @@ public sealed class ExtractTests : IDisposable
         File.GetLastWriteTimeUtc(Path.Combine(r.Output!, "setup.exe")).Year.Should().Be(2020);
     }
 
+    /// <summary>읽기 전용 파일에도 받은 표시가 남아야 한다: 7-Zip은 읽기 전용까지 되살려서 표시를 적지 못할 수 있다 (1.33.1).</summary>
+    [Fact]
+    public void Download_mark_is_kept_on_read_only_files()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        MakeFiles(3);
+        var exe = Path.Combine(_root, "src", "자료", "setup.exe");
+        File.SetAttributes(exe, FileAttributes.ReadOnly);
+        var archive = At("in", "읽기전용.7z");
+        using (var p = Process.Start(new ProcessStartInfo(SevenZa, ["a", "-t7z", archive, Path.Combine(_root, "src", "자료")]) { CreateNoWindow = true, RedirectStandardOutput = true })!)
+        {
+            p.StandardOutput.ReadToEnd();
+            p.WaitForExit();
+            p.ExitCode.Should().Be(0);
+        }
+
+        File.SetAttributes(exe, FileAttributes.Normal);
+        File.WriteAllText(archive + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n");
+        var r = Extract(archive);
+        r.End.Should().Be(ExtractEnd.Done, r.Error);
+        var made = Path.Combine(r.Output!, "setup.exe");
+        var attributes = File.GetAttributes(made);
+        var marked = File.Exists(made + ":Zone.Identifier");
+        var year = File.GetLastWriteTimeUtc(made).Year;
+        File.SetAttributes(made, FileAttributes.Normal); // 시험 폴더를 지울 수 있게
+        attributes.Should().HaveFlag(FileAttributes.ReadOnly, "풀어도 읽기 전용은 그대로여야 한다");
+        marked.Should().BeTrue();
+        year.Should().Be(2020);
+    }
+
+    /// <summary>받은 주소가 아주 길어 표시가 커도 "인터넷에서 받음"은 남는다.</summary>
+    [Fact]
+    public void Oversized_download_mark_still_marks_the_files()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        MakeFiles(3);
+        var archive = Pack("긴 주소.zip");
+        File.WriteAllText(archive + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://example.com/" + new string('a', 5000) + "\r\n");
+        var r = Extract(archive);
+        r.End.Should().Be(ExtractEnd.Done, r.Error);
+        File.ReadAllText(Path.Combine(r.Output!, "setup.exe:Zone.Identifier")).Should().Contain("ZoneId=3");
+    }
+
     private static void Add(ZipArchive z, string name, string text)
     {
         using var s = z.CreateEntry(name).Open();

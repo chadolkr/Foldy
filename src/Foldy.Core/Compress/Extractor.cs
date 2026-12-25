@@ -418,7 +418,12 @@ internal static class DownloadMark
         try
         {
             var b = File.ReadAllBytes(path + ":Zone.Identifier");
-            return b.Length is > 0 and < 4096 ? b : null;
+            return b.Length switch
+            {
+                0 => null,
+                < 4096 => b,
+                _ => Encoding.ASCII.GetBytes("[ZoneTransfer]\r\nZoneId=3\r\n"), // 받은 주소가 아주 길면 주소만 빼고 표시는 남긴다
+            };
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -430,8 +435,26 @@ internal static class DownloadMark
     {
         try
         {
-            File.WriteAllBytes(path + ":Zone.Identifier", zone);
-            File.SetLastWriteTimeUtc(path, modifiedUtc); // 표시를 적으면 파일 날짜도 바뀐다
+            // 7-Zip은 읽기 전용까지 되살린다. 읽기 전용 파일에는 표시를 적을 수 없어 잠깐 풀었다가 되돌린다 (1.33.1)
+            var attributes = File.GetAttributes(path);
+            var readOnly = (attributes & FileAttributes.ReadOnly) != 0;
+            if (readOnly)
+            {
+                File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
+            }
+
+            try
+            {
+                File.WriteAllBytes(path + ":Zone.Identifier", zone);
+                File.SetLastWriteTimeUtc(path, modifiedUtc); // 표시를 적으면 파일 날짜도 바뀐다
+            }
+            finally
+            {
+                if (readOnly)
+                {
+                    File.SetAttributes(path, attributes);
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
         {
