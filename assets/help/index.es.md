@@ -106,7 +106,7 @@ Para encontrar rápido, Foldy guarda una lista de archivos de cada unidad. Bajo 
 
 - Solo la primera vez tarda un poco, y ya puede buscar lo reunido hasta ese momento.
 - Después solo vuelve a leer las carpetas que cambiaron.
-- Las unidades del trabajo, USB y Google Drive se reúnen con suavidad en segundo plano. Si la unidad va lenta descansa más, y se detiene mientras copia.
+- Las unidades del trabajo, USB, Google Drive y NAVER WORKS Drive se reúnen con suavidad en segundo plano. Si la unidad va lenta descansa más, y se detiene mientras copia.
 - Elija cada cuánto se actualiza en Ajustes → General → Búsqueda rápida (cada hora, cada 6 horas, una vez al día o solo cuando yo lo pida).
 - Para rehacerla ya: clic derecho en la unidad → **Rehacer la lista ahora**.
 

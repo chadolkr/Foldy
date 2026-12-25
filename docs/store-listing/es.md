@@ -92,6 +92,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.33.1
+• NAVER WORKS Drive: corregido que algunos archivos nuevos no aparecieran al buscar; las vistas previas ya no descargan archivos.
+
 1.33.0
 • Extraer: clic derecho en el archivo → Extraer. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos, sin sobrescribir nada.
 • Hazme esto: un botón nuevo abajo del menú izquierdo. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
@@ -107,10 +110,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.31.1
 • Corregido: eliminar con permisos de administrador podía acabar en error aunque hubiera funcionado, y cerrar la pestaña de un documento mientras se cargaba, o cerrar Foldy, podía causar un error.
-
-1.31.0
-• Plantilla para vídeos de YouTube: una carpeta Fecha_Tema_Título por vídeo, con seis pasos del plan a la publicación.
-• Al ordenar no se separan las carpetas con archivos de edición de vídeo o diseño, y al sincronizar dos paneles ahora también se comparan.
 
 ## Características del producto (una por línea)
 

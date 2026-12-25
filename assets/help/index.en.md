@@ -106,7 +106,7 @@ To find things fast, Foldy keeps a list of files for each drive. Under each driv
 
 - Only the first time takes a little while, and you can already find what's been gathered so far.
 - After that, only changed folders are read again.
-- Work drives, USB sticks and Google Drive are gathered gently in the background. Foldy rests more when a drive slows down and pauses while copying.
+- Work drives, USB sticks, Google Drive and NAVER WORKS Drive are gathered gently in the background. Foldy rests more when a drive slows down and pauses while copying.
 - Choose how often to refresh in Settings → General → Quick search (every hour, every 6 hours, once a day, or only when I ask).
 - To rebuild now, right-click a drive → **Rebuild the list now**.
 

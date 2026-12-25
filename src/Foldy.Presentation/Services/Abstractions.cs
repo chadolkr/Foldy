@@ -89,7 +89,8 @@ public sealed record DriveItem(string Root, DriveKind Kind, string? Label = null
     /// <summary>90% 넘게 찼다 (막대를 경고색으로).</summary>
     public bool IsAlmostFull => UsedFraction >= 0.9;
 
-    public bool HasSpace => TotalBytes is > 0 && FreeBytes is not null;
+    /// <summary>용량을 믿고 보여 줄 수 있는지. 1PB가 넘는 클라우드 드라이브는 진짜 용량이 아니라 가짜 값이다 (네이버웍스 드라이브는 늘 1EB).</summary>
+    public bool HasSpace => TotalBytes is > 0 && FreeBytes is not null && !(Cloud && TotalBytes >= 1L << 50);
 
     /// <summary>"120 GB 남음 / 476 GB". 용량을 모르면 빈 문자열.</summary>
     public string SpaceText => HasSpace ? Foldy.Core.Localization.Loc.F("drive.space", Files.FileItem.FormatBytes(FreeBytes!.Value), Files.FileItem.FormatBytes(TotalBytes!.Value)) : Offline ? Foldy.Core.Localization.Loc.T("drive.offline") : "";

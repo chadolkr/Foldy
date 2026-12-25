@@ -6,11 +6,12 @@ namespace Foldy.Platform.SystemInfo;
 /// 클라우드 드라이브(Google Drive for desktop의 G: 등) 판별 (DESIGN.md 드라이브 분류 "Cloud": 라벨·파일시스템명 추정).
 /// Drive for desktop의 가상 드라이브는 파일에 OFFLINE/RECALL 속성을 붙이지 않을 수 있어, 속성만 보면
 /// 썸네일·아이콘·EXIF를 만들다 온라인 전용 파일을 내려받게 된다. 그래서 볼륨 자체로 막는다.
+/// 네이버웍스 드라이브(W:)는 고정 NTFS 드라이브로 보이고 표준 OFFLINE/RECALL 대신 제 비트를 써서 라벨로만 알 수 있다 (2026-12-25 실측).
 /// 드라이브 문자별로 한 번만 GetVolumeInformation을 부르고 기억한다.
 /// </summary>
 public static class CloudVolumes
 {
-    private static readonly string[] Labels = ["Google Drive", "GoogleDrive", "내 드라이브"];
+    private static readonly string[] Labels = ["Google Drive", "GoogleDrive", "내 드라이브", "NAVER WORKS Drive"];
     private static readonly string[] FileSystems = ["GoogleDriveFS", "DriveFS"];
     private static readonly ConcurrentDictionary<char, bool> Cache = new();
 
