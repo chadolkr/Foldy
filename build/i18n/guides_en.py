@@ -1005,6 +1005,9 @@ Name files `Date_Duty_Title_Stage`. The ending tells you the stage, so you don't
 - **Next duty**: pick the same template inside the Work files folder and change the number to 02, 03 and so on.
 - **New year**: create it again with the same number and duty name, and only the new year is added. Your files stay as they are.
 - **Handing over**: fill in 00_Handover first, then pass on the whole duty folder.
+- **End of the year**: leave the finished year as it is, and move only the documents you are still writing to the new year.
+- **Duty names**: avoid "general", "misc" and people's names. The name should still make sense after someone else takes over.
+- **Depth**: if you add folders under planning, progress or results, stop at one or two levels.
 
 ## Always remember
 
@@ -1017,6 +1020,6 @@ Name files `Date_Duty_Title_Stage`. The ending tells you the stage, so you don't
 - A folder shared by a whole department or office → **Business classification (ISO 15489)**
 - Completely different duties every year → **Archive by date**
 
-Source: Ministry of Personnel Management (Korea), folder organizing tips (2022-10-06, in Korean), https://www.korea.kr/news/policyNewsView.do?newsId=148906484
+Source: Ministry of Personnel Management (Korea), folder organizing tips (2022-10-06, in Korean), https://www.korea.kr/news/policyNewsView.do?newsId=148906484 · End of the year and depth: Cabinet Office (Japan), shared folder manual (2025-02-14, in Japanese), https://www8.cao.go.jp/chosei/koubun/hourei/tsuchi2-3.pdf · Duty names: Greater London Authority, records management guidance, https://www.london.gov.uk/media/99168/download
 ''',
 }

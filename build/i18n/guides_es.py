@@ -1005,6 +1005,9 @@ Usa `Fecha_Tarea_Título_Fase`. El final indica la fase, así que sobran "final"
 - **Siguiente tarea**: elige la misma plantilla dentro de Archivos de trabajo y cambia el número a 02, 03, etc.
 - **Año nuevo**: créala otra vez con el mismo número y nombre, y solo se añade el año nuevo. Tus archivos no cambian.
 - **Al traspasar**: completa primero 00_Traspaso y entrega la carpeta entera de la tarea.
+- **Al acabar el año**: deja el año terminado como está y pasa al año nuevo solo los documentos que sigues escribiendo.
+- **Nombre de la tarea**: evita "general", "varios" y los nombres de personas. Debe entenderse aunque cambie el responsable.
+- **Profundidad**: si añades carpetas dentro de plan, desarrollo o resultados, no pases de uno o dos niveles.
 
 ## Ten siempre en cuenta
 
@@ -1017,6 +1020,6 @@ Usa `Fecha_Tarea_Título_Fase`. El final indica la fase, así que sobran "final"
 - Una carpeta que comparte todo un departamento u organismo → **Clasificación de funciones (ISO 15489)**
 - Tareas totalmente distintas cada año → **Archivo por fechas**
 
-Fuente: Ministerio de Gestión de Personal de Corea, consejos para ordenar carpetas (2022-10-06, en coreano), https://www.korea.kr/news/policyNewsView.do?newsId=148906484
+Fuente: Ministerio de Gestión de Personal de Corea, consejos para ordenar carpetas (2022-10-06, en coreano), https://www.korea.kr/news/policyNewsView.do?newsId=148906484 · Fin de año y profundidad: Oficina del Gabinete de Japón, manual de carpetas compartidas (2025-02-14, en japonés), https://www8.cao.go.jp/chosei/koubun/hourei/tsuchi2-3.pdf · Nombres: Greater London Authority, guía de gestión de documentos (en inglés), https://www.london.gov.uk/media/99168/download
 ''',
 }
