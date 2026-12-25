@@ -44,7 +44,7 @@ foreach ($f in 'Foldy.exe', 'foldy-index.exe') {
 # ── Rust 프로그램이 Visual C++ 런타임 없이 도는지 확인 ──
 # VCRUNTIME140.dll을 찾는 파일이 있으면 재배포 패키지가 없는 PC에서 서비스가 시작하지 못해 설치가 되돌려진다
 # (engine/.cargo/config.toml의 crt-static). 가져오기 표에 이름이 그대로 들어 있어 글자로 찾는다.
-foreach ($f in 'foldy-index.exe', 'foldy-update.exe', 'foldy_copy.dll') {
+foreach ($f in 'foldy-index.exe', 'foldy-update.exe', 'foldy_copy.dll', 'foldy-unpack.exe') {
     $p = Join-Path $payload $f
     if (-not (Test-Path $p)) { continue }
     $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($p))

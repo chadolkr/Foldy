@@ -2,7 +2,7 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
-- 2026-12-25 (1.33.0 준비): 압축 풀기(Core/Compress/Extractor·ParallelUnzip, App/Services/ExtractFlow). DECISIONS.md 같은 날짜 항목.
+- 2026-12-25 (1.33.0 준비): 압축 풀기(Core/Compress/Extractor·ParallelUnzip, App/Services/ExtractFlow, rar·alz·egg는 engine/foldy-unpack), 고르지 않고 압축하기를 누르면 고르기 안내. DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.32.0 준비): 공무원 업무 자료 틀(public-service, 내장 21가지), 도우미 질문에 "공공기관 업무예요". 번역 build/i18n/templates_tr6.py. DECISIONS.md 같은 날짜 항목.
 - 2026-12-24 (1.31.1 준비): 자동 오류 신고 정리(#11·#12·#68·#69·#101·#120·#173). `DriveOpenErrors`, `QuietWriter`, `DriveWorkQueue`의 멈춘 작업. DECISIONS.md 같은 날짜 항목.
 - 2026-12-24 (1.31.0 준비): 유튜브 영상 만들기 틀(youtube-video, 내장 20가지), `ReuseRoot`, 비워 둘 수 있는 변수(`TemplateVariables.WithoutEmpty`), 편집 원본 보호(`OrganizeScanner.KeepTogetherMarker`·`IsCodeProject`). 번역 build/i18n/templates_tr5.py. DECISIONS.md 같은 날짜 항목.

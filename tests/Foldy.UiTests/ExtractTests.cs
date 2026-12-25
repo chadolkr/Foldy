@@ -82,6 +82,61 @@ public sealed class ExtractTests
         }
     }
 
+    [Fact]
+    public void A_rar_is_extracted_too()
+    {
+        var root = NewFolder();
+        try
+        {
+            File.Copy(RepoFile("engine/foldy-unpack/tests/samples/rar5.rar"), Path.Combine(root, "묶음.rar"));
+            using var app = FoldyApp.Start(openPath: root);
+            var win = Open(app, "묶음.rar");
+            app.Find("여기에 풀기", win, 20).AsButton().Invoke();
+            app.Find("폴더에서 보기", win, 30).Should().NotBeNull();
+            File.ReadAllText(Path.Combine(root, "자료", "보고서.txt")).Should().Be("내용입니다");
+            app.Find("닫기", win).AsButton().Invoke();
+        }
+        finally
+        {
+            Delete(root);
+        }
+    }
+
+    /// <summary>아무것도 고르지 않고 [압축하기]를 누르면 무엇을 압축할지 고르게 안내한다 (사용자 2026-12-25).</summary>
+    [Fact]
+    public void Compress_without_a_selection_guides_to_pick()
+    {
+        var root = NewFolder();
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "글.txt"), "내용");
+            using var app = FoldyApp.Start(openPath: root);
+            var win = Tidy(app, "🗜 압축하기… · 암호·나누기", "압축하기");
+            app.Find("파일 고르기", win).Should().NotBeNull();
+            app.Find("폴더 고르기", win).Should().NotBeNull();
+            app.Find($"지금 보는 폴더 통째로 ('{Path.GetFileName(root)}')", win).AsButton().Invoke();
+            app.Find("다음에 할게요", win, 20).AsButton().Invoke();
+            win.Close();
+        }
+        finally
+        {
+            Delete(root);
+        }
+    }
+
+    private static string RepoFile(string relative)
+    {
+        for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
+        {
+            if (File.Exists(Path.Combine(d.FullName, relative)))
+            {
+                return Path.Combine(d.FullName, relative);
+            }
+        }
+
+        throw new FileNotFoundException(relative);
+    }
+
     /// <summary>n번째로 나온 암호 칸에 넣고 [다음]을 누른다.</summary>
     private static void Answer(FoldyApp app, Window win, string password, int n)
     {
@@ -109,13 +164,19 @@ public sealed class ExtractTests
         }
 
         picked.Should().BeTrue($"{name} 줄을 고를 수 있어야 한다");
+        return Tidy(app, "📂 압축 풀기… · zip·rar·alz·egg", "압축 풀기");
+    }
+
+    /// <summary>[정리하기]를 열고 메뉴를 눌러 창을 연다.</summary>
+    private static Window Tidy(FoldyApp app, string menu, string title)
+    {
         app.Find("정리하기").AsButton().Invoke();
         var item = Retry.WhileNull(
-            () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("📂 압축 풀기… · zip·7z").And(app.By.ByControlType(ControlType.MenuItem))),
+            () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName(menu).And(app.By.ByControlType(ControlType.MenuItem))),
             TimeSpan.FromSeconds(10), ignoreException: true).Result;
-        item.Should().NotBeNull("[정리하기]에 [압축 풀기]가 있어야 한다");
+        item.Should().NotBeNull($"[정리하기]에 [{title}]가 있어야 한다");
         item!.AsMenuItem().Invoke();
-        return app.FindWindow("압축 풀기", 20);
+        return app.FindWindow(title, 20);
     }
 
     private static string NewFolder()

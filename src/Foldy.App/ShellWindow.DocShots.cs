@@ -754,6 +754,13 @@ public partial class ShellWindow
         {
             var s = new Foldy.Core.Compress.CompressSelection(DemoProj, [], 128, 312_000_000, 90_000_000, 0, [], ["setup.exe"]);
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 420 });
+            _ = g.AskAsync(Foldy.Core.Localization.Loc.T("cz.need"), Foldy.App.Services.CompressFlow.NeedChoices(DemoProj));
+            await DocShotDialogAsync("compress-need", g, 600);
+            g.ClearMessages();
+            g.ShowList(["report.docx", "photos"]);
+            _ = g.AskAsync(Foldy.Core.Localization.Loc.F("cz.picked", 2), Foldy.App.Services.CompressFlow.PickedChoices());
+            await DocShotDialogAsync("compress-picked", g, 600);
+            g.ClearMessages();
             Foldy.App.Services.CompressFlow.Describe(g, s);
             _ = g.AskAsync(Foldy.App.Services.CompressFlow.PasswordQuestion(s), Foldy.App.Services.CompressFlow.PasswordChoices(s));
             await DocShotDialogAsync("compress-steps", g, 600);

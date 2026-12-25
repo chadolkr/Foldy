@@ -314,6 +314,8 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks just three things, one at a time.
 
+You can also press it with nothing selected. Foldy then gives you buttons to choose files or folders, add more, or take the whole folder you're viewing.
+
 1. **Add a password?** With one, even the names of the files inside are hidden.
 2. **Split into several files?** Pick the email size (18 MB each) or choose your own.
 3. **Where should I save it?** The same folder, the desktop, or anywhere you like.
@@ -344,7 +346,8 @@ The archive stays as it is, and nothing is overwritten. If a name is already tak
 - If you stop, the unfinished archive is removed. Items on different drives can't be compressed together.
 - The number of parallel tasks is based on your logical cores and measured separately for many small files and for one big file. It's saved on this PC only.
 - Archives with a password are made by [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), which comes with Foldy.
-- **What it can extract**: zip, 7z, tar, gz, bz2, xz, and zip or 7z split into `.001` parts. Keep all parts in one folder; you can pick any of them. rar, alz and egg aren't supported yet, so use another program for those.
+- **What it can extract**: zip, 7z, tar, gz, bz2, xz, rar, alz and egg, including password-protected and split ones (`.001`, `.part1.rar` and so on). Keep all parts in one folder; you can pick any of them. When compressing, Foldy makes only zip and 7z.
+- rar, alz and egg are opened by a small helper program built on open-source MIT-licensed code (rarchive, unalz, unegg). If an archive uses a rare method it can't read, Foldy tells you.
 - **Where things go**: a single folder or file is placed as it is. Several items go into a new folder named after the archive. If you stop or something goes wrong, the files extracted so far are removed.
 - **Safe extracting**: files that try to leave the folder you chose are blocked, and links aren't created. If the archive came from the internet, the extracted files keep that mark, so Windows checks them when you open them.
 - File names in older zips are read using this PC's language.

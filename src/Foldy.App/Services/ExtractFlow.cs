@@ -13,7 +13,7 @@ namespace Foldy.App.Services;
 /// </summary>
 public static class ExtractFlow
 {
-    private static readonly string[] Unsupported = [".rar", ".alz", ".egg"];
+    private static readonly string[] Unsupported = [".cab", ".lzh", ".arj", ".ace", ".zipx", ".zst"];
 
     private static (string, string) C(string id, string label) => (id, label);
 
@@ -49,19 +49,22 @@ public static class ExtractFlow
 
     private static async Task<IReadOnlyList<string>> PickAsync(GuideWindow w, string? here)
     {
-        if (await w.AskAsync(Loc.T("ex.need"), C("files", Loc.T("cz.pickFiles")), C("close", Loc.T("dlg.cancel"))) != "files")
+        while (await w.AskAsync(Loc.T("ex.need"), C("files", Loc.T("cz.pickFiles")), C("close", Loc.T("dlg.cancel"))) == "files")
         {
-            return [];
+            var f = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Loc.T("ex.title"),
+                Multiselect = true,
+                InitialDirectory = here ?? "",
+                Filter = Loc.T("ex.filter") + "|*.zip;*.7z;*.001;*.tar;*.gz;*.tgz;*.bz2;*.tbz2;*.xz;*.txz;*.rar;*.alz;*.egg",
+            };
+            if (f.ShowDialog(w) == true)
+            {
+                return f.FileNames;
+            }
         }
 
-        var f = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = Loc.T("ex.title"),
-            Multiselect = true,
-            InitialDirectory = here ?? "",
-            Filter = Loc.T("ex.filter") + "|*.zip;*.7z;*.001;*.tar;*.gz;*.tgz;*.bz2;*.tbz2;*.xz;*.txz",
-        };
-        return f.ShowDialog(w) == true ? f.FileNames : [];
+        return [];
     }
 
     private static async Task ExtractAsync(GuideWindow w, ShellViewModel shell, IReadOnlyList<string> paths)
@@ -188,6 +191,7 @@ public static class ExtractFlow
 
                     break;
                 case ExtractEnd.Broken:
+                case ExtractEnd.Unsupported:
                     problems.Add(Problem(name, r));
                     return (true, folder);
                 default:
@@ -219,7 +223,12 @@ public static class ExtractFlow
     }
 
     private static string Problem(string name, ExtractResult r) =>
-        r.End == ExtractEnd.Broken ? Loc.F("ex.broken", name) : Loc.F("ex.cantOpen", name, r.Error ?? "");
+        r.End switch
+    {
+        ExtractEnd.Broken => Loc.F("ex.broken", name),
+        ExtractEnd.Unsupported => Loc.F("ex.unsupported", name),
+        _ => Loc.F("ex.cantOpen", name, r.Error ?? ""),
+    };
 
     /// <summary>무엇이 들었는지, 조심할 것이 있는지 (화면 자동 점검도 같은 것을 쓴다).</summary>
     internal static void Describe(GuideWindow w, ArchiveInfo info)

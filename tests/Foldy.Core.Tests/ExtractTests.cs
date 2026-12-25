@@ -299,7 +299,13 @@ public sealed class ExtractTests : IDisposable
     [InlineData("a.7z.012", true, "a")]
     [InlineData("소스.tar.gz", true, "소스")]
     [InlineData("a.tgz", true, "a")]
-    [InlineData("a.rar", false, null)]
+    [InlineData("a.rar", true, "a")]
+    [InlineData("a.part2.rar", true, "a")]
+    [InlineData("a.r00", true, "a")]
+    [InlineData("a.ALZ", true, "a")]
+    [InlineData("a.a01", true, "a")]
+    [InlineData("a.vol3.egg", true, "a")]
+    [InlineData(".part1.rar", false, null)]
     [InlineData("a.001", false, null)]
     [InlineData("a.docx", false, null)]
     [InlineData(".zip", false, null)]
@@ -311,6 +317,75 @@ public sealed class ExtractTests : IDisposable
             Extractor.NameOf(name).Should().Be(folder);
         }
     }
+
+    [Theory]
+    [InlineData("a.part2.rar", "a.part1.rar")]
+    [InlineData("a.part012.rar", "a.part001.rar")]
+    [InlineData("a.r05", "a.rar")]
+    [InlineData("a.a00", "a.alz")]
+    [InlineData("a.vol2.egg", "a.vol1.egg")]
+    public void Later_parts_lead_to_the_first(string later, string first)
+    {
+        Extractor.IsLaterPart(later).Should().BeTrue();
+        Extractor.FirstPart(later).Should().Be(first);
+        Extractor.IsLaterPart(first).Should().BeFalse();
+        Extractor.FirstPart(first).Should().Be(first);
+    }
+
+    /// <summary>rar, alz, egg (사용자 2026-12-25 "Rar alz egg 압축 세개 파일 압축 풀게 해줄 수 없어?"). 도우미 자체의 시험은 engine/foldy-unpack/tests.</summary>
+    [Theory]
+    [InlineData("rar4.rar", null)]
+    [InlineData("rar5.rar", null)]
+    [InlineData("rar5-password.rar", "암호 1234")]
+    [InlineData("rar5-solid-names.rar", "암호 1234")]
+    [InlineData("plain.alz", null)]
+    [InlineData("password.alz", "암호 1234")]
+    [InlineData("deflate.egg", null)]
+    [InlineData("aes.egg", "암호 1234")]
+    public void Rar_alz_and_egg_open(string name, string? password)
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "out"));
+        var archive = Sample(name);
+        if (password is not null)
+        {
+            LookWithHelper(archive, null).Info!.Encrypted.Should().BeTrue();
+            (LookWithHelper(archive, "틀린 암호") is var (seen, problem) && seen is null ? problem! : UnpackWithHelper(seen!, "틀린 암호")).End.Should().Be(ExtractEnd.Password);
+            NothingLeft();
+        }
+
+        var info = LookWithHelper(archive, password).Info!;
+        info.Files.Should().Be(4);
+        info.Runnable.Should().Equal("실행.exe");
+        var r = UnpackWithHelper(info, password);
+        r.End.Should().Be(ExtractEnd.Done, r.Error);
+        r.Output.Should().Be(Path.Combine(_root, "out", "자료"));
+        File.ReadAllText(Path.Combine(r.Output!, "보고서.txt")).Should().Be("내용입니다");
+        new FileInfo(Path.Combine(r.Output!, "큰 글.txt")).Length.Should().Be(139_890);
+        Directory.GetFiles(r.Output!, "*", SearchOption.AllDirectories).Should().HaveCount(4);
+        NothingLeft();
+    }
+
+    [Fact]
+    public void Broken_rar_leaves_nothing()
+    {
+        var cut = At("in", "덜 받은 것.rar");
+        var whole = File.ReadAllBytes(Sample("rar5.rar"));
+        File.WriteAllBytes(cut, whole[..(whole.Length / 2)]);
+        var (info, problem) = LookWithHelper(cut, null);
+        (info is null ? problem! : UnpackWithHelper(info, null)).End.Should().Be(ExtractEnd.Broken);
+        Directory.CreateDirectory(Path.Combine(_root, "out"));
+        Directory.GetFileSystemEntries(Path.Combine(_root, "out")).Should().BeEmpty();
+    }
+
+    private static string Helper => Environment.GetEnvironmentVariable("FOLDY_TEST_UNPACK") ?? RepoFile(Path.Combine("engine", "target", "release", "foldy-unpack.exe"));
+
+    private static string Sample(string name) => RepoFile(Path.Combine("engine", "foldy-unpack", "tests", "samples", name));
+
+    private static (ArchiveInfo? Info, ExtractResult? Problem) LookWithHelper(string archive, string? password) =>
+        Extractor.Look(archive, password, CancellationToken.None, SevenZa, Helper);
+
+    private ExtractResult UnpackWithHelper(ArchiveInfo info, string? password) =>
+        Extractor.Run(info, At("out", "x")[..^2], password, 2, null, CancellationToken.None, SevenZa, Helper);
 
     /// <summary>인터넷에서 받은 표시가 푼 파일에도 남아야 Windows가 실행 전에 경고한다.</summary>
     [Theory]

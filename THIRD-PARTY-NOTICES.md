@@ -19,11 +19,17 @@ Foldy uses the following open-source components, each under its own license.
 
 | 구성 요소 | 라이선스 |
 | --- | --- |
-| tokio, tokio-macros, mio, bytes, rusqlite, libsqlite3-sys, generic-array, zmij | MIT |
-| serde, serde_json, postcard, rayon, crossbeam-*, thiserror, windows, windows-sys, windows-service, windows-*, sha2, digest, ed25519, signature, zeroize, hashbrown, hashlink, smallvec, socket2, itoa, getrandom, cfg-if, bitflags, either, widestring, typenum, cobs, pin-project-lite, fallible-iterator, fallible-streaming-iterator, cpufeatures, block-buffer, crypto-common, syn, quote, proc-macro2, unicode-ident | MIT OR Apache-2.0 |
-| ed25519-dalek, curve25519-dalek, subtle | BSD-3-Clause |
-| foldhash | Zlib |
-| memchr | Unlicense OR MIT |
+| tokio, tokio-macros, mio, bytes, rusqlite, libsqlite3-sys, generic-array, zmij, rarchive, unalz, unegg, libazo, lzma-rs, deflate64, simd-adler32 | MIT |
+| serde, serde_json, postcard, rayon, crossbeam-*, thiserror, windows, windows-sys, windows-service, windows-*, sha2, digest, ed25519, signature, zeroize, hashbrown, hashlink, smallvec, socket2, itoa, getrandom, cfg-if, bitflags, either, widestring, typenum, cobs, pin-project-lite, fallible-iterator, fallible-streaming-iterator, cpufeatures, block-buffer, crypto-common, syn, quote, proc-macro2, unicode-ident, aes, cipher, inout, hmac, pbkdf2, sha1, hybrid-array, ctutils, cmov, const-oid, cpubits, core_detect, crc, crc-catalog, crc32fast, flate2, bzip2, chrono, num-traits, scopeguard, simdutf8, multiversion_no_op | MIT OR Apache-2.0 |
+| ed25519-dalek, curve25519-dalek, subtle, zstd, zstd-safe, zstd-sys (Zstandard) | BSD-3-Clause |
+| encoding_rs | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+| lzma-rust2, rpassword, rtoolbox | Apache-2.0 |
+| libbz2-rs-sys | bzip2-1.0.6 |
+| adler2 | 0BSD OR MIT OR Apache-2.0 |
+| miniz_oxide | MIT OR Zlib OR Apache-2.0 |
+| ppmd-rust | CC0-1.0 OR MIT-0 |
+| foldhash, zlib-rs | Zlib |
+| memchr, byteorder | Unlicense OR MIT |
 
 ## 글꼴·도구 / Fonts and tools
 

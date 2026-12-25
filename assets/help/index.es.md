@@ -314,6 +314,8 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. También está en **Ordenar**, en el menú izquierdo, o escriba "comprimir" en Ctrl+Space. Foldy pregunta solo tres cosas, una por una.
 
+También puede pulsarlo sin seleccionar nada: aparecen botones para elegir archivos o carpetas, añadir más o usar toda la carpeta que está viendo.
+
 1. **¿Poner una contraseña?** Con ella se ocultan hasta los nombres de los archivos.
 2. **¿Dividir en varios archivos?** Elija el tamaño para correo (18 MB cada uno) o el que quiera.
 3. **¿Dónde lo guardo?** En la misma carpeta, en el escritorio o donde prefiera.
@@ -344,7 +346,8 @@ El archivo comprimido no se toca y no se sobrescribe nada. Si el nombre ya exist
 - Si lo detiene, se quita el archivo a medio hacer. No se pueden comprimir juntos elementos de unidades distintas.
 - El número de tareas en paralelo se basa en los núcleos lógicos y se mide por separado para muchos archivos pequeños y para uno grande. Se guarda solo en este PC.
 - Los archivos con contraseña los crea [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), que viene con Foldy.
-- **Qué puede extraer**: zip, 7z, tar, gz, bz2, xz, y zip o 7z divididos en partes `.001`. Ponga todas las partes en una carpeta; puede elegir cualquiera. rar, alz y egg todavía no se admiten; use otro programa para ellos.
+- **Qué puede extraer**: zip, 7z, tar, gz, bz2, xz, rar, alz y egg, también con contraseña o divididos (`.001`, `.part1.rar`, etc.). Ponga todas las partes en una carpeta; puede elegir cualquiera. Al comprimir, Foldy solo crea zip y 7z.
+- rar, alz y egg los abre un pequeño programa auxiliar basado en código abierto con licencia MIT (rarchive, unalz, unegg). Si un archivo usa un método poco común que no puede leer, Foldy se lo dice.
 - **Dónde queda**: si dentro hay una sola carpeta o archivo, se deja tal cual. Si hay varios, van a una carpeta nueva con el nombre del archivo comprimido. Si lo detiene o algo falla, se quita lo ya extraído.
 - **Extracción segura**: se bloquean los archivos que intentan salir de la carpeta elegida y no se crean enlaces. Si el archivo vino de Internet, lo extraído conserva esa marca para que Windows lo compruebe al abrirlo.
 - Los nombres de los zip antiguos se leen según el idioma de este PC.

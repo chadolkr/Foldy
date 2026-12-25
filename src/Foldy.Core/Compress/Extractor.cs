@@ -1,5 +1,6 @@
 using System.Formats.Tar;
 using System.Text;
+using System.Text.RegularExpressions;
 using Foldy.Core.FileSystem;
 using Foldy.Core.Space;
 
@@ -22,6 +23,9 @@ public enum ExtractEnd : byte
     /// <summary>망가졌거나(덜 받은 파일), 나눈 조각이 빠졌거나, 압축 파일이 아니다.</summary>
     Broken,
 
+    /// <summary>형식은 알지만 아직 풀 줄 모르는 방식이다.</summary>
+    Unsupported,
+
     Failed,
 }
 
@@ -34,21 +38,43 @@ public sealed record ArchiveInfo(string Path, bool Encrypted, int Files, long By
 public sealed record ExtractResult(ExtractEnd End, string? Output, string? Error = null);
 
 /// <summary>
-/// 압축 풀기 (사용자 2026-12-25 "압축풀기도 있어야지"). 암호가 없는 ZIP은 여러 코어로 직접 풀고(<see cref="ParallelUnzip"/>), 나머지는 함께 넣은 7-Zip으로 푼다.
+/// 압축 풀기 (사용자 2026-12-25 "압축풀기도 있어야지"). 암호가 없는 ZIP은 여러 코어로 직접 풀고(<see cref="ParallelUnzip"/>), rar·alz·egg는 <see cref="Unpacker"/>, 나머지는 함께 넣은 7-Zip으로 푼다.
 /// 늘 새 임시 폴더에 다 푼 뒤 이름을 바꾼다: 있던 파일을 덮어쓰지 않고, 그만두거나 망가진 파일이어도 반쯤 풀린 것이 남지 않는다.
 /// </summary>
-public static class Extractor
+public static partial class Extractor
 {
-    // RAR는 7za가 풀지 못한다 (RAR를 푸는 코드는 자유롭게 넣어 배포할 수 없다). 알집(alz·egg)도 마찬가지
-    private static readonly string[] Extensions = [".tar.gz", ".tar.bz2", ".tar.xz", ".zip", ".7z", ".tar", ".tgz", ".tbz2", ".txz", ".gz", ".bz2", ".xz"];
+    private static readonly string[] Extensions = [".tar.gz", ".tar.bz2", ".tar.xz", ".zip", ".7z", ".tar", ".tgz", ".tbz2", ".txz", ".gz", ".bz2", ".xz", ".rar", ".alz", ".egg"];
+
+    /// <summary>이름.part2.rar, 이름.vol2.egg.</summary>
+    [GeneratedRegex(@"\.(?:part(?<n>\d{1,5})\.rar|vol(?<n>\d{1,5})\.egg)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NamedPart();
+
+    /// <summary>옛 방식: 이름.rar, .r00, .r01 … / 이름.alz, .a00, .a01 …</summary>
+    [GeneratedRegex(@"\.(?<k>[ra])\d\d$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OldPart();
 
     public static bool IsArchive(string path) => Suffix(path) is not null;
 
     /// <summary>나눈 압축의 둘째 조각부터 (첫 조각을 열어야 한다고 알린다).</summary>
-    public static bool IsLaterPart(string path) => PartNumber(path) is > 1 && FirstPart(path) is { } f && IsArchive(f);
+    public static bool IsLaterPart(string path) => !string.Equals(FirstPart(path), path, StringComparison.OrdinalIgnoreCase) && IsArchive(path);
 
     /// <summary>나눈 압축이면 첫 조각의 위치, 아니면 그대로.</summary>
-    public static string FirstPart(string path) => PartNumber(path) is null ? path : path[..^3] + "001";
+    public static string FirstPart(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        if (NamedPart().Match(path) is { Success: true } m)
+        {
+            var n = m.Groups["n"];
+            return path[..n.Index] + "1".PadLeft(n.Length, '0') + path[(n.Index + n.Length)..];
+        }
+
+        if (OldPart().Match(path) is { Success: true } o)
+        {
+            return path[..o.Index] + (o.Groups["k"].Value is "r" or "R" ? ".rar" : ".alz");
+        }
+
+        return PartNumber(path) is null ? path : path[..^3] + "001";
+    }
 
     /// <summary>압축을 푼 폴더 이름: 형식과 조각 번호를 뗀 이름.</summary>
     public static string NameOf(string path)
@@ -67,17 +93,27 @@ public static class Extractor
     private static string? Suffix(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+        if ((NamedPart().Match(path) is { Success: true } m ? m : OldPart().Match(path)) is { Success: true } p)
+        {
+            return Path.GetFileName(path).Length > p.Length ? p.Value : null;
+        }
+
         var part = PartNumber(path) is not null ? path[^4..] : "";
         var body = path[..^part.Length];
         return Extensions.FirstOrDefault(e => body.EndsWith(e, StringComparison.OrdinalIgnoreCase)) is { } x && Path.GetFileName(body).Length > x.Length ? x + part : null;
     }
 
     /// <summary>무엇이 들었는지 본다. 열 수 없으면 null과 그 까닭.</summary>
-    public static (ArchiveInfo? Info, ExtractResult? Problem) Look(string archive, string? password, CancellationToken ct, string? sevenZip = null)
+    public static (ArchiveInfo? Info, ExtractResult? Problem) Look(string archive, string? password, CancellationToken ct, string? sevenZip = null, string? unpacker = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(archive);
         try
         {
+            if (NeedsUnpacker(archive))
+            {
+                return (Unpacker.List(unpacker ?? Unpacker.DefaultPath, archive, password, ct), null);
+            }
+
             if (password is null && ParallelUnzip.TryLook(archive) is { } zip)
             {
                 return (zip, null);
@@ -104,7 +140,7 @@ public static class Extractor
     /// <paramref name="folder"/> 안에 푼다. 맨 위에 폴더나 파일이 하나뿐이면 그것만, 여럿이면 압축 파일 이름의 새 폴더에 담는다.
     /// 같은 이름이 있으면 " (2)"를 붙인다.
     /// </summary>
-    public static ExtractResult Run(ArchiveInfo info, string folder, string? password, int threads, Action<CompressProgress>? progress, CancellationToken ct, string? sevenZip = null)
+    public static ExtractResult Run(ArchiveInfo info, string folder, string? password, int threads, Action<CompressProgress>? progress, CancellationToken ct, string? sevenZip = null, string? unpacker = null)
     {
         ArgumentNullException.ThrowIfNull(info);
         ArgumentException.ThrowIfNullOrEmpty(folder);
@@ -117,6 +153,11 @@ public static class Extractor
             if (Suffix(info.Path) == ".tar")
             {
                 Untar(info.Path, temp, zone, progress, ct);
+            }
+            else if (NeedsUnpacker(info.Path))
+            {
+                Unpacker.Extract(unpacker ?? Unpacker.DefaultPath, info.Path, temp, info.Encrypted ? password : null, threads, progress, ct);
+                Finish(temp, zone, threads, ct);
             }
             else if (info.Encrypted || !ParallelUnzip.TryExtract(info.Path, temp, zone, threads, progress, ct))
             {
@@ -148,6 +189,9 @@ public static class Extractor
             CleanUp(temp);
         }
     }
+
+    /// <summary>7-Zip(7za)이 풀지 못하는 형식.</summary>
+    private static bool NeedsUnpacker(string path) => Path.GetExtension(FirstPart(path)).ToUpperInvariant() is ".RAR" or ".ALZ" or ".EGG";
 
     private static bool IsTarball(string path) => Suffix(path) is { } s && (s.StartsWith(".tar.", StringComparison.Ordinal) || s.StartsWith(".t", StringComparison.Ordinal));
 
