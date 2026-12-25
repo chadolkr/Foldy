@@ -7,8 +7,11 @@
     <!-- 크래시 릴레이 주소. 비우면 크래시 리포트는 로컬에만 저장되고 전송하지 않는다.
          배포 후 tools/crash-relay의 workers.dev 주소(…/v1/crash)를 넣는다. -->
     <FoldyCrashRelayUrl Condition="'$(FoldyCrashRelayUrl)' == ''">https://foldy-crash-relay.foldy-crash-relay.workers.dev/v1/crash</FoldyCrashRelayUrl>
+    <!-- 인터넷이 안 되는 PC에서 의견을 보낼 메일 주소. 모두에게 보이므로 개인 메일은 넣지 않는다. 비우면 메일 안내가 없다. -->
+    <FoldyContactEmail Condition="'$(FoldyContactEmail)' == ''"></FoldyContactEmail>
   </PropertyGroup>
   <ItemGroup>
+    <AssemblyMetadata Include="FoldyContactEmail" Value="$(FoldyContactEmail)" />
     <AssemblyMetadata Include="FoldyCrashRelayUrl" Value="$(FoldyCrashRelayUrl)" />
     <AssemblyMetadata Include="FoldyRepositoryUrl" Value="$(RepositoryUrl)" />
     <InternalsVisibleTo Include="Foldy.Reporting.Tests" />

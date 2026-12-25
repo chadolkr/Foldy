@@ -1,0 +1,103 @@
+using System.Net;
+using System.Text;
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
+using FlaUI.Core.Tools;
+
+namespace Foldy.UiTests;
+
+/// <summary>
+/// 의견 보내기 (사용자 2026-12-25): ? 단추에서 열어 적고 보내면 받았다고 나오고, 반영되면 한 줄로 알린다.
+/// 진짜 서버로는 보내지 않는다: 이 PC 안의 가짜 서버(FOLDY_TEST_IDEAS_URL)를 쓴다.
+/// </summary>
+[Collection("ui")]
+public sealed class IdeaTests
+{
+    [Fact]
+    public void An_idea_is_sent_from_the_help_menu()
+    {
+        using var relay = new FakeRelay("reviewing");
+        using var app = FoldyApp.Start(env: relay.Env);
+        app.Find("도움말").AsButton().Invoke();
+        Retry.WhileNull(
+            () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("의견 보내기…").And(app.By.ByControlType(ControlType.MenuItem))),
+            TimeSpan.FromSeconds(10), ignoreException: true).Result!.AsMenuItem().Invoke();
+
+        var win = app.FindWindow("의견 보내기");
+        var send = app.Find("보내기", win).AsButton();
+        send.IsEnabled.Should().BeFalse("빈 글은 보낼 수 없다");
+        ById(app, win, "IdeaInput").AsTextBox().Text = "사진을 날짜별로 보고 싶어요";
+        send.Invoke();
+        Retry.WhileFalse(() => ById(app, win, "IdeaResult").Name.StartsWith('✓'), TimeSpan.FromSeconds(15), ignoreException: true)
+            .Result.Should().BeTrue("받았다고 나와야 한다");
+        app.Find("👀 검토 중이에요", win);
+        relay.Sent.Should().Contain("사진을 날짜별로 보고 싶어요").And.NotContain(Environment.UserName);
+        win.Close();
+    }
+
+    [Fact]
+    public void An_added_idea_is_announced_once()
+    {
+        const string id = "0123456789abcdef0123456789abcdef";
+        using var relay = new FakeRelay("done");
+        using var app = FoldyApp.Start(env: relay.Env, prepare: a => File.WriteAllText(Path.Combine(a.DataDir, "ideas.json"),
+            $$"""{"ideas":[{"id":"{{id}}","kind":"new","text":"날짜별 보기","appVersion":"1.0.0","language":"ko","writtenAt":"2026-12-01T00:00:00+00:00","state":"reviewing"}]}"""));
+        app.Find("🎉 보내 주신 의견이 반영됐어요: “날짜별 보기”", seconds: 30);
+        app.Find("보러 가기").AsButton().Invoke();
+        app.Find("✓ 반영됐어요", app.FindWindow("의견 보내기"));
+        File.ReadAllText(Path.Combine(app.DataDir, "ideas.json")).Should().Contain("\"announced\":true");
+        app.FindWindow("의견 보내기").Close();
+    }
+
+    private static AutomationElement ById(FoldyApp app, AutomationElement root, string id) =>
+        Retry.WhileNull(() => root.FindFirstDescendant(app.By.ByAutomationId(id)), TimeSpan.FromSeconds(10), ignoreException: true).Result
+        ?? throw new InvalidOperationException($"'{id}'을(를) 찾지 못함");
+
+    private sealed class FakeRelay : IDisposable
+    {
+        private readonly HttpListener _http = new();
+        private readonly string _url;
+
+        public FakeRelay(string state)
+        {
+            using (var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0))
+            {
+                probe.Start();
+                _url = $"http://localhost:{((IPEndPoint)probe.LocalEndpoint).Port}/v1/ideas";
+            }
+
+            _http.Prefixes.Add(_url + "/");
+            _http.Start();
+            _ = Task.Run(async () =>
+            {
+                while (_http.IsListening)
+                {
+                    var c = await _http.GetContextAsync();
+                    using var r = new StreamReader(c.Request.InputStream, Encoding.UTF8);
+                    var body = await r.ReadToEndAsync();
+                    var answer = "{\"received\":true}";
+                    if (c.Request.Url!.AbsolutePath.TrimEnd('/').EndsWith("/status", StringComparison.Ordinal))
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(body);
+                        var ids = doc.RootElement.GetProperty("ids").EnumerateArray().Select(i => $"{{\"id\":\"{i.GetString()}\",\"state\":\"{state}\"}}");
+                        answer = "{\"ideas\":[" + string.Join(',', ids) + "]}";
+                    }
+                    else
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(body);
+                        Sent += doc.RootElement.GetProperty("text").GetString() + "|" + body;
+                    }
+
+                    c.Response.ContentType = "application/json";
+                    c.Response.Close(Encoding.UTF8.GetBytes(answer), willBlock: true);
+                }
+            });
+        }
+
+        public string Sent { get; private set; } = "";
+
+        public Dictionary<string, string> Env => new() { ["FOLDY_TEST_IDEAS_URL"] = _url };
+
+        public void Dispose() => _http.Close();
+    }
+}

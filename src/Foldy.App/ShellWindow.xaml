@@ -87,6 +87,8 @@
                 <MenuItem Header="{loc:T shell.help.shorts}" Click="OnShorts" />
                 <MenuItem Header="{loc:T shell.help.manual}" InputGestureText="F1" Click="OnHelp" />
                 <MenuItem Header="{loc:T shell.help.site}" Click="OnProductSite" />
+                <Separator />
+                <MenuItem Header="{loc:T idea.menu}" Click="OnIdeas" />
               </ContextMenu>
             </Button.ContextMenu>
           </Button>
@@ -121,6 +123,7 @@
               <MenuItem Header="{loc:T shell.help.site}" Click="OnProductSite" />
               <MenuItem Header="{loc:T shell.checkUpdate}" Click="OnCheckUpdate" />
               <MenuItem Header="{loc:T shell.aiConnect}" Click="OnMcp" />
+              <MenuItem Header="{loc:T idea.menu}" Click="OnIdeas" />
               <MenuItem Header="{loc:T shell.reportBug}" Click="OnReportBug" />
               <MenuItem Header="{loc:T shell.tour}" Click="OnTour" />
               <MenuItem Header="{loc:T shell.diagnostic}" Click="OnToggleDiagnostic" />

@@ -907,6 +907,29 @@ public partial class ShellWindow
             g.Close();
         });
 
+        await DocSceneAsync("ideas", async () =>
+        {
+            // 가짜 의견 셋: 검토 중·반영하기로 함·반영됨 (주소가 없는 의견함이라 아무것도 보내지 않는다)
+            var file = Path.Combine(App.DataDir, "ideas-demo.json");
+            using var box = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
+            var day = new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+            string[] ids = [.. Enumerable.Range(1, 3).Select(i => box.Add(Foldy.Reporting.IdeaKind.New, Foldy.Core.Localization.Loc.T($"demo.idea{i}"), "ko", day.AddDays(-7 * i)).Id)];
+            var json = await File.ReadAllTextAsync(file);
+            string[] states = ["\"reviewing\"", "\"planned\"", "\"done\",\"version\":\"1.33.0\""];
+            for (var i = 0; i < ids.Length; i++)
+            {
+                var at = json.IndexOf("\"waiting\"", json.IndexOf(ids[i], StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
+                json = json[..at] + states[i] + json[(at + "\"waiting\"".Length)..];
+            }
+
+            await File.WriteAllTextAsync(file, json);
+            using var shown = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
+            shown.Draft = Foldy.Core.Localization.Loc.T("demo.idea0");
+            var win = DocOpen(new IdeaWindow(shown) { Height = 800 });
+            await DocShotDialogAsync("ideas", win, 700);
+            win.Close();
+        });
+
         await DocSceneAsync("about", async () =>
         {
             var win = DocOpen(new AboutWindow());
