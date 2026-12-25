@@ -18,15 +18,14 @@ Console.WriteLine($"@@ files={N} total={total / 1048576.0:F0}MB cores={Environme
 var sw = Stopwatch.StartNew(); var s = CompressScan.Scan([src]); Console.WriteLine($"@@ scan {sw.Elapsed.TotalSeconds:F2}s files={s.Files} unreadable={s.Unreadable.Count}");
 _ = Compressor.Run(s, Path.Combine(root, "warm.zip"), null, 0, 4, null, default);
 Go("make zip", Path.Combine(root, "a.zip"), null, 4); Go("make 7z", Path.Combine(root, "b.7z"), "시험 암호 1234", 4);
-for (var round = 1; round <= 2; round++) {
-    foreach (var n in new[] { 1, 2, 4 }) Un($"unzip x{n}", "a.zip", null, n);
-    Un("un7z+password", "b.7z", "시험 암호 1234", 4);
-    var od = Path.Combine(root, "net"); sw.Restart(); ZipFile.ExtractToDirectory(Path.Combine(root, "a.zip"), od); Console.WriteLine($"@@ .NET one-core {sw.Elapsed.TotalSeconds:F2}s"); Directory.Delete(od, true);
-}
+Net(); 
+for (var round = 1; round <= 2; round++) { foreach (var n in new[] { 1, 2, 3, 4 }) Un($"unzip x{n}", "a.zip", null, n); Net(); Un("un7z zip", "a.zip", null, -4); }
+sw.Restart(); var c = new ICSharpCode.SharpZipLib.Checksum.Crc32(); for (var k = 0; k < 64; k++) c.Update(noise); Console.WriteLine($"@@ crc {512 / sw.Elapsed.TotalSeconds:F0}MB/s");
+void Net() { var od = Path.Combine(root, "net"); sw.Restart(); ZipFile.ExtractToDirectory(Path.Combine(root, "a.zip"), od); Console.WriteLine($"@@ .NET one-core {sw.Elapsed.TotalSeconds:F2}s"); Directory.Delete(od, true); }
 void Un(string name, string f, string pw, int n) {
     var o = Path.Combine(root, "out" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(o); sw.Restart();
     var (info, bad0) = Extractor.Look(Path.Combine(root, f), pw, default, sz); var look = sw.Elapsed.TotalSeconds; sw.Restart();
-    var r = Extractor.Run(info, o, pw, n, null, default, sz); var sec = sw.Elapsed.TotalSeconds;
+    if (n < 0) { info = info with { Encrypted = true }; n = -n; } var r = Extractor.Run(info, o, pw, n, null, default, sz); var sec = sw.Elapsed.TotalSeconds;
     var diff = want.Count(w => { var p = Path.Combine(o, "자료 1만 개", w.Key); return !File.Exists(p) || Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(p))) != w.Value; });
     Console.WriteLine($"@@ {name} {r.End} look {look:F2}s extract {sec:F2}s different={diff} {r.Error}"); Directory.Delete(o, true); }
 void Go(string name, string o, string pw, int n) { sw.Restart(); var r = Compressor.Run(s, o, pw, 0, n, null, default, sz); Console.WriteLine($"@@ {name} {r.End} {sw.Elapsed.TotalSeconds:F2}s {r.Packed / 1048576.0:F0}MB skipped={r.Skipped.Count} {r.Error}"); }

@@ -97,10 +97,11 @@ internal static class ParallelUnzip
         {
             var crc = new Crc32();
             var left = e.Length;
+            var time = e.LastWriteTime.UtcDateTime;
             using (var from = OpenEntry(e))
             using (var f = new FileStream(target, new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, BufferSize = 0, PreallocationSize = e.Length > Buffer ? e.Length : 0 }))
             {
-                for (int n; (n = from.Read(buffer, 0, buffer.Length)) > 0;)
+                for (int n; (n = from.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false)) > 0;) // 꽉 채워 쓴다: 쓰는 횟수가 줄어 빠르다
                 {
                     ct.ThrowIfCancellationRequested();
                     if ((left -= n) < 0)
@@ -116,6 +117,8 @@ internal static class ParallelUnzip
                         progress?.Invoke(new CompressProgress(Volatile.Read(ref files), total, e.FullName));
                     }
                 }
+
+                File.SetLastWriteTimeUtc(f.SafeFileHandle, time); // 닫은 뒤에 하면 파일을 한 번 더 열어야 해서 느리다
             }
 
             if (left != 0 || (uint)crc.Value != e.Crc32)
@@ -123,14 +126,9 @@ internal static class ParallelUnzip
                 throw new InvalidDataException(e.FullName);
             }
 
-            var time = e.LastWriteTime.UtcDateTime;
             if (zone is not null)
             {
                 DownloadMark.Write(target, zone, time);
-            }
-            else
-            {
-                File.SetLastWriteTimeUtc(target, time);
             }
         }
     }
