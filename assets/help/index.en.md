@@ -25,7 +25,7 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 5. [Free up space](#free-up-space) · folder analysis
 6. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
 7. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
-8. [Compress files](#compress-files) · password, split, email
+8. [Compress and extract](#compress-and-extract) · password, split, extract, email
 9. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
 10. [Notes and locks](#notes-and-locks) · locked notes, vault
 11. [Compare and sync two folders](#compare-and-sync-two-folders)
@@ -37,10 +37,11 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 17. [Text size and settings](#text-size-and-settings)
 18. [Keyboard shortcuts](#keyboard-shortcuts)
 19. [Updates](#updates)
-20. [Reporting problems](#reporting-problems)
-21. [Choosing free software safely](#choosing-free-software-safely)
-22. [FAQ](#faq)
-23. [Learn more](#learn-more)
+20. [Sending an idea](#sending-an-idea)
+21. [Reporting problems](#reporting-problems)
+22. [Choosing free software safely](#choosing-free-software-safely)
+23. [FAQ](#faq)
+24. [Learn more](#learn-more)
 
 ## Many tools in one Foldy
 
@@ -310,9 +311,13 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 </details>
 
-## Compress files
+## Compress and extract
 
-Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks just three things, one at a time.
+Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks one thing at a time.
+
+First, Foldy lists the files and folders where you are. What you selected is already ticked, and it works with nothing selected too. Tick the box to the left of anything else you want and press **Next**. Your ticks stay when you **Open** a folder or go to another one.
+
+![Choosing files and folders to compress with tick boxes](images/en/compress-pick.png)
 
 1. **Add a password?** With one, even the names of the files inside are hidden.
 2. **Split into several files?** Pick the email size (18 MB each) or choose your own.
@@ -324,18 +329,31 @@ The originals stay as they are. The first time, Foldy asks whether to **tune for
 
 ![The Compress window asking about a password](images/en/compress-steps.png)
 
+### Extract an archive
+
+Right-click an archive → **Extract…** and choose where to put it. If it has a password, Foldy asks for that first. It's also under **Tidy up** in the left menu, or type "extract" in Ctrl+Space.
+
+The archive stays as it is, and nothing is overwritten. If a name is already taken, (2) is added. If there are files that can run programs inside, Foldy tells you first.
+
+![The Extract window asking where to extract](images/en/extract-steps.png)
+
 <details>
 <summary>Show details</summary>
 
 ![Measuring the best number of parallel tasks](images/en/compress-tune.png)
 
 - **Without a password: `.zip`**. It opens right in Windows. Many files or one big file, the work is spread over several cores.
-- **With a password: `.7z`**. It uses strong encryption (AES-256). To open it, people need a program such as 7-Zip. If the password is forgotten, no one can open it, and Foldy doesn't save it.
-- **Split files: `.001`, `.002`…**. Put them all in one folder and open the `.001` file with a program such as 7-Zip.
+- **With a password: `.7z`**. It uses strong encryption (AES-256). To open it, people need Foldy or a program such as 7-Zip. If the password is forgotten, no one can open it, and Foldy doesn't save it.
+- **Split files: `.001`, `.002`…**. Put them all in one folder and open the `.001` file with Foldy or a program such as 7-Zip.
 - Links and online-only files are left out. If some files can't be read, Foldy tells you which.
 - If you stop, the unfinished archive is removed. Items on different drives can't be compressed together.
 - The number of parallel tasks is based on your logical cores and measured separately for many small files and for one big file. It's saved on this PC only.
 - Archives with a password are made by [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), which comes with Foldy.
+- **What it can extract**: zip, 7z, tar, gz, bz2, xz, rar, alz and egg, including password-protected and split ones (`.001`, `.part1.rar` and so on). Keep all parts in one folder; you can pick any of them. When compressing, Foldy makes only zip and 7z.
+- rar, alz and egg are opened by a small helper program built on open-source MIT-licensed code (rarchive, unalz, unegg). If an archive uses a rare method it can't read, Foldy tells you.
+- **Where things go**: a single folder or file is placed as it is. Several items go into a new folder named after the archive. If you stop or something goes wrong, the files extracted so far are removed.
+- **Safe extracting**: files that try to leave the folder you chose are blocked, and links aren't created. If the archive came from the internet, the extracted files keep that mark, so Windows checks them when you open them.
+- File names in older zips are read using this PC's language.
 
 </details>
 
@@ -598,6 +616,32 @@ Foldy gets new versions by itself. When one is ready, a "New version available" 
 
 </details>
 
+## Sending an idea
+
+Is something inconvenient, or is a feature missing? Click **Make this for me** at the bottom of the left menu, write it down and press **Send**. No sign-up and no email address needed.
+
+![The Make this for me button at the bottom of the left menu](images/en/ideas-button.png)
+
+The developer reads every idea and decides. Not everything can be added, but you can see what happened to yours under **Your ideas** in the same window.
+
+![The idea box, with the status of three sent ideas below it](images/en/ideas.png)
+
+<details>
+<summary>Show details</summary>
+
+- **Status**: Under review → Planned → Added. If it can't be done, it says "Not this time". If the developer left a reply, you see it too.
+- **Foldy tells you when it's added.** Once you're using the version that has your idea, one line at the top of the window lets you know, once.
+- **No connection?** The window shows an email address instead. You can still write and press **Send**: the idea is kept on this PC and sent by itself when you're connected.
+- **PC that is never online?** Write your idea and press **Send from phone**. Point your phone's camera at the QR code and an email opens with the address ([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)) and your text filled in. If the text is long, only the address is filled in. The status of emailed ideas isn't shown in the app.
+
+  ![The QR code that opens an email on your phone](images/en/ideas-phone.png)
+
+- **What is sent**: your text, the type of idea, the Foldy version and the display language. Your name and files are not sent. Ideas aren't published, but please don't write anything secret.
+- **You can see the status only on the PC you sent it from.**
+- If something is broken or shows an error, use [Reporting problems](#reporting-problems) instead. It includes logs that help find the cause.
+
+</details>
+
 ## Reporting problems
 
 If something looks wrong, click **Report a problem** at the bottom of the left menu. A GitHub page opens with the app and Windows versions and recent logs filled in.
@@ -647,7 +691,7 @@ Getting ready to find isn't finished yet, or it's turned off. Look at the status
 <details>
 <summary>Is it really free? Does it work without internet?</summary>
 
-Yes. No ads, no paid features. Everything works offline. The internet is used only for update checks, problem reports you agreed to, and SFTP·Git connections you make yourself.
+Yes. No ads, no paid features. Everything works offline. The internet is used only for update checks, problem reports you agreed to, ideas you send, and SFTP·Git connections you make yourself.
 
 </details>
 
@@ -691,5 +735,6 @@ Turn off Settings → General → "Show motion effects".
 - **Technical notes**: how Foldy is built (architecture diagram) and the hidden tricks that make it fast and never freeze → [docs/TECHNICAL.en.md](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md)
 - **Website**: https://chadolkr.github.io/Foldy/en/
 - **Source code and issues**: https://github.com/chadolkr/Foldy
+- **Contact**: [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)
 - **Privacy**: no ads, no analytics, no tracking. Your files stay on your PC.
 - **License**: GPL-3.0-or-later. Anyone can use, change and share it for free.

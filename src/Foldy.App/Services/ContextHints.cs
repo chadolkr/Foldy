@@ -73,6 +73,8 @@ public static class ContextHints
         };
     }
 
+    public static bool IsDismissed(string key) => Dismissed.Contains(key);
+
     public static void Dismiss(string key)
     {
         if (Dismissed.Add(key))

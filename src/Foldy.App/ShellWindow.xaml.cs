@@ -654,6 +654,7 @@ public partial class ShellWindow : Window, IPaneHost
         var (available, reason) = await Task.Run(() => (NativeCopyEngine.IsAvailable, NativeCopyEngine.UnavailableReason));
         CopyEngineText.Text = available ? Foldy.Core.Localization.Loc.T("sw.copyRust") : Foldy.Core.Localization.Loc.T("sw.copyBasic");
         CopyEngineText.ToolTip = available ? Foldy.Core.Localization.Loc.T("sw.copyRustTip") : reason;
+        StartIdeas();
         await ConnectIndexerAsync();
     }
 
@@ -1720,6 +1721,7 @@ public partial class ShellWindow : Window, IPaneHost
             }
         });
         Add("file.compress", Foldy.Core.Localization.Loc.T("sw.c.compress"), () => Compress(ShellViewModel.SelectedPaths(Shell.ActivePane)));
+        Add("file.extract", Foldy.Core.Localization.Loc.T("sw.c.extract"), () => Extract(ShellViewModel.SelectedPaths(Shell.ActivePane)));
         Add("protect.backup", Foldy.Core.Localization.Loc.T("sw.c.backup"), () => _ = BackupFlow.RunAsync(this, Shell));
         Add("protect.ransom", Foldy.Core.Localization.Loc.T("sw.c.ransom"), () => _ = RansomCheckFlow.RunAsync(this, Shell));
         Add("file.versions", Foldy.Core.Localization.Loc.T("sw.c.versions"), () =>
@@ -1772,6 +1774,7 @@ public partial class ShellWindow : Window, IPaneHost
         Add("app.tour", Foldy.Core.Localization.Loc.T("sw.c.tour"), () => _ = FirstRunTour.RunAsync(this));
         Add("app.site", Foldy.Core.Localization.Loc.T("sw.c.site"), () => StartShell(Foldy.Core.Localization.ProductSite.Current));
         Add("app.settings", Foldy.Core.Localization.Loc.T("sw.c.settings"), ShowSettings, Key.OemComma, ModifierKeys.Control, inText: true);
+        Add("app.ideas", Foldy.Core.Localization.Loc.T("idea.command"), ShowIdeas);
         Add("app.reportBug", Foldy.Core.Localization.Loc.T("sw.c.bug"), App.OpenBugReport);
         Add("app.emptyRecycleBin", Foldy.Core.Localization.Loc.T("sw.c.emptyBin"), () => OnEmptyRecycleBin(this, new RoutedEventArgs()));
         Add("app.diagnostic", Foldy.Core.Localization.Loc.T("sw.c.diag"), ToggleDiagnostic);
@@ -3756,6 +3759,8 @@ public partial class ShellWindow : Window, IPaneHost
 
     public void LockFile(string file) => _ = SecureFlows.LockFileAsync(this, file, Shell);
 
+    public void Extract(IReadOnlyList<string> paths) => _ = ExtractFlow.RunAsync(this, Shell, paths, LocalHere());
+
     public void Compress(IReadOnlyList<string> paths) => _ = CompressFlow.RunAsync(this, Shell, paths, LocalHere());
 
     public void PutInVault(string folder) => _ = SecureFlows.PutInVaultAsync(this, folder, Shell);
@@ -3966,6 +3971,9 @@ public partial class ShellWindow : Window, IPaneHost
             case "tidy":
                 TidyFolder(_cleanupFinding.Target);
                 break;
+            case "ideas":
+                ShowIdeas();
+                break;
             case { } t when t.StartsWith("cmd:", StringComparison.Ordinal):
                 RunCommand(t[4..]);
                 break;
@@ -4063,6 +4071,10 @@ public partial class ShellWindow : Window, IPaneHost
 
     /// <summary>소개 페이지를 앱 언어로 연다 (사용자 요청 2026-11-25).</summary>
     private void OnProductSite(object sender, RoutedEventArgs e) => StartShell(Foldy.Core.Localization.ProductSite.Current);
+
+    private void OnIdeas(object sender, RoutedEventArgs e) => ShowIdeas();
+
+    private void ShowIdeas() => IdeaWindow.Open(this);
 
     private void OnReportBug(object sender, RoutedEventArgs e) => App.OpenBugReport();
 

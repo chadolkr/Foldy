@@ -1,0 +1,51 @@
+<UserControl x:Class="Foldy.App.PickList"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:Foldy.UI.Localization;assembly=Foldy.UI">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+      <Button x:Name="UpButton" DockPanel.Dock="Left" Content="{loc:T cz.pick.up}" Padding="10,3" Click="OnUp" />
+      <Button DockPanel.Dock="Right" Content="{loc:T cz.pick.other}" Padding="10,3" Click="OnOther" />
+      <TextBlock x:Name="Here" Margin="10,0" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+    <TextBlock DockPanel.Dock="Top" Margin="2,0,0,4"><Hyperlink Click="OnToggleAll"><Run Text="{loc:T guide.toggleAll}" /></Hyperlink></TextBlock>
+    <TextBlock x:Name="Summary" DockPanel.Dock="Bottom" Margin="2,6,0,0" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="72" TextTrimming="CharacterEllipsis"
+               AutomationProperties.AutomationId="PickListSummary" AutomationProperties.LiveSetting="Polite" />
+    <Grid Height="250">
+      <!-- 파일이 아주 많은 폴더도 바로 뜨게 보이는 줄만 만든다 -->
+      <ListBox x:Name="Rows" Background="Transparent" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Focusable="False" KeyboardNavigation.TabNavigation="Continue"
+               HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="OnRowDoubleClick"
+               VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                  <Border Background="Transparent" Padding="8,1"><ContentPresenter /></Border>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <DockPanel MinHeight="34">
+              <Button x:Name="OpenButton" DockPanel.Dock="Right" Content="{loc:T cz.pick.open}" AutomationProperties.Name="{Binding OpenName}" Padding="10,1" Margin="6,2,0,2" VerticalAlignment="Center" Click="OnOpenRow" />
+              <TextBlock x:Name="Size" DockPanel.Dock="Right" Text="{Binding Size}" Margin="8,0,2,0" FontSize="14" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+              <CheckBox IsChecked="{Binding IsPicked}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}" VerticalAlignment="Center" HorizontalAlignment="Stretch" ToolTip="{Binding Name}">
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+              </CheckBox>
+            </DockPanel>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding IsFolder}" Value="False">
+                <Setter TargetName="OpenButton" Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock x:Name="Notice" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}" />
+    </Grid>
+  </DockPanel>
+</UserControl>

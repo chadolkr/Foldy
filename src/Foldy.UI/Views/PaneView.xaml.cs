@@ -1359,6 +1359,11 @@ public partial class PaneView : UserControl
 
         if (e.Index >= 0 && paths.Length > 0 && !paths.Any(Foldy.Presentation.Navigation.PathUtil.IsSftp))
         {
+            if (paths.All(Foldy.Core.Compress.Extractor.IsArchive))
+            {
+                extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.extract"), () => host.Extract(paths)));
+            }
+
             extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.compress"), () => host.Compress(paths)));
         }
 

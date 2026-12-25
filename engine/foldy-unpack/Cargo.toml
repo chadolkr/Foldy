@@ -1,0 +1,28 @@
+[package]
+name = "foldy-unpack"
+description = "Foldy 압축 풀기 도우미 - 7-Zip으로 풀 수 없는 rar, alz, egg"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[lib]
+name = "foldy_unpack"
+path = "src/lib.rs"
+
+[[bin]]
+name = "foldy-unpack"
+path = "src/main.rs"
+
+# 셋 다 MIT이고 Rust로만 쓴 것. UnRAR 소스는 GPL과 함께 쓸 수 없어 넣지 않는다 (docs/DECISIONS.md 2026-12-25).
+# 판을 못 박는다: 새 판은 시험(tests/samples.rs)을 통과한 뒤에 올린다.
+[dependencies]
+rarchive = "=0.1.2"
+unalz = "=0.3.0"
+unegg = "=0.3.0"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+encoding_rs = "0.8"
+
+[lints]
+workspace = true

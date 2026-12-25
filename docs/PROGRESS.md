@@ -2,7 +2,9 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
+- 2026-12-25 (1.33.0 준비): 압축 풀기(Core/Compress/Extractor·ParallelUnzip, App/Services/ExtractFlow, rar·alz·egg는 engine/foldy-unpack), 압축할 것을 체크 상자로 고르기(App/PickList). DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.32.0 준비): 공무원 업무 자료 틀(public-service, 내장 21가지), 도우미 질문에 "공공기관 업무예요". 번역 build/i18n/templates_tr6.py. DECISIONS.md 같은 날짜 항목.
+- 2026-12-25 (1.33.0 준비): 의견 보내기(`IdeaWindow`, `IdeaBox`, `ShellWindow.Ideas.cs`), 서버 `/v1/ideas`·`/v1/ideas/status`(tools/crash-relay/src/ideas.ts). 검토 방법은 docs/ideas.md. 서버를 먼저 배포한 뒤 앱을 낸다. 연락 메일은 foldyfilemanager@gmail.com(`FoldyContactEmail`).
 - 2026-12-24 (1.31.1 준비): 자동 오류 신고 정리(#11·#12·#68·#69·#101·#120·#173). `DriveOpenErrors`, `QuietWriter`, `DriveWorkQueue`의 멈춘 작업. DECISIONS.md 같은 날짜 항목.
 - 2026-12-24 (1.31.0 준비): 유튜브 영상 만들기 틀(youtube-video, 내장 20가지), `ReuseRoot`, 비워 둘 수 있는 변수(`TemplateVariables.WithoutEmpty`), 편집 원본 보호(`OrganizeScanner.KeepTogetherMarker`·`IsCodeProject`). 번역 build/i18n/templates_tr5.py. DECISIONS.md 같은 날짜 항목.
 - 2026-11-28 (1.19.0 준비): "나만 설치" MSI(`FoldyUser.wxs`, `UserMsiInstall`, 릴리스 `Foldy-Setup-user.msi`), 모으기 진행률(`CrawlStatus.Permille`, `sw.drv.pct`). 남은 것: 소개 페이지 storeNote가 1.15.0 전 내용(Store 판에 없는 기능 목록)이라 고쳐야 함.

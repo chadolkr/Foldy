@@ -12,7 +12,7 @@ export type PrivacyCopy = {
   sections: PrivacySection[];
 };
 
-export const privacyUpdated = '2026-11-22';
+export const privacyUpdated = '2026-12-25';
 
 const ko: PrivacyCopy = {
   title: 'Foldy 개인정보 처리방침',
@@ -32,6 +32,10 @@ const ko: PrivacyCopy = {
         {
           t: '오류 보고 (기본으로 꺼짐)',
           d: 'Foldy가 갑자기 멈추면, 다음에 켤 때 보낼지 먼저 물어봐요. 허락할 때만 앱 버전, Windows 버전, 오류 종류, 오류가 난 코드 위치를 보내요. 보내기 전에 파일 경로, 사용자 이름, 컴퓨터 이름, 메일 주소, 서버 주소를 지워요. 보고는 Foldy 오류 중계 서버(Cloudflare)를 거쳐 GitHub의 공개 이슈로 올라가요. 중계 서버는 너무 많은 요청을 막는 데에만 IP 주소를 쓰고, 이슈에는 남기지 않아요. 설정 → 오류 보고에서 끌 수 있어요.',
+        },
+        {
+          t: '맹글어줘 (의견 보내기)',
+          d: '사용자가 글을 적고 [보내기]를 누를 때만, 적은 글과 의견 종류, 앱 버전, 화면 언어를 보내요. 이름, 메일 주소, 파일 정보는 보내지 않아요. 의견은 Foldy 중계 서버(Cloudflare)를 거쳐 개발자만 보는 GitHub의 비공개 저장소에 쌓여요. 인터넷이 안 되면 이 컴퓨터에 두었다가 연결되면 보내요. 보낸 의견이 있으면 처리 상태를 알기 위해 그 의견의 임의 번호만 하루 두 번쯤 서버에 물어요. 중계 서버는 너무 많은 요청을 막는 데에만 IP 주소를 쓰고, 의견과 함께 남기지 않아요.',
         },
         {
           t: '버그 신고 버튼',
@@ -54,7 +58,7 @@ const ko: PrivacyCopy = {
     {
       h: '이 컴퓨터에만 두는 것',
       p: [
-        '설정, 기록(로그), 파일 목록 색인, 아직 보내지 않은 오류 보고는 이 컴퓨터의 사용자 폴더(%LOCALAPPDATA%\\Foldy)에만 둬요. Microsoft Store 판은 Windows가 Foldy 전용 폴더로 따로 관리해요.',
+        '설정, 기록(로그), 파일 목록 색인, 쓴 의견, 아직 보내지 않은 오류 보고는 이 컴퓨터의 사용자 폴더(%LOCALAPPDATA%\\Foldy)에만 둬요. Microsoft Store 판은 Windows가 Foldy 전용 폴더로 따로 관리해요.',
       ],
     },
     {
@@ -71,7 +75,7 @@ const ko: PrivacyCopy = {
       h: '지우기',
       p: [
         'Microsoft Store 판은 제거하면 Windows가 Foldy의 데이터도 함께 지워요. 홈페이지 설치본은 제거한 뒤 %LOCALAPPDATA%\\Foldy 폴더를 지우면 돼요.',
-        '이미 올라간 오류 보고를 지우고 싶으면 아래 문의처로 알려 주세요.',
+        '이미 보낸 의견이나 오류 보고를 지우고 싶으면 아래 문의처로 알려 주세요.',
       ],
     },
     {
@@ -80,7 +84,7 @@ const ko: PrivacyCopy = {
     },
     {
       h: '문의',
-      p: ['GitHub 이슈로 알려 주세요: https://github.com/chadolkr/Foldy/issues'],
+      p: ['메일: foldyfilemanager@gmail.com', 'GitHub 이슈: https://github.com/chadolkr/Foldy/issues'],
     },
   ],
 };
@@ -105,6 +109,10 @@ const en: PrivacyCopy = {
           d: 'If Foldy crashes, it asks the next time it starts whether to send a report. Only if you agree, it sends the app version, Windows version, error type and the code location of the error. Before sending, it removes file paths, user names, computer names, e-mail addresses and server addresses. Reports go through the Foldy crash relay (Cloudflare) to a public GitHub issue. The relay uses your IP address only to block too many requests and does not put it in the issue. Turn it off in Settings → Crash reports.',
         },
         {
+          t: 'Make this for me (sending an idea)',
+          d: 'Only when you write something and press Send, Foldy sends your text, the type of idea, the app version and the display language. It does not send your name, e-mail address or anything about your files. Ideas go through the Foldy relay server (Cloudflare) to a private GitHub repository that only the developer can see. Without a connection, the idea stays on this computer and is sent once you are online. If you have sent ideas, Foldy asks the server about twice a day what happened to them, using only their random numbers. The relay uses your IP address only to block too many requests and does not store it with the idea.',
+        },
+        {
           t: 'Report a bug button',
           d: 'Opens a new GitHub issue page in your browser, pre-filled with the app version, Windows version and recent log lines (with paths and names removed). Nothing is posted unless you read it and submit it yourself. GitHub’s privacy policy applies there.',
         },
@@ -125,7 +133,7 @@ const en: PrivacyCopy = {
     {
       h: 'What stays on this computer',
       p: [
-        'Settings, logs, the file index and crash reports not yet sent are kept only in your user folder on this computer (%LOCALAPPDATA%\\Foldy). In the Microsoft Store edition, Windows keeps them in a folder that belongs to Foldy.',
+        'Settings, logs, the file index, ideas you wrote and crash reports not yet sent are kept only in your user folder on this computer (%LOCALAPPDATA%\\Foldy). In the Microsoft Store edition, Windows keeps them in a folder that belongs to Foldy.',
       ],
     },
     {
@@ -142,7 +150,7 @@ const en: PrivacyCopy = {
       h: 'Deleting your data',
       p: [
         'When you uninstall the Microsoft Store edition, Windows removes Foldy’s data too. For the website installer, uninstall it and then delete the %LOCALAPPDATA%\\Foldy folder.',
-        'If you want a crash report that was already posted removed, contact us below.',
+        'If you want an idea or crash report you already sent removed, contact us below.',
       ],
     },
     {
@@ -151,7 +159,7 @@ const en: PrivacyCopy = {
     },
     {
       h: 'Contact',
-      p: ['Open an issue on GitHub: https://github.com/chadolkr/Foldy/issues'],
+      p: ['Email: foldyfilemanager@gmail.com', 'GitHub issues: https://github.com/chadolkr/Foldy/issues'],
     },
   ],
 };
@@ -174,6 +182,10 @@ const es: PrivacyCopy = {
         {
           t: 'Informes de errores (desactivados por defecto)',
           d: 'Si Foldy se cierra por un error, la próxima vez que lo abras te pregunta si quieres enviar un informe. Solo si aceptas, envía la versión de la app, la versión de Windows, el tipo de error y el lugar del código donde ocurrió. Antes de enviarlo borra rutas de archivos, nombres de usuario, nombres de equipo, correos y direcciones de servidores. El informe pasa por el relé de errores de Foldy (Cloudflare) y se publica como una incidencia pública en GitHub. El relé usa tu dirección IP solo para frenar demasiadas peticiones y no la incluye en la incidencia. Se desactiva en Configuración → Informes de errores.',
+        },
+        {
+          t: 'Hazme esto (enviar una idea)',
+          d: 'Solo cuando escribes algo y pulsas Enviar, Foldy envía tu texto, el tipo de idea, la versión de la aplicación y el idioma de la pantalla. No envía tu nombre, tu correo ni nada sobre tus archivos. Las ideas pasan por el servidor intermedio de Foldy (Cloudflare) a un repositorio privado de GitHub que solo ve el desarrollador. Sin conexión, la idea se queda en este equipo y se envía cuando haya internet. Si has enviado ideas, Foldy pregunta al servidor unas dos veces al día qué pasó con ellas, usando solo sus números aleatorios. El servidor usa tu dirección IP solo para frenar el exceso de peticiones y no la guarda con la idea.',
         },
         {
           t: 'Botón Informar de un error',
@@ -222,7 +234,7 @@ const es: PrivacyCopy = {
     },
     {
       h: 'Contacto',
-      p: ['Abre una incidencia en GitHub: https://github.com/chadolkr/Foldy/issues'],
+      p: ['Correo: foldyfilemanager@gmail.com', 'Incidencias en GitHub: https://github.com/chadolkr/Foldy/issues'],
     },
   ],
 };
@@ -245,6 +257,10 @@ const ja: PrivacyCopy = {
         {
           t: 'エラー報告 (初期状態はオフ)',
           d: 'Foldy が突然止まった場合、次に起動したときに送るかどうかを先に確認します。許可したときだけ、アプリのバージョン、Windows のバージョン、エラーの種類、エラーが起きたコードの場所を送ります。送る前に、ファイルのパス、ユーザー名、コンピューター名、メール アドレス、サーバー アドレスを消します。報告は Foldy のエラー中継サーバー (Cloudflare) を通って GitHub の公開 Issue になります。中継サーバーは多すぎるリクエストを防ぐためだけに IP アドレスを使い、Issue には残しません。設定 → エラー報告 でオフにできます。',
+        },
+        {
+          t: 'これ作って (ご意見を送る)',
+          d: '文章を書いて [送る] を押したときだけ、その文章とご意見の種類、アプリのバージョン、表示言語を送ります。お名前、メールアドレス、ファイルの情報は送りません。ご意見は Foldy の中継サーバー (Cloudflare) を通り、開発者だけが見られる GitHub の非公開リポジトリに届きます。つながらないときはこのコンピューターに置き、つながったら送ります。送ったご意見があるときは、処理の状態を知るために、そのランダムな番号だけを 1 日 2 回ほどサーバーに問い合わせます。中継サーバーは IP アドレスを要求の多すぎを防ぐためだけに使い、ご意見と一緒には残しません。',
         },
         {
           t: 'バグ報告ボタン',
@@ -293,7 +309,7 @@ const ja: PrivacyCopy = {
     },
     {
       h: 'お問い合わせ',
-      p: ['GitHub の Issue でお知らせください: https://github.com/chadolkr/Foldy/issues'],
+      p: ['メール: foldyfilemanager@gmail.com', 'GitHub の Issue: https://github.com/chadolkr/Foldy/issues'],
     },
   ],
 };
@@ -316,6 +332,10 @@ const zhCN: PrivacyCopy = {
         {
           t: '错误报告（默认关闭）',
           d: '如果 Foldy 意外退出，下次启动时会先问你是否发送报告。只有你同意时，才会发送应用版本、Windows 版本、错误类型和出错的代码位置。发送前会删除文件路径、用户名、计算机名、邮箱地址和服务器地址。报告经由 Foldy 错误中转服务器（Cloudflare）发布为 GitHub 上的公开 Issue。中转服务器只用 IP 地址来阻止过多的请求，不会把它写进 Issue。可以在 设置 → 错误报告 中关闭。',
+        },
+        {
+          t: '帮我做这个（提建议）',
+          d: '只有在你写好内容并点“发送”时，才会发送你写的文字、建议类型、应用版本和界面语言。不会发送姓名、邮箱或文件信息。建议经由 Foldy 中转服务器（Cloudflare）进入只有开发者能看到的 GitHub 私有仓库。没有网络时会保存在这台电脑上，联网后再发送。如果你提交过建议，Foldy 每天大约两次只用建议的随机编号向服务器查询处理状态。中转服务器只为防止请求过多而使用 IP 地址，不会与建议一起保存。',
         },
         {
           t: '报告问题按钮',
@@ -364,7 +384,7 @@ const zhCN: PrivacyCopy = {
     },
     {
       h: '联系方式',
-      p: ['请在 GitHub 上提交 Issue：https://github.com/chadolkr/Foldy/issues'],
+      p: ['邮箱：foldyfilemanager@gmail.com', 'GitHub Issue：https://github.com/chadolkr/Foldy/issues'],
     },
   ],
 };

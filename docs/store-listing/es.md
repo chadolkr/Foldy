@@ -58,6 +58,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Las unidades de red lentas y las memorias USB no lo bloquean. Primero aparece la lista.
 • Equivocarse no pasa nada: los archivos sobrescritos al copiar se guardan aparte 7 días.
 • Comprimir: Foldy pregunta por la contraseña, la división y el lugar, paso a paso, y trabaja a la mejor velocidad para tu PC.
+• Extraer: abre archivos zip, 7z, rar, alz, egg y tar, también con contraseña o divididos.
 • Notas con contraseña y cajas fuertes que bloquean varios archivos juntos.
 • Unos niños juegan al baloncesto mientras se copian tus archivos. Se puede desactivar en Configuración.
 
@@ -85,10 +86,17 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 🔗 Más información
 • Sitio web: https://chadolkr.github.io/Foldy/es/
 • Código fuente: https://github.com/chadolkr/Foldy
+• Correo: foldyfilemanager@gmail.com
 • Informar de un problema o preguntar: https://github.com/chadolkr/Foldy/issues
 • Política de privacidad: https://chadolkr.github.io/Foldy/es/privacy/
 
 ## Novedades de esta versión
+
+1.33.0
+• Extraer: clic derecho en el archivo → Extraer. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos, sin sobrescribir nada.
+• Hazme esto: un botón nuevo abajo del menú izquierdo. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
+• Mira en la misma ventana qué pasó con tus ideas. Foldy te avisa cuando tu idea esté en la versión que usas.
+• ¿PC sin Internet? Escanea un código QR con el móvil y envía la idea por correo.
 
 1.32.0
 • Comprimir: clic derecho → Comprimir. Foldy pregunta por la contraseña, la división y el lugar, paso a paso. Con contraseña también se ocultan los nombres.
@@ -103,13 +111,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.31.0
 • Plantilla para vídeos de YouTube: una carpeta Fecha_Tema_Título por vídeo, con seis pasos del plan a la publicación.
 • Al ordenar no se separan las carpetas con archivos de edición de vídeo o diseño, y al sincronizar dos paneles ahora también se comparan.
-
-1.30.0
-• Cada panel tiene ahora sus propios botones encima de la lista de archivos, y siempre actúan en ese panel. La flecha de Copiar y Mover señala el otro panel.
-• [Plantilla], junto a Nueva carpeta, crea varias carpetas de una vez.
-
-1.29.0
-• Ordenar una carpeta es más fácil de encontrar: pulsa [Ordenar carpeta] encima de la lista de archivos o haz clic derecho y elige "Ordenar esta carpeta". Foldy pregunta cómo y muestra antes el resultado.
 
 ## Características del producto (una por línea)
 

@@ -12,6 +12,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Foldy.Presentation\Foldy.Presentation.csproj" />
   </ItemGroup>
+  <!-- 압축 풀기 도우미 (rar, alz, egg): Foldy.exe 옆에 놓인다 -->
+  <ItemGroup Condition="Exists('$(FoldyEngineOut)foldy-unpack.exe')">
+    <None Include="$(FoldyEngineOut)foldy-unpack.exe" Link="foldy-unpack.exe" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
   <!-- Rust 빌드 산출물이 있으면 출력 폴더로 복사 (없으면 C# 폴백 경로로 동작) -->
   <ItemGroup Condition="Exists('$(FoldyEngineOut)foldy_copy.dll')">
     <None Include="$(FoldyEngineOut)foldy_copy.dll" Link="foldy_copy.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />

@@ -24,7 +24,7 @@ public static class CompressFlow
 
     private const int MaxParts = 999;
 
-    private static string TuningFile => Path.Combine(App.DataDir, "compress-tuning.json");
+    internal static string TuningFile => Path.Combine(App.DataDir, "compress-tuning.json");
 
     private static (string, string) C(string id, string label) => (id, label);
 
@@ -34,9 +34,9 @@ public static class CompressFlow
         w.Show();
         try
         {
-            if (paths.Count == 0)
+            if (!paths.Any(PathUtil.IsSftp))
             {
-                paths = await PickAsync(w, here);
+                paths = await PickAsync(w, paths, here);
             }
 
             if (!w.IsClosed && paths.Count > 0)
@@ -53,20 +53,43 @@ public static class CompressFlow
         }
     }
 
-    private static async Task<IReadOnlyList<string>> PickAsync(GuideWindow w, string? here)
+    /// <summary>
+    /// 무엇을 넣을지 체크 상자로 고른다 (사용자 2026-12-25 "여러 개의 폴더나 여러 개의 파일들을 선택할 수 있도록 왼쪽에 체크박스를").
+    /// 미리 고르고 눌렀어도 먼저 보여 준다: 고른 것은 체크해 두고 더 넣을 수 있게 ("파일을 선택한 뒤에 압축하기 버튼을 누르더라도").
+    /// </summary>
+    private static async Task<IReadOnlyList<string>> PickAsync(GuideWindow w, IReadOnlyList<string> chosen, string? here)
     {
-        switch (await w.AskAsync(Loc.T("cz.need"), C("files", Loc.T("cz.pickFiles")), C("folder", Loc.T("cz.pickFolder")), C("close", Loc.T("dlg.cancel"))))
+        var folder = chosen.Count > 0 ? Path.GetDirectoryName(chosen[0]) : null;
+        var list = ShowPickList(w, chosen, folder ?? here ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        while (await w.AskAsync(null, PickChoices()) == "go")
         {
-            case "files":
-                var f = new Microsoft.Win32.OpenFileDialog { Title = Loc.T("cz.pickFiles"), Multiselect = true, InitialDirectory = here ?? "" };
-                return f.ShowDialog(w) == true ? f.FileNames : [];
-            case "folder":
-                var d = new Microsoft.Win32.OpenFolderDialog { Title = Loc.T("cz.pickFolder"), Multiselect = true, InitialDirectory = here ?? "" };
-                return d.ShowDialog(w) == true ? d.FolderNames : [];
-            default:
-                return [];
+            if (list.Picked.Count > 0)
+            {
+                list.IsEnabled = false;
+                return list.Picked;
+            }
+
+            w.Say(Loc.T("cz.pick.first"));
         }
+
+        return [];
     }
+
+    internal static PickList ShowPickList(GuideWindow w, IReadOnlyList<string> chosen, string folder)
+    {
+        w.Say(Loc.T(chosen.Count > 0 ? "cz.needMore" : "cz.need"));
+        var list = new PickList(folder, chosen);
+        w.ShowContent(list);
+        if (list.Parent is Border bubble)
+        {
+            bubble.HorizontalAlignment = HorizontalAlignment.Stretch;
+            bubble.Margin = new Thickness(0, 4, 0, 4);
+        }
+
+        return list;
+    }
+
+    internal static (string, string)[] PickChoices() => [C("go", Loc.T("cz.next")), C("close", Loc.T("dlg.cancel"))];
 
     private static async Task CompressAsync(GuideWindow w, ShellViewModel shell, IReadOnlyList<string> paths)
     {
@@ -465,15 +488,19 @@ public static class CompressFlow
 
     // ───────────── 만들기 ─────────────
 
-    private static async Task<CompressResult> WorkAsync(GuideWindow w, CompressSelection s, string output, string? password, long part, int threads)
+    private static Task<CompressResult> WorkAsync(GuideWindow w, CompressSelection s, string output, string? password, long part, int threads) =>
+        WithProgressAsync(w, "cz.title", "cz.working", Loc.F("cz.workTip", threads), s.Bytes, (report, ct) => Compressor.Run(s, output, password, part, threads, report, ct));
+
+    /// <summary>진행 막대와 [그만두기]를 보여 주며 일한다 (압축하기와 압축 풀기가 같이 쓴다). 끝나면 진행 안내는 사라진다.</summary>
+    internal static async Task<T> WithProgressAsync<T>(GuideWindow w, string titleKey, string workingKey, string tip, long total, Func<Action<CompressProgress>, CancellationToken, T> run)
     {
         w.ClearMessages();
-        var head = new TextBlock { Text = Loc.F("cz.working", 0), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+        var head = new TextBlock { Text = Loc.F(workingKey, 0), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
         var bar = new ProgressBar { Maximum = 100, Height = 6, Margin = new Thickness(0, 6, 0, 4), MinWidth = 420 };
-        AutomationProperties.SetName(bar, Loc.T("cz.title"));
+        AutomationProperties.SetName(bar, Loc.T(titleKey));
         var now = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 14 };
         now.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSecondary");
-        var panel = new StackPanel { Children = { head, bar, now, new TextBlock { Text = Loc.F("cz.workTip", threads), TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 6, 0, 0) } } };
+        var panel = new StackPanel { Children = { head, bar, now, new TextBlock { Text = tip, TextWrapping = TextWrapping.Wrap, FontSize = 14, Margin = new Thickness(0, 6, 0, 0) } } };
         w.ShowContent(panel);
 
         var gate = new Lock();
@@ -482,7 +509,7 @@ public static class CompressFlow
         timer.Start();
         using var cts = new CancellationTokenSource();
         var stop = w.AskAsync(null, C("stop", Loc.T("dlg.cancel")));
-        var work = Task.Run(() => Compressor.Run(s, output, password, part, threads, p =>
+        var work = Task.Run(() => run(p =>
         {
             lock (gate)
             {
@@ -513,8 +540,8 @@ public static class CompressFlow
                 p = at;
             }
 
-            var percent = (int)Math.Min(99, 100.0 * p.Bytes / Math.Max(1, s.Bytes));
-            head.Text = Loc.F("cz.working", percent);
+            var percent = (int)Math.Min(99, 100.0 * p.Bytes / Math.Max(1, total));
+            head.Text = Loc.F(workingKey, percent);
             bar.Value = percent;
             now.Text = p.Current ?? "";
         }
@@ -547,7 +574,7 @@ public static class CompressFlow
         }
     }
 
-    private static void Cancel(CancellationTokenSource cts)
+    internal static void Cancel(CancellationTokenSource cts)
     {
         try
         {

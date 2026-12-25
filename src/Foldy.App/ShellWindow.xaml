@@ -76,6 +76,13 @@
         <!-- 맨 아래: 설정·도움말·더 보기 (모든 명령·업데이트·버그 신고는 더 보기 안). 이름은 툴팁. 사이드바를 접으면 세로로 -->
         <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,6">
           <Rectangle Height="1" Margin="10,0,10,4" Fill="{DynamicResource Brush.Border}" />
+          <!-- 바라는 기능 보내기: 늘 보이게 목록 밖 맨 아래에 (사용자 2026-12-25) -->
+          <Button x:Name="IdeasButton" Style="{DynamicResource Foldy.SideItem}" Margin="4,0,4,4" Click="OnIdeas" ToolTip="{loc:T idea.tip}" AutomationProperties.Name="{loc:T idea.command}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource SideIcon}" Text="&#xE8BD;" Foreground="{DynamicResource Brush.Accent}" />
+              <TextBlock Style="{StaticResource SideName}" Text="{loc:T idea.command}" FontWeight="SemiBold" />
+            </StackPanel>
+          </Button>
           <WrapPanel HorizontalAlignment="Center" ItemWidth="34" ItemHeight="32">
           <Button Style="{DynamicResource Foldy.SideItem}" HorizontalContentAlignment="Center" Padding="0" Margin="1" Click="OnSettings" ToolTip="{loc:T shell.settings.tip}" AutomationProperties.Name="{loc:T shell.settings}">
             <TextBlock Style="{StaticResource SideIcon}" Text="&#xE713;" Margin="0" HorizontalAlignment="Center" />
@@ -87,6 +94,8 @@
                 <MenuItem Header="{loc:T shell.help.shorts}" Click="OnShorts" />
                 <MenuItem Header="{loc:T shell.help.manual}" InputGestureText="F1" Click="OnHelp" />
                 <MenuItem Header="{loc:T shell.help.site}" Click="OnProductSite" />
+                <Separator />
+                <MenuItem Header="{loc:T idea.menu}" Click="OnIdeas" />
               </ContextMenu>
             </Button.ContextMenu>
           </Button>
@@ -121,6 +130,7 @@
               <MenuItem Header="{loc:T shell.help.site}" Click="OnProductSite" />
               <MenuItem Header="{loc:T shell.checkUpdate}" Click="OnCheckUpdate" />
               <MenuItem Header="{loc:T shell.aiConnect}" Click="OnMcp" />
+              <MenuItem Header="{loc:T idea.menu}" Click="OnIdeas" />
               <MenuItem Header="{loc:T shell.reportBug}" Click="OnReportBug" />
               <MenuItem Header="{loc:T shell.tour}" Click="OnTour" />
               <MenuItem Header="{loc:T shell.diagnostic}" Click="OnToggleDiagnostic" />
@@ -335,6 +345,7 @@
                   <MenuItem Header="{loc:T shell.tidy.method}" Tag="folder.manage" Click="OnGroupMenuItem" />
                   <Separator />
                   <MenuItem Header="{loc:T shell.tidy.compress}" Tag="file.compress" Click="OnGroupMenuItem" />
+                  <MenuItem Header="{loc:T shell.tidy.extract}" Tag="file.extract" Click="OnGroupMenuItem" />
                   <Separator />
                   <MenuItem Header="{loc:T shell.tidy.markDone}" Tag="tag.done" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.markApplied}" Tag="tag.반영 완료" Click="OnGroupMenuItem" />

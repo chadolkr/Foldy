@@ -25,7 +25,7 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 5. [Liberar espacio](#liberar-espacio) · análisis de carpetas
 6. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
 7. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+T
-8. [Comprimir archivos](#comprimir-archivos) · contraseña, dividir, correo
+8. [Comprimir y extraer](#comprimir-y-extraer) · contraseña, dividir, extraer, correo
 9. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
 10. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
 11. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
@@ -37,10 +37,11 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 17. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
 18. [Atajos de teclado](#atajos-de-teclado)
 19. [Actualizaciones](#actualizaciones)
-20. [Avisar de un problema](#avisar-de-un-problema)
-21. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
-22. [Preguntas frecuentes](#preguntas-frecuentes)
-23. [Para saber más](#para-saber-más)
+20. [Enviar una idea](#enviar-una-idea)
+21. [Avisar de un problema](#avisar-de-un-problema)
+22. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
+23. [Preguntas frecuentes](#preguntas-frecuentes)
+24. [Para saber más](#para-saber-más)
 
 ## Muchas herramientas en un solo Foldy
 
@@ -310,9 +311,13 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 </details>
 
-## Comprimir archivos
+## Comprimir y extraer
 
-Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. También está en **Ordenar**, en el menú izquierdo, o escriba "comprimir" en Ctrl+Space. Foldy pregunta solo tres cosas, una por una.
+Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. También está en **Ordenar**, en el menú izquierdo, o escriba "comprimir" en Ctrl+Space. Foldy pregunta paso a paso.
+
+Primero aparece una lista con los archivos y carpetas del lugar actual. Lo que seleccionó ya está marcado, y también funciona sin seleccionar nada. Marque la casilla a la izquierda de lo que quiera añadir y pulse **Siguiente**. Lo marcado se conserva aunque pulse **Abrir** en una carpeta o vaya a otra.
+
+![Elegir con casillas los archivos y carpetas que se van a comprimir](images/es/compress-pick.png)
 
 1. **¿Poner una contraseña?** Con ella se ocultan hasta los nombres de los archivos.
 2. **¿Dividir en varios archivos?** Elija el tamaño para correo (18 MB cada uno) o el que quiera.
@@ -324,18 +329,31 @@ Los originales no se tocan. La primera vez, Foldy pregunta si quiere **ajustar l
 
 ![La ventana Comprimir pregunta por la contraseña](images/es/compress-steps.png)
 
+### Extraer un archivo comprimido
+
+Clic derecho en el archivo comprimido → **Extraer…** y elija dónde dejarlo. Si tiene contraseña, Foldy la pide primero. También está en **Ordenar**, en el menú izquierdo, o escriba "extraer" en Ctrl+Espacio.
+
+El archivo comprimido no se toca y no se sobrescribe nada. Si el nombre ya existe, se añade (2). Si dentro hay archivos que pueden ejecutar programas, Foldy le avisa antes.
+
+![La ventana Extraer pregunta dónde extraer](images/es/extract-steps.png)
+
 <details>
 <summary>Ver detalles</summary>
 
 ![Medición del mejor número de tareas en paralelo](images/es/compress-tune.png)
 
 - **Sin contraseña: `.zip`**. Se abre directamente en Windows. Con muchos archivos o con uno grande, el trabajo se reparte entre varios núcleos.
-- **Con contraseña: `.7z`**. Usa cifrado fuerte (AES-256). Para abrirlo hace falta un programa como 7-Zip. Si se olvida la contraseña, nadie podrá abrirlo, y Foldy no la guarda.
-- **Archivos divididos: `.001`, `.002`…**. Póngalos todos en una carpeta y abra el `.001` con un programa como 7-Zip.
+- **Con contraseña: `.7z`**. Usa cifrado fuerte (AES-256). Para abrirlo hace falta Foldy o un programa como 7-Zip. Si se olvida la contraseña, nadie podrá abrirlo, y Foldy no la guarda.
+- **Archivos divididos: `.001`, `.002`…**. Póngalos todos en una carpeta y abra el `.001` con Foldy o un programa como 7-Zip.
 - No se incluyen los enlaces ni los archivos que solo están en línea. Si algún archivo no se puede leer, Foldy le dice cuál.
 - Si lo detiene, se quita el archivo a medio hacer. No se pueden comprimir juntos elementos de unidades distintas.
 - El número de tareas en paralelo se basa en los núcleos lógicos y se mide por separado para muchos archivos pequeños y para uno grande. Se guarda solo en este PC.
 - Los archivos con contraseña los crea [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), que viene con Foldy.
+- **Qué puede extraer**: zip, 7z, tar, gz, bz2, xz, rar, alz y egg, también con contraseña o divididos (`.001`, `.part1.rar`, etc.). Ponga todas las partes en una carpeta; puede elegir cualquiera. Al comprimir, Foldy solo crea zip y 7z.
+- rar, alz y egg los abre un pequeño programa auxiliar basado en código abierto con licencia MIT (rarchive, unalz, unegg). Si un archivo usa un método poco común que no puede leer, Foldy se lo dice.
+- **Dónde queda**: si dentro hay una sola carpeta o archivo, se deja tal cual. Si hay varios, van a una carpeta nueva con el nombre del archivo comprimido. Si lo detiene o algo falla, se quita lo ya extraído.
+- **Extracción segura**: se bloquean los archivos que intentan salir de la carpeta elegida y no se crean enlaces. Si el archivo vino de Internet, lo extraído conserva esa marca para que Windows lo compruebe al abrirlo.
+- Los nombres de los zip antiguos se leen según el idioma de este PC.
 
 </details>
 
@@ -598,6 +616,32 @@ Foldy consigue las versiones nuevas por sí solo. Cuando hay una lista, aparece 
 
 </details>
 
+## Enviar una idea
+
+¿Algo le resulta incómodo o echa en falta una función? Pulse **Hazme esto** abajo del menú izquierdo, escríbala y pulse **Enviar**. No hace falta registrarse ni dar un correo.
+
+![El botón Hazme esto abajo del menú izquierdo](images/es/ideas-button.png)
+
+El desarrollador lee todas las ideas y decide. No todo se podrá incluir, pero en **Tus ideas**, en la misma ventana, verá qué pasó con la suya.
+
+![El cuadro para escribir la idea y, debajo, el estado de tres ideas enviadas](images/es/ideas.png)
+
+<details>
+<summary>Ver detalles</summary>
+
+- **Estado**: En revisión → Se va a incluir → Incluida. Si no es posible, dice "Esta vez no será posible". Si el desarrollador dejó una respuesta, también se ve.
+- **Foldy avisa cuando está incluida.** Cuando use la versión que lleva su idea, una línea arriba de la ventana se lo dirá una sola vez.
+- **¿Sin conexión?** La ventana muestra una dirección de correo. También puede escribirla y pulsar **Enviar**: se guarda en este PC y se envía sola cuando haya conexión.
+- **¿Un PC que nunca tiene Internet?** Escriba la idea y pulse **Enviar desde el móvil**. Apunte al código QR con la cámara del móvil y se abrirá un correo con la dirección ([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)) y el texto ya escritos. Si el texto es largo, solo se rellena la dirección. El estado de las ideas enviadas por correo no aparece en la aplicación.
+
+  ![El código QR que abre un correo en el móvil](images/es/ideas-phone.png)
+
+- **Qué se envía**: su texto, el tipo de idea, la versión de Foldy y el idioma de la pantalla. No se envían su nombre ni sus archivos. Las ideas no se publican, pero no escriba nada secreto.
+- **El estado solo se ve en el PC desde el que la envió.**
+- Si algo falla o muestra un error, use [Avisar de un problema](#avisar-de-un-problema). Incluye registros que ayudan a encontrar la causa.
+
+</details>
+
 ## Avisar de un problema
 
 Si algo no va bien, pulse **Avisar de un problema** abajo del menú izquierdo. Se abre una página de GitHub con las versiones de la aplicación y de Windows y los registros recientes ya rellenados.
@@ -647,7 +691,7 @@ La preparación para buscar aún no ha terminado o está apagada. Mire el estado
 <details>
 <summary>¿De verdad es gratis? ¿Funciona sin internet?</summary>
 
-Sí. Sin anuncios ni funciones de pago. Todo funciona sin conexión. Internet solo se usa para buscar actualizaciones, los informes de problemas que acepte y las conexiones SFTP·Git que haga usted.
+Sí. Sin anuncios ni funciones de pago. Todo funciona sin conexión. Internet solo se usa para buscar actualizaciones, los informes de problemas que acepte, las ideas que envíe y las conexiones SFTP·Git que haga usted.
 
 </details>
 
@@ -691,5 +735,6 @@ Desactive Ajustes → General → "Mostrar efectos de movimiento".
 - **Notas técnicas** (en inglés): cómo está hecho Foldy (diagrama de arquitectura) y los trucos ocultos que lo hacen rápido y sin bloqueos → [docs/TECHNICAL.en.md](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md)
 - **Sitio web**: https://chadolkr.github.io/Foldy/es/
 - **Código fuente y avisos**: https://github.com/chadolkr/Foldy
+- **Contacto**: [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)
 - **Privacidad**: sin anuncios, sin estadísticas, sin rastreo. Sus archivos se quedan en su PC.
 - **Licencia**: GPL-3.0-or-later. Cualquiera puede usarlo, cambiarlo y compartirlo gratis.

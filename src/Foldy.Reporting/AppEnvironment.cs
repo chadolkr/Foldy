@@ -24,5 +24,19 @@ public static class ReportingConfig
     public static Uri? CrashRelayUrl =>
         Uri.TryCreate(Meta("FoldyCrashRelayUrl"), UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps ? u : null;
 
+    /// <summary>의견을 받는 주소: 크래시 릴레이와 같은 서버의 /v1/ideas. 시험은 FOLDY_TEST_IDEAS_URL로 이 PC 안의 주소만 줄 수 있다.</summary>
+    public static Uri? IdeasUrl
+    {
+        get
+        {
+            if (Environment.GetEnvironmentVariable("FOLDY_TEST_IDEAS_URL") is { Length: > 0 } test)
+                return Uri.TryCreate(test, UriKind.Absolute, out var t) && t.IsLoopback ? t : null;
+            return CrashRelayUrl is { } crash ? new Uri(crash, "ideas") : null;
+        }
+    }
+
+    /// <summary>인터넷이 안 되는 PC에서 보여 줄 Foldy 전용 메일 주소. 비어 있으면 화면에 메일 안내가 없다.</summary>
+    public static string? ContactEmail => Meta("FoldyContactEmail") is { Length: > 0 } m ? m : null;
+
     public static string RepositoryUrl => Meta("FoldyRepositoryUrl") is { Length: > 0 } r ? r.TrimEnd('/') : "https://github.com/chadolkr/Foldy";
 }

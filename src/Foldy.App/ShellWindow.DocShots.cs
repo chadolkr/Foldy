@@ -750,6 +750,19 @@ public partial class ShellWindow
             g.Close();
         });
 
+        // 맨 처음: 왼쪽 체크 상자로 여러 개 고르기 (1.33.0)
+        await DocSceneAsync("compress-pick", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 620 });
+            var from = DocShotsSandbox.Repo(DocRoot);
+            var list = Foldy.App.Services.CompressFlow.ShowPickList(g, [.. Directory.GetDirectories(from).Where(d => !Path.GetFileName(d).StartsWith('.')).Take(1), .. Directory.GetFiles(from).Take(2)], from);
+            await list.Loading;
+
+            _ = g.AskAsync(null, Foldy.App.Services.CompressFlow.PickChoices());
+            await DocShotDialogAsync("compress-pick", g, 600);
+            g.Close();
+        });
+
         await DocSceneAsync("compress-steps", async () =>
         {
             var s = new Foldy.Core.Compress.CompressSelection(DemoProj, [], 128, 312_000_000, 90_000_000, 0, [], ["setup.exe"]);
@@ -764,6 +777,19 @@ public partial class ShellWindow
             Foldy.App.Services.CompressFlow.DescribeDone(g, s, new(Foldy.Core.Compress.CompressEnd.Done, [.. Enumerable.Range(1, 9).Select(i => $@"{DemoProj}\project.7z.{i:D3}")], 158_000_000, []), password: true);
             _ = g.AskAsync(null, ("look", Foldy.Core.Localization.Loc.T("cz.look")), ("close", Foldy.Core.Localization.Loc.T("cf.close")));
             await DocShotDialogAsync("compress-done", g, 600);
+            g.Close();
+        });
+
+        await DocSceneAsync("extract-steps", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("ex.title")) { Height = 420 });
+            Foldy.App.Services.ExtractFlow.Describe(g, new(Path.Combine(DemoProj, "project.zip"), false, 128, 312_000_000, ["setup.exe"]));
+            _ = g.AskAsync(Foldy.Core.Localization.Loc.T("ex.where.ask"), Foldy.App.Services.ExtractFlow.WhereChoices());
+            await DocShotDialogAsync("extract-steps", g, 600);
+            g.ClearMessages();
+            Foldy.App.Services.ExtractFlow.DescribeDone(g, [Path.Combine(DemoProj, "project")]);
+            _ = g.AskAsync(null, ("look", Foldy.Core.Localization.Loc.T("cz.look")), ("close", Foldy.Core.Localization.Loc.T("cf.close")));
+            await DocShotDialogAsync("extract-done", g, 600);
             g.Close();
         });
 
@@ -942,6 +968,68 @@ public partial class ShellWindow
             }
 
             g.Close();
+        });
+
+        await DocSceneAsync("ideas", async () =>
+        {
+            // 가짜 의견 셋: 검토 중·반영하기로 함·반영됨 (주소가 없는 의견함이라 아무것도 보내지 않는다)
+            var file = Path.Combine(App.DataDir, "ideas-demo.json");
+            using var box = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
+            var day = new DateTimeOffset(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
+            string[] ids = [.. Enumerable.Range(1, 3).Select(i => box.Add(Foldy.Reporting.IdeaKind.New, Foldy.Core.Localization.Loc.T($"demo.idea{i}"), "ko", day.AddDays(-7 * i)).Id)];
+            var json = await File.ReadAllTextAsync(file);
+            string[] states = ["\"reviewing\"", "\"planned\"", "\"done\",\"version\":\"1.33.0\""];
+            for (var i = 0; i < ids.Length; i++)
+            {
+                var at = json.IndexOf("\"waiting\"", json.IndexOf(ids[i], StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase);
+                json = json[..at] + states[i] + json[(at + "\"waiting\"".Length)..];
+            }
+
+            await File.WriteAllTextAsync(file, json);
+            using var shown = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
+            shown.Draft = Foldy.Core.Localization.Loc.T("demo.idea0");
+            var ideas = new IdeaWindow(shown) { Height = 830 };
+            ideas.KindNew.IsChecked = true;
+            var win = DocOpen(ideas);
+            await DocShotDialogAsync("ideas", win, 700);
+            win.Close();
+        });
+
+        // 서버에 연결되지 않을 때: 쓰는 칸 위에 메일 주소
+        await DocSceneAsync("ideas-mail", async () =>
+        {
+            using var empty = new Foldy.Reporting.IdeaBox(Path.Combine(App.DataDir, "ideas-mail-demo.json"), null, "1.33.0");
+            var ideas = new IdeaWindow(empty) { Height = 620 };
+            ideas.ShowMail(true);
+            var win = DocOpen(ideas);
+            ideas.Input.Text = Foldy.Core.Localization.Loc.T("demo.idea1");
+            await DocShotDialogAsync("ideas-mail", win, 700);
+            var phone = DocOpen(new IdeaPhoneWindow(Foldy.Reporting.ReportingConfig.ContactEmail!, ideas.Input.Text, "1.33.0"));
+            await DocShotDialogAsync("ideas-phone", phone, 500);
+            phone.Close();
+            win.Close();
+        });
+
+        // 맹글어줘 단추가 어디 있는지: 창 왼쪽 아래만 크게, 단추에 테두리
+        await DocSceneAsync("ideas-button", async () =>
+        {
+            await DocSettleAsync(500);
+            const int Scale = 2;
+            var root = (FrameworkElement)Content;
+            var at = new Rect(IdeasButton.TranslatePoint(new Point(), root), new Size(IdeasButton.ActualWidth, IdeasButton.ActualHeight));
+            var windowShot = DocRender(root, Background, Scale);
+            var crop = new Size(Math.Min(root.ActualWidth, 440), Math.Min(root.ActualHeight, 320));
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.PushTransform(new TranslateTransform(0, crop.Height - root.ActualHeight));
+                dc.DrawImage(windowShot, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+                dc.DrawRoundedRectangle(null, new Pen((Brush)FindResource("Brush.Accent"), 3), at, 6, 6);
+            }
+
+            var shot = new RenderTargetBitmap((int)(crop.Width * Scale), (int)(crop.Height * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+            shot.Render(visual);
+            DocSave("ideas-button", shot, 1);
         });
 
         await DocSceneAsync("about", async () =>
