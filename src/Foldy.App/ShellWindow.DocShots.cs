@@ -754,7 +754,8 @@ public partial class ShellWindow
         await DocSceneAsync("compress-pick", async () =>
         {
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 620 });
-            var list = Foldy.App.Services.CompressFlow.ShowPickList(g, [.. Directory.GetFileSystemEntries(DemoProj).Take(3)], DemoProj);
+            var from = DocShotsSandbox.Repo(DocRoot);
+            var list = Foldy.App.Services.CompressFlow.ShowPickList(g, [.. Directory.GetDirectories(from).Where(d => !Path.GetFileName(d).StartsWith('.')).Take(1), .. Directory.GetFiles(from).Take(2)], from);
             await list.Loading;
 
             _ = g.AskAsync(null, Foldy.App.Services.CompressFlow.PickChoices());
