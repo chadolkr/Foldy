@@ -102,7 +102,7 @@ public sealed class ExtractTests
         }
     }
 
-    /// <summary>아무것도 고르지 않고 [압축하기]를 누르면 무엇을 압축할지 고르게 안내한다 (사용자 2026-12-25).</summary>
+    /// <summary>아무것도 고르지 않고 [압축하기]를 누르면 왼쪽 체크 상자로 파일과 폴더를 함께 고르게 안내한다 (사용자 2026-12-25).</summary>
     [Fact]
     public void Compress_without_a_selection_guides_to_pick()
     {
@@ -110,12 +110,39 @@ public sealed class ExtractTests
         try
         {
             File.WriteAllText(Path.Combine(root, "글.txt"), "내용");
+            Directory.CreateDirectory(Path.Combine(root, "사진"));
+            File.WriteAllText(Path.Combine(root, "사진", "1.txt"), "사진");
             using var app = FoldyApp.Start(openPath: root);
             var win = Tidy(app, "🗜 압축하기… · 암호·나누기", "압축하기");
-            app.Find("파일 고르기", win).Should().NotBeNull();
-            app.Find("폴더 고르기", win).Should().NotBeNull();
-            app.Find($"지금 보는 폴더 통째로 ('{Path.GetFileName(root)}')", win).AsButton().Invoke();
+            app.Find("다음", win).AsButton().Invoke();
+            app.Find("글.txt", win, 20).AsCheckBox().IsChecked = true;
+            app.Find("사진", win).AsCheckBox().IsChecked = true;
+            Retry.WhileFalse(() => app.Find("✓ 2개 골랐어요: 글.txt, 사진", win) is not null, TimeSpan.FromSeconds(5), ignoreException: true).Result.Should().BeTrue();
+            win.FindAllDescendants(app.By.ByName("다음").And(app.By.ByControlType(ControlType.Button))).Last().AsButton().Invoke();
             app.Find("다음에 할게요", win, 20).AsButton().Invoke();
+            win.Close();
+        }
+        finally
+        {
+            Delete(root);
+        }
+    }
+
+    /// <summary>미리 고르고 눌러도 같은 목록이 먼저 나오고, 고른 것은 체크되어 있다 (사용자 2026-12-25).</summary>
+    [Fact]
+    public void Compress_with_a_selection_shows_it_ticked_and_lets_more_be_added()
+    {
+        var root = NewFolder();
+        try
+        {
+            File.WriteAllText(Path.Combine(root, "가.txt"), "1");
+            File.WriteAllText(Path.Combine(root, "나.txt"), "2");
+            using var app = FoldyApp.Start(openPath: root);
+            Select(app, "가.txt");
+            var win = Tidy(app, "🗜 압축하기… · 암호·나누기", "압축하기");
+            Retry.WhileFalse(() => app.Find("가.txt", win).AsCheckBox().IsChecked == true, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue("미리 고른 것은 체크되어 있다");
+            app.Find("나.txt", win).AsCheckBox().IsChecked = true;
+            Retry.WhileFalse(() => app.Find("✓ 2개 골랐어요: 가.txt, 나.txt", win) is not null, TimeSpan.FromSeconds(5), ignoreException: true).Result.Should().BeTrue();
             win.Close();
         }
         finally
@@ -151,6 +178,12 @@ public sealed class ExtractTests
     /// <summary>폴더에서 이름으로 파일을 고르고 [정리하기] → [압축 풀기]를 누른다.</summary>
     private static Window Open(FoldyApp app, string name)
     {
+        Select(app, name);
+        return Tidy(app, "📂 압축 풀기… · zip·rar·alz·egg", "압축 풀기");
+    }
+
+    private static void Select(FoldyApp app, string name)
+    {
         var list = Retry.WhileNull(
             () => app.Main.FindAllDescendants(app.By.ByClassName("FastFileList")).OrderBy(l => l.BoundingRectangle.Left).FirstOrDefault(),
             TimeSpan.FromSeconds(15), ignoreException: true).Result;
@@ -164,7 +197,6 @@ public sealed class ExtractTests
         }
 
         picked.Should().BeTrue($"{name} 줄을 고를 수 있어야 한다");
-        return Tidy(app, "📂 압축 풀기… · zip·rar·alz·egg", "압축 풀기");
     }
 
     /// <summary>[정리하기]를 열고 메뉴를 눌러 창을 연다.</summary>

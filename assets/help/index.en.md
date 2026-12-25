@@ -312,9 +312,9 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 ## Compress and extract
 
-Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks just three things, one at a time.
+Select files or folders, right-click and choose **Compress…**. It's also under **Tidy** in the left menu, or type "zip" in Ctrl+Space. Foldy asks one thing at a time.
 
-You can also press it with nothing selected. Foldy then gives you buttons to choose files or folders, add more, or take the whole folder you're viewing.
+First, Foldy lists the files and folders where you are. What you selected is already ticked, and it works with nothing selected too. Tick the box to the left of anything else you want and press **Next**. Your ticks stay when you **Open** a folder or go to another one.
 
 1. **Add a password?** With one, even the names of the files inside are hidden.
 2. **Split into several files?** Pick the email size (18 MB each) or choose your own.

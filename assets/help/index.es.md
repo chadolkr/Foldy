@@ -312,9 +312,9 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 ## Comprimir y extraer
 
-Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. También está en **Ordenar**, en el menú izquierdo, o escriba "comprimir" en Ctrl+Space. Foldy pregunta solo tres cosas, una por una.
+Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. También está en **Ordenar**, en el menú izquierdo, o escriba "comprimir" en Ctrl+Space. Foldy pregunta paso a paso.
 
-También puede pulsarlo sin seleccionar nada: aparecen botones para elegir archivos o carpetas, añadir más o usar toda la carpeta que está viendo.
+Primero aparece una lista con los archivos y carpetas del lugar actual. Lo que seleccionó ya está marcado, y también funciona sin seleccionar nada. Marque la casilla a la izquierda de lo que quiera añadir y pulse **Siguiente**. Lo marcado se conserva aunque pulse **Abrir** en una carpeta o vaya a otra.
 
 1. **¿Poner una contraseña?** Con ella se ocultan hasta los nombres de los archivos.
 2. **¿Dividir en varios archivos?** Elija el tamaño para correo (18 MB cada uno) o el que quiera.

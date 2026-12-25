@@ -750,17 +750,22 @@ public partial class ShellWindow
             g.Close();
         });
 
+        // 맨 처음: 왼쪽 체크 상자로 여러 개 고르기 (1.33.0)
+        await DocSceneAsync("compress-pick", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 620 });
+            var list = Foldy.App.Services.CompressFlow.ShowPickList(g, [.. Directory.GetFileSystemEntries(DemoProj).Take(3)], DemoProj);
+            await list.Loading;
+
+            _ = g.AskAsync(null, Foldy.App.Services.CompressFlow.PickChoices());
+            await DocShotDialogAsync("compress-pick", g, 600);
+            g.Close();
+        });
+
         await DocSceneAsync("compress-steps", async () =>
         {
             var s = new Foldy.Core.Compress.CompressSelection(DemoProj, [], 128, 312_000_000, 90_000_000, 0, [], ["setup.exe"]);
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 420 });
-            _ = g.AskAsync(Foldy.Core.Localization.Loc.T("cz.need"), Foldy.App.Services.CompressFlow.NeedChoices(DemoProj));
-            await DocShotDialogAsync("compress-need", g, 600);
-            g.ClearMessages();
-            g.ShowList(["report.docx", "photos"]);
-            _ = g.AskAsync(Foldy.Core.Localization.Loc.F("cz.picked", 2), Foldy.App.Services.CompressFlow.PickedChoices());
-            await DocShotDialogAsync("compress-picked", g, 600);
-            g.ClearMessages();
             Foldy.App.Services.CompressFlow.Describe(g, s);
             _ = g.AskAsync(Foldy.App.Services.CompressFlow.PasswordQuestion(s), Foldy.App.Services.CompressFlow.PasswordChoices(s));
             await DocShotDialogAsync("compress-steps", g, 600);

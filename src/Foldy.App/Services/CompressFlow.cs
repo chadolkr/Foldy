@@ -34,9 +34,9 @@ public static class CompressFlow
         w.Show();
         try
         {
-            if (paths.Count == 0)
+            if (!paths.Any(PathUtil.IsSftp))
             {
-                paths = await PickAsync(w, here);
+                paths = await PickAsync(w, paths, here);
             }
 
             if (!w.IsClosed && paths.Count > 0)
@@ -54,60 +54,42 @@ public static class CompressFlow
     }
 
     /// <summary>
-    /// 고르지 않고 [압축하기]를 눌렀을 때 (사용자 2026-12-25 "압축할 폴더나 파일을 지정하고 압축을 하도록 가이드해줘"):
-    /// 무엇을 넣을지 고르게 하고, 고른 것을 보여 준 뒤 더 넣을 수 있게 한다. 고르는 창을 그냥 닫으면 다시 묻는다.
+    /// 무엇을 넣을지 체크 상자로 고른다 (사용자 2026-12-25 "여러 개의 폴더나 여러 개의 파일들을 선택할 수 있도록 왼쪽에 체크박스를").
+    /// 미리 고르고 눌렀어도 먼저 보여 준다: 고른 것은 체크해 두고 더 넣을 수 있게 ("파일을 선택한 뒤에 압축하기 버튼을 누르더라도").
     /// </summary>
-    private static async Task<IReadOnlyList<string>> PickAsync(GuideWindow w, string? here)
+    private static async Task<IReadOnlyList<string>> PickAsync(GuideWindow w, IReadOnlyList<string> chosen, string? here)
     {
-        var picked = new List<string>();
-        while (!w.IsClosed)
+        var folder = chosen.Count > 0 ? Path.GetDirectoryName(chosen[0]) : null;
+        var list = ShowPickList(w, chosen, folder ?? here ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        while (await w.AskAsync(null, PickChoices()) == "go")
         {
-            switch (await (picked.Count == 0 ? w.AskAsync(Loc.T("cz.need"), NeedChoices(here)) : w.AskAsync(Loc.F("cz.picked", picked.Count), PickedChoices())))
+            if (list.Picked.Count > 0)
             {
-                case "files":
-                    var f = new Microsoft.Win32.OpenFileDialog { Title = Loc.T("cz.pickFiles"), Multiselect = true, InitialDirectory = here ?? "" };
-                    Add(f.ShowDialog(w) == true ? f.FileNames : []);
-                    break;
-                case "folder":
-                    var d = new Microsoft.Win32.OpenFolderDialog { Title = Loc.T("cz.pickFolder"), Multiselect = true, InitialDirectory = here ?? "" };
-                    Add(d.ShowDialog(w) == true ? d.FolderNames : []);
-                    break;
-                case "here":
-                    return [here!];
-                case "go":
-                    return picked;
-                default:
-                    return [];
+                list.IsEnabled = false;
+                return list.Picked;
             }
+
+            w.Say(Loc.T("cz.pick.first"));
         }
 
         return [];
-
-        void Add(string[] more)
-        {
-            picked.AddRange(more.Except(picked, StringComparer.OrdinalIgnoreCase).ToList());
-            if (picked.Count > 0)
-            {
-                w.ShowList(picked.Select(p => Path.GetFileName(p) is { Length: > 0 } n ? n : p));
-            }
-        }
     }
 
-    /// <summary>드라이브 맨 위를 보고 있으면 통째로 넣기는 권하지 않는다.</summary>
-    internal static (string, string)[] NeedChoices(string? here)
+    internal static PickList ShowPickList(GuideWindow w, IReadOnlyList<string> chosen, string folder)
     {
-        var name = here is null ? "" : Path.GetFileName(Path.TrimEndingDirectorySeparator(here));
-        return
-        [
-            C("files", Loc.T("cz.pickFiles")),
-            C("folder", Loc.T("cz.pickFolder")),
-            .. name.Length == 0 ? Array.Empty<(string, string)>() : [C("here", Loc.F("cz.pickHere", name.Length > 24 ? name[..23] + "…" : name))],
-            C("close", Loc.T("dlg.cancel")),
-        ];
+        w.Say(Loc.T(chosen.Count > 0 ? "cz.needMore" : "cz.need"));
+        var list = new PickList(folder, chosen);
+        w.ShowContent(list);
+        if (list.Parent is Border bubble)
+        {
+            bubble.HorizontalAlignment = HorizontalAlignment.Stretch;
+            bubble.Margin = new Thickness(0, 4, 0, 4);
+        }
+
+        return list;
     }
 
-    internal static (string, string)[] PickedChoices() =>
-        [C("go", Loc.T("cz.go")), C("files", Loc.T("cz.moreFiles")), C("folder", Loc.T("cz.moreFolder")), C("close", Loc.T("dlg.cancel"))];
+    internal static (string, string)[] PickChoices() => [C("go", Loc.T("cz.next")), C("close", Loc.T("dlg.cancel"))];
 
     private static async Task CompressAsync(GuideWindow w, ShellViewModel shell, IReadOnlyList<string> paths)
     {
