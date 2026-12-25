@@ -106,13 +106,14 @@ Choose *where* and *how*. Foldy shows the result first and moves files only when
 
 ### 6. Folders from a template · Ctrl+Shift+T
 
-Preview and create folder structures such as PARA, Johnny.Decimal, household papers, project phases (PMBOK, IT development, construction design) and YouTube videos.
+Preview and create folder structures such as PARA, Johnny.Decimal, household papers, project phases (PMBOK, IT development, construction design), government work files and YouTube videos.
 
 <details>
 <summary>Show details</summary>
 
 - Each folder says what belongs in it.
-- 19 well-known methods and standards, plus a YouTube video layout suggested by Foldy.
+- 19 well-known methods and standards, plus layouts suggested by Foldy for government work files and YouTube videos.
+- The government layout keeps one folder per duty, split by year, so handing over means passing on one folder. It's based on folder tips published by Korea's Ministry of Personnel Management.
 - The YouTube layout keeps everything for a video, from plan to upload, in one `Date_Topic_Title` folder, and folder tidying never moves your footage.
 - You can also tidy an existing folder into a template.
 
@@ -126,6 +127,7 @@ Preview and create folder structures such as PARA, Johnny.Decimal, household pap
 
 - **Recycle Bin and previous versions**: Delete goes to the Recycle Bin; overwritten files can be restored for 7 days.
 - **Locked notes, locked files and vaults**: AES-256 with a password; even file names are hidden.
+- **Compress**: Foldy asks about a password, splitting and where to save, one at a time. It measures the best number of parallel tasks for your PC once, now or later as you choose, then uses it.
 - **Compare and sync two folders**: see only what differs between the panes, then sync.
 - **Who is using this file?**: when a copy or delete fails, Foldy names the program holding it.
 
@@ -192,7 +194,7 @@ Download `Foldy-<version>-x64.msi` from the [latest release](https://github.com/
 >
 > — CHA SEONG HYUN
 
-That is why Foldy is released under GPL-3.0. If something bugs you or you have an idea, [open an issue](https://github.com/chadolkr/Foldy/issues) or send a pull request.
+That is why Foldy is released under GPL-3.0. If something bugs you or you have an idea, use **?** → **Send an idea** in the app (no sign-up), email [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com), [open an issue](https://github.com/chadolkr/Foldy/issues) or send a pull request.
 
 ## License
 

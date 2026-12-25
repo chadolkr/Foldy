@@ -1720,6 +1720,7 @@ public partial class ShellWindow : Window, IPaneHost
                 SecureFlows.PickFolderForVault(this, Shell, LocalHere());
             }
         });
+        Add("file.compress", Foldy.Core.Localization.Loc.T("sw.c.compress"), () => Compress(ShellViewModel.SelectedPaths(Shell.ActivePane)));
         Add("protect.backup", Foldy.Core.Localization.Loc.T("sw.c.backup"), () => _ = BackupFlow.RunAsync(this, Shell));
         Add("protect.ransom", Foldy.Core.Localization.Loc.T("sw.c.ransom"), () => _ = RansomCheckFlow.RunAsync(this, Shell));
         Add("file.versions", Foldy.Core.Localization.Loc.T("sw.c.versions"), () =>
@@ -3756,6 +3757,8 @@ public partial class ShellWindow : Window, IPaneHost
     public void ShowVersions(string file) => _ = SecureFlows.VersionsAsync(this, file, Shell);
 
     public void LockFile(string file) => _ = SecureFlows.LockFileAsync(this, file, Shell);
+
+    public void Compress(IReadOnlyList<string> paths) => _ = CompressFlow.RunAsync(this, Shell, paths, LocalHere());
 
     public void PutInVault(string folder) => _ = SecureFlows.PutInVaultAsync(this, folder, Shell);
 

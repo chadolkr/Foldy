@@ -30,6 +30,8 @@
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
   <ItemGroup>
+    <!-- 암호를 건 압축에 쓰는 7-Zip (assets/tools/7zip/README.md) -->
+    <None Include="..\..\assets\tools\7zip\**" LinkBase="tools\7zip" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="..\..\assets\help\**" LinkBase="help" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

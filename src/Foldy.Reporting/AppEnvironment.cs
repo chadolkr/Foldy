@@ -35,7 +35,7 @@ public static class ReportingConfig
         }
     }
 
-    /// <summary>인터넷이 안 되는 PC에서 보여 줄 메일 주소. 정해지기 전에는 비어 있고, 비어 있으면 화면에 메일 안내가 없다.</summary>
+    /// <summary>인터넷이 안 되는 PC에서 보여 줄 Foldy 전용 메일 주소. 비어 있으면 화면에 메일 안내가 없다.</summary>
     public static string? ContactEmail => Meta("FoldyContactEmail") is { Length: > 0 } m ? m : null;
 
     public static string RepositoryUrl => Meta("FoldyRepositoryUrl") is { Length: > 0 } r ? r.TrimEnd('/') : "https://github.com/chadolkr/Foldy";

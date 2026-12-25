@@ -117,13 +117,14 @@
 
 ### 6. 폴더 틀로 한 번에 만들기 · Ctrl+Shift+T
 
-PARA, Johnny.Decimal, 가족 서류, 프로젝트 단계(PMBOK·IT 개발·건설 설계), 유튜브 영상 같은 폴더 구조를 미리 보고 한 번에 만들어요.
+PARA, Johnny.Decimal, 가족 서류, 프로젝트 단계(PMBOK·IT 개발·건설 설계), 공무원 업무 자료, 유튜브 영상 같은 폴더 구조를 미리 보고 한 번에 만들어요.
 
 <details>
 <summary>자세히 보기</summary>
 
 - 폴더마다 무엇을 넣는지 설명이 붙어 있어요.
-- 잘 알려진 정리법·표준 19가지와, Foldy가 제안하는 유튜브 영상 틀이 있어요.
+- 잘 알려진 정리법·표준 19가지와, Foldy가 제안하는 공무원 업무 자료 틀, 유튜브 영상 틀이 있어요.
+- 공무원 틀은 업무 하나에 폴더 하나, 그 안을 연도로 나눠요. 담당이 바뀌면 업무 폴더 하나만 넘기면 돼요. 인사혁신처가 공개한 폴더 정리 방법을 참고했어요.
 - 유튜브 틀은 `날짜_분야_제목` 폴더 하나에 기획부터 올리기까지 모아요. 폴더 정리가 촬영 원본을 옮기지 않게 지켜요.
 - 이미 있는 폴더를 이 틀에 맞게 정리할 수도 있어요.
 
@@ -139,6 +140,7 @@ PARA, Johnny.Decimal, 가족 서류, 프로젝트 단계(PMBOK·IT 개발·건�
 
 - **휴지통·이전 버전**: Delete는 휴지통으로. 덮어쓴 파일은 7일 동안 되살릴 수 있어요.
 - **잠긴 메모·파일 잠그기·금고**: 암호로 잠가 두어요(AES-256). 파일 이름까지 숨겨요.
+- **압축하기**: 암호, 나누기, 저장할 곳을 차례로 물어요. 이 컴퓨터에 맞는 병렬 처리 수를 한 번 재 두고(지금 할지 다음에 할지 먼저 물어요) 빠르게 압축해요.
 - **두 폴더 비교하고 맞추기**: 양쪽 창을 비교해서 다른 것만 보여 주고, 맞출 수 있어요.
 - **누가 이 파일을 쓰고 있나요?**: 복사·삭제가 안 되면 붙잡고 있는 프로그램 이름을 알려 줘요.
 
@@ -213,7 +215,8 @@ Claude, Codex, Gemini, Cursor, VS Code, Antigravity를 단추 하나로 연결�
 
 누구나 함께할 수 있어요.
 
-- **버그·아이디어**: [이슈](https://github.com/chadolkr/Foldy/issues)에 남겨 주세요. 앱의 도움말 → 버그 신고를 쓰면 버전과 기록이 저절로 채워져요.
+- **의견**: 앱의 **?** → **의견 보내기**로 가입 없이 보낼 수 있어요. 어떻게 됐는지도 같은 창에서 볼 수 있어요.
+- **버그**: [이슈](https://github.com/chadolkr/Foldy/issues)에 남겨 주세요. 앱의 도움말 → 버그 신고를 쓰면 버전과 기록이 저절로 채워져요.
 - **코드**: 포크해서 고친 뒤 PR을 보내 주세요. 보내기 전에 `./build.ps1`이 통과하는지 확인해 주세요. AI로 만든 코드도 괜찮아요. PR에 밝혀 주세요([CONTRIBUTING.md](CONTRIBUTING.md)).
 - **원칙**: 복잡한 기능보다 단순하고 안정적인 쪽을 골라요. [디자인 원칙](docs/DESIGN-PRINCIPLES.md)을 먼저 읽어 주세요.
 - **주의**: 회사·개인 정보는 코드·이슈·화면 캡처에 넣지 말아 주세요. 기여한 코드는 GPL-3.0-or-later로 배포돼요.
@@ -231,7 +234,7 @@ Team roles / 역할:
 - Committers and reviewers / 커미터·리뷰어: [CHA SEONG HYUN](https://github.com/chadolkr)
 - Approvers / 승인자: [CHA SEONG HYUN](https://github.com/chadolkr)
 
-Privacy policy / 개인정보 정책: [PRIVACY.md](PRIVACY.md). 이 프로그램은 사용자가 켜거나 직접 실행한 기능(업데이트 확인, 동의한 오류 보고, SFTP·Git 연결 등)을 빼고는 어떤 정보도 다른 네트워크 시스템으로 보내지 않습니다.
+Privacy policy / 개인정보 정책: [PRIVACY.md](PRIVACY.md). 이 프로그램은 사용자가 켜거나 직접 실행한 기능(업데이트 확인, 동의한 오류 보고, 직접 보낸 의견, SFTP·Git 연결 등)을 빼고는 어떤 정보도 다른 네트워크 시스템으로 보내지 않습니다.
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ## 왜 오픈소스인가요
@@ -241,7 +244,7 @@ This program will not transfer any information to other networked systems unless
 > — CHA SEONG HYUN
 
 그래서 Foldy는 GPL-3.0으로 공개합니다.
-쓰다가 불편한 점이나 아이디어가 있으면 언제든 [이슈](https://github.com/chadolkr/Foldy/issues)와 PR로 함께해 주세요.
+쓰다가 불편한 점이나 아이디어가 있으면 언제든 앱의 의견 보내기나 메일([foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)), [이슈](https://github.com/chadolkr/Foldy/issues)와 PR로 함께해 주세요.
 
 ## 라이선스
 

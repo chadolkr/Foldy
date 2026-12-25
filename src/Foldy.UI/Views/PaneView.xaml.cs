@@ -1357,6 +1357,11 @@ public partial class PaneView : UserControl
             extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.openNewTab"), () => pane.NewFolderTab(paths[0], activate: false)));
         }
 
+        if (e.Index >= 0 && paths.Length > 0 && !paths.Any(Foldy.Presentation.Navigation.PathUtil.IsSftp))
+        {
+            extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.compress"), () => host.Compress(paths)));
+        }
+
         if (local && oneFile)
         {
             extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.encrypt"), () => host.LockFile(paths[0])));

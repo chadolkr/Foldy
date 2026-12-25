@@ -730,6 +730,43 @@ public partial class ShellWindow
             g.Close();
         });
 
+        // 압축하기 (1.32.0): 처음 한 번의 최적화 과정, 차례로 묻는 화면, 다 만든 뒤
+        await DocSceneAsync("compress-tune", async () =>
+        {
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 560 });
+            _ = g.AskAsync(Foldy.App.Services.CompressFlow.TuneQuestion(16), Foldy.App.Services.CompressFlow.TuneChoices());
+            await DocShotDialogAsync("compress-tune-ask", g, 600);
+            g.ClearMessages();
+            g.Say(Foldy.Core.Localization.Loc.T("cz.tune.start"));
+            var board = new Foldy.App.Services.CompressFlow.TuningBoard(g);
+            foreach (var (big, n, speed) in ((bool, int, double)[])[(false, 1, 62e6), (false, 8, 385e6), (false, 12, 462e6), (false, 16, 470e6), (true, 1, 71e6), (true, 8, 470e6), (true, 12, 610e6), (true, 16, 655e6)])
+            {
+                board.Add(new(big, n, speed));
+            }
+
+            g.Say(Foldy.App.Services.CompressFlow.DoneText(new(16, 12, 16, 7.5, 9.2)));
+            _ = g.AskAsync(null, ("skip", Foldy.Core.Localization.Loc.T("cz.tune.skip")));
+            await DocShotDialogAsync("compress-tune", g, 600);
+            g.Close();
+        });
+
+        await DocSceneAsync("compress-steps", async () =>
+        {
+            var s = new Foldy.Core.Compress.CompressSelection(DemoProj, [], 128, 312_000_000, 90_000_000, 0, [], ["setup.exe"]);
+            var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("cz.title")) { Height = 420 });
+            Foldy.App.Services.CompressFlow.Describe(g, s);
+            _ = g.AskAsync(Foldy.App.Services.CompressFlow.PasswordQuestion(s), Foldy.App.Services.CompressFlow.PasswordChoices(s));
+            await DocShotDialogAsync("compress-steps", g, 600);
+            g.ClearMessages();
+            _ = g.AskAsync(Foldy.Core.Localization.Loc.T("cz.split.ask"), Foldy.App.Services.CompressFlow.SplitChoices());
+            await DocShotDialogAsync("compress-split", g, 600);
+            g.ClearMessages();
+            Foldy.App.Services.CompressFlow.DescribeDone(g, s, new(Foldy.Core.Compress.CompressEnd.Done, [.. Enumerable.Range(1, 9).Select(i => $@"{DemoProj}\project.7z.{i:D3}")], 158_000_000, []), password: true);
+            _ = g.AskAsync(null, ("look", Foldy.Core.Localization.Loc.T("cz.look")), ("close", Foldy.Core.Localization.Loc.T("cf.close")));
+            await DocShotDialogAsync("compress-done", g, 600);
+            g.Close();
+        });
+
         await DocSceneAsync("secure-memo-new", async () =>
         {
             var g = (GuideWindow)DocOpen(new GuideWindow(Foldy.Core.Localization.Loc.T("sec.newLocked")) { Height = 620 });

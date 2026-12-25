@@ -107,7 +107,8 @@ from syscat_strings import SYSCAT  # noqa: E402
 from cs_strings_ransom import RANSOM  # noqa: E402
 from cs_strings_backup import BACKUP  # noqa: E402
 from cs_strings_ideas import IDEAS  # noqa: E402
-for _k, _ko, _en, _es, _ja, _zh in SHELL + XAML + XAML2 + CS + MCP + PREVIEW + DISCOVER + SYSCAT + RANSOM + BACKUP + IDEAS:
+from cs_strings_compress import COMPRESS  # noqa: E402
+for _k, _ko, _en, _es, _ja, _zh in SHELL + XAML + XAML2 + CS + MCP + PREVIEW + DISCOVER + SYSCAT + RANSOM + BACKUP + COMPRESS + IDEAS:
     S[_k] = {"ko": _ko, "en": _en, "es": _es, "ja": _ja, "zh-Hans": _zh}
 
 

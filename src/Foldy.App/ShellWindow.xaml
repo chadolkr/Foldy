@@ -337,6 +337,8 @@
                   <MenuItem Header="{loc:T shell.tidy.wizard}" Tag="folder.wizard" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.method}" Tag="folder.manage" Click="OnGroupMenuItem" />
                   <Separator />
+                  <MenuItem Header="{loc:T shell.tidy.compress}" Tag="file.compress" Click="OnGroupMenuItem" />
+                  <Separator />
                   <MenuItem Header="{loc:T shell.tidy.markDone}" Tag="tag.done" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.markApplied}" Tag="tag.반영 완료" Click="OnGroupMenuItem" />
                   <Separator />

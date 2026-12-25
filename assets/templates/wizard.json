@@ -28,7 +28,8 @@
         "it-project": 1,
         "cde-project": 1,
         "gtd": 1,
-        "records-classification": 1
+        "records-classification": 1,
+        "public-service": 1
       }
     },
     {
@@ -161,6 +162,14 @@
             "client-project": 4
           },
           "reason": "고객 폴더 아래 날짜_프로젝트로 두면 시작일순으로 정렬됩니다."
+        },
+        {
+          "id": "public",
+          "label": "공공기관 업무예요 (공무원)",
+          "weights": {
+            "public-service": 10
+          },
+          "reason": "업무 폴더 안을 연도로 나누면 담당이 바뀔 때 폴더째 넘기기 쉽습니다."
         },
         {
           "id": "no",

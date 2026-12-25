@@ -25,21 +25,23 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 5. [Liberar espacio](#liberar-espacio) · análisis de carpetas
 6. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
 7. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+T
-8. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
-9. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
-10. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
-11. [Conectar con la IA](#conectar-con-la-ia)
-12. [Unidades del trabajo y unidades lentas](#unidades-del-trabajo-y-unidades-lentas)
-13. [Funciones para desarrolladores](#funciones-para-desarrolladores) · Git, SFTP, terminal
-14. [Primer inicio](#primer-inicio)
-15. [Un recorrido por la pantalla](#un-recorrido-por-la-pantalla)
-16. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
-17. [Atajos de teclado](#atajos-de-teclado)
-18. [Actualizaciones](#actualizaciones)
-19. [Avisar de un problema](#avisar-de-un-problema)
-20. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
-21. [Preguntas frecuentes](#preguntas-frecuentes)
-22. [Para saber más](#para-saber-más)
+8. [Comprimir archivos](#comprimir-archivos) · contraseña, dividir, correo
+9. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
+10. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
+11. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
+12. [Conectar con la IA](#conectar-con-la-ia)
+13. [Unidades del trabajo y unidades lentas](#unidades-del-trabajo-y-unidades-lentas)
+14. [Funciones para desarrolladores](#funciones-para-desarrolladores) · Git, SFTP, terminal
+15. [Primer inicio](#primer-inicio)
+16. [Un recorrido por la pantalla](#un-recorrido-por-la-pantalla)
+17. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
+18. [Atajos de teclado](#atajos-de-teclado)
+19. [Actualizaciones](#actualizaciones)
+20. [Enviar una idea](#enviar-una-idea)
+21. [Avisar de un problema](#avisar-de-un-problema)
+22. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
+23. [Preguntas frecuentes](#preguntas-frecuentes)
+24. [Para saber más](#para-saber-más)
 
 ## Muchas herramientas en un solo Foldy
 
@@ -269,9 +271,9 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 <details>
 <summary>Ver detalles</summary>
 
-**Plantillas incluidas (métodos y normas conocidos, más una para YouTube propuesta por Foldy)**
+**Plantillas incluidas (métodos y normas conocidos, más dos propuestas por Foldy: administración pública y YouTube)**
 
-- **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa
+- **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa, documentos de la administración pública
 - **Proyectos (etapas de normas internacionales)**: gestión de proyectos (PMBOK), documentos de desarrollo de sistemas (ISO/IEC/IEEE 12207), información de construcción y diseño (ISO 19650), registros de la organización (ISO 15489)
 - **Investigación y datos**: Cookiecutter Data Science, BIDS (neuroimagen), TIER investigación reproducible
 - **Fotos, creación, archivo**: archivo de fotos y vídeos, recursos de diseño y creación, crear vídeos de YouTube, archivo por fecha
@@ -292,12 +294,49 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 💡 Use el método que use, ponga arriba una `00_Entrada`. Deje ahí primero los archivos nuevos y repártalos una vez por semana: así nada se acumula.
 
+**Documentos de la administración pública** crea una carpeta por tarea, dividida por años. Si cambia el responsable, basta con entregar una carpeta.
+
+- Cada tarea tiene `00_Traspaso`, para procedimientos y notas de traspaso, y una carpeta por año con 01_Plan, 02_Ejecución y 03_Resultados. Lo entregado al parlamento, a auditorías y a solicitudes de información va en `98_Solicitudes de datos`; los formularios y directrices, en `99_Común`.
+- Para la siguiente tarea, use la plantilla dentro de Archivos de trabajo con otro número. En un año nuevo, con el mismo número y nombre solo se añade el año, y sus archivos no cambian.
+- Termine los nombres en V1 si es un borrador, F1 si lo corrigió tras enviarlo a aprobación y FF si ya está aprobado.
+- No guarde aquí documentos secretos ni reservados. Registre los documentos oficiales en el sistema de su organismo.
+- La división por tarea y periodo y los nombres de archivo se basan en los consejos publicados por el Ministerio de Gestión de Personal de Corea. Las carpetas de plan, ejecución y resultados son una propuesta de Foldy, no una norma oficial.
+
 **Crear vídeos de YouTube** crea una carpeta por vídeo, dividida en 01_Plan, 02_Grabación, 03_Sonido, 04_Gráficos, 05_Edición y 06_Publicación.
 
 - Los nombres siguen `Fecha_Tema_Título`, como `2026-12-24_Libro_Título del libro` o `2026-12-24_Producto_Aspiradora sin cable`, así que el nombre ya dice qué tipo de vídeo es. Si solo trata un tema, déjelo vacío.
 - Use la misma plantilla para el próximo vídeo. Si la crea dentro de la carpeta YouTube, se añade ahí y `_Compartido` (logo, música) queda igual.
 - Cuando empiece a editar, no mueva los originales: los clips desaparecerían en su editor. El orden de carpetas de Foldy tampoco toca estas carpetas.
 - No es un estándar oficial. Es una estructura que propone Foldy, basada en métodos que han compartido varios youtubers.
+
+</details>
+
+## Comprimir archivos
+
+Seleccione archivos o carpetas, haga clic derecho y elija **Comprimir…**. También está en **Ordenar**, en el menú izquierdo, o escriba "comprimir" en Ctrl+Space. Foldy pregunta solo tres cosas, una por una.
+
+1. **¿Poner una contraseña?** Con ella se ocultan hasta los nombres de los archivos.
+2. **¿Dividir en varios archivos?** Elija el tamaño para correo (18 MB cada uno) o el que quiera.
+3. **¿Dónde lo guardo?** En la misma carpeta, en el escritorio o donde prefiera.
+
+Los originales no se tocan. La primera vez, Foldy pregunta si quiere **ajustar la compresión a su equipo** ahora. Mide una sola vez cuántos archivos conviene comprimir a la vez y recuerda el resultado. Suele tardar unos 10 segundos, o unos minutos en un equipo lento. Si está ocupado, elija **Hacerlo después**. Puede comprimir de inmediato y elegir **Ajustar a mi equipo** al terminar cualquier compresión.
+
+**Enviar programas (.exe, etc.) por correo**: ponga una contraseña. Sin ella, servicios como Gmail bloquean el archivo. Incluso con contraseña puede bloquearse. En ese caso, súbalo a Google Drive u otra nube y envíe el enlace. No escriba la contraseña en el mismo correo; dígala por teléfono o por mensaje.
+
+![La ventana Comprimir pregunta por la contraseña](images/es/compress-steps.png)
+
+<details>
+<summary>Ver detalles</summary>
+
+![Medición del mejor número de tareas en paralelo](images/es/compress-tune.png)
+
+- **Sin contraseña: `.zip`**. Se abre directamente en Windows. Con muchos archivos o con uno grande, el trabajo se reparte entre varios núcleos.
+- **Con contraseña: `.7z`**. Usa cifrado fuerte (AES-256). Para abrirlo hace falta un programa como 7-Zip. Si se olvida la contraseña, nadie podrá abrirlo, y Foldy no la guarda.
+- **Archivos divididos: `.001`, `.002`…**. Póngalos todos en una carpeta y abra el `.001` con un programa como 7-Zip.
+- No se incluyen los enlaces ni los archivos que solo están en línea. Si algún archivo no se puede leer, Foldy le dice cuál.
+- Si lo detiene, se quita el archivo a medio hacer. No se pueden comprimir juntos elementos de unidades distintas.
+- El número de tareas en paralelo se basa en los núcleos lógicos y se mide por separado para muchos archivos pequeños y para uno grande. Se guarda solo en este PC.
+- Los archivos con contraseña los crea [7-Zip](https://www.7-zip.org) (Igor Pavlov, GNU LGPL), que viene con Foldy.
 
 </details>
 
@@ -560,6 +599,24 @@ Foldy consigue las versiones nuevas por sí solo. Cuando hay una lista, aparece 
 
 </details>
 
+## Enviar una idea
+
+¿Algo le resulta incómodo o echa en falta una función? Pulse **?** abajo del menú izquierdo → **Enviar una idea…**, escríbala y pulse **Enviar**. No hace falta registrarse ni dar un correo.
+
+El desarrollador lee todas las ideas y decide. No todo se podrá incluir, pero en **Tus ideas**, en la misma ventana, verá qué pasó con la suya.
+
+<details>
+<summary>Ver detalles</summary>
+
+- **Estado**: En revisión → Se va a incluir → Incluida. Si no es posible, dice "Esta vez no será posible". Si el desarrollador dejó una respuesta, también se ve.
+- **Foldy avisa cuando está incluida.** Cuando use la versión que lleva su idea, una línea arriba de la ventana se lo dirá una sola vez.
+- **¿Sin Internet?** La idea se guarda en este PC y se envía sola cuando haya conexión. Si el PC nunca tiene Internet, use **Copiar texto** y envíela desde otro dispositivo a [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com). El estado de las ideas enviadas por correo no aparece en la aplicación.
+- **Qué se envía**: su texto, el tipo de idea, la versión de Foldy y el idioma de la pantalla. No se envían su nombre ni sus archivos. Las ideas no se publican, pero no escriba nada secreto.
+- **El estado solo se ve en el PC desde el que la envió.**
+- Si algo falla o muestra un error, use [Avisar de un problema](#avisar-de-un-problema). Incluye registros que ayudan a encontrar la causa.
+
+</details>
+
 ## Avisar de un problema
 
 Si algo no va bien, pulse **Avisar de un problema** abajo del menú izquierdo. Se abre una página de GitHub con las versiones de la aplicación y de Windows y los registros recientes ya rellenados.
@@ -609,7 +666,7 @@ La preparación para buscar aún no ha terminado o está apagada. Mire el estado
 <details>
 <summary>¿De verdad es gratis? ¿Funciona sin internet?</summary>
 
-Sí. Sin anuncios ni funciones de pago. Todo funciona sin conexión. Internet solo se usa para buscar actualizaciones, los informes de problemas que acepte y las conexiones SFTP·Git que haga usted.
+Sí. Sin anuncios ni funciones de pago. Todo funciona sin conexión. Internet solo se usa para buscar actualizaciones, los informes de problemas que acepte, las ideas que envíe y las conexiones SFTP·Git que haga usted.
 
 </details>
 
@@ -653,5 +710,6 @@ Desactive Ajustes → General → "Mostrar efectos de movimiento".
 - **Notas técnicas** (en inglés): cómo está hecho Foldy (diagrama de arquitectura) y los trucos ocultos que lo hacen rápido y sin bloqueos → [docs/TECHNICAL.en.md](https://github.com/chadolkr/Foldy/blob/main/docs/TECHNICAL.en.md)
 - **Sitio web**: https://chadolkr.github.io/Foldy/es/
 - **Código fuente y avisos**: https://github.com/chadolkr/Foldy
+- **Contacto**: [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com)
 - **Privacidad**: sin anuncios, sin estadísticas, sin rastreo. Sus archivos se quedan en su PC.
 - **Licencia**: GPL-3.0-or-later. Cualquiera puede usarlo, cambiarlo y compartirlo gratis.
