@@ -32,7 +32,7 @@ Foldy uses the following open-source components, each under its own license.
 | foldhash, zlib-rs | Zlib |
 | memchr, byteorder | Unlicense OR MIT |
 
-unegg는 두 곳을 고친 사본을 넣었어요. 고친 내용과 라이선스 전문은 `engine/vendor/unegg`에 있어요.
+unegg는 조금 고친 사본을 넣었어요. 고친 내용과 라이선스 전문은 `engine/vendor/unegg`에 있어요.
 
 ## 글꼴·도구 / Fonts and tools
 

@@ -2,7 +2,7 @@
 /// Uses PBKDF2-HMAC-SHA1 key derivation.
 /// WinZip AE-2 compatible: counter starts at 1, little-endian increment.
 use aes::cipher::{BlockCipherEncrypt, KeyInit};
-use pbkdf2::pbkdf2_hmac;
+use pbkdf2::pbkdf2_hmac_array;
 use sha1::Sha1;
 
 use crate::crypto::Decryptor;
@@ -40,16 +40,17 @@ impl AesCtrDecryptor {
         salt: &[u8],
         stored_verifier: &[u8; 2],
     ) -> EggResult<Self> {
-        let key_size = match mode {
-            1 => 16, // AES-128
-            3 => 32, // AES-256
+        // PBKDF2-HMAC-SHA1: derive key_size*2 + 2 bytes.
+        // Foldy: take the derived key directly instead of filling a zeroed buffer,
+        // which CodeQL reads as a hard-coded key.
+        let pw = password.as_bytes();
+        let (key_size, derived) = match mode {
+            // AES-128
+            1 => (16, pbkdf2_hmac_array::<Sha1, 34>(pw, salt, 1000).to_vec()),
+            // AES-256
+            3 => (32, pbkdf2_hmac_array::<Sha1, 66>(pw, salt, 1000).to_vec()),
             _ => return Err(EggError::UnsupportedEncryption(mode)),
         };
-
-        // PBKDF2-HMAC-SHA1: derive key_size*2 + 2 bytes
-        let dk_len = key_size * 2 + 2;
-        let mut derived = vec![0u8; dk_len];
-        pbkdf2_hmac::<Sha1>(password.as_bytes(), salt, 1000, &mut derived);
 
         let enc_key = &derived[..key_size];
         let auth_key = derived[key_size..key_size * 2].to_vec();
