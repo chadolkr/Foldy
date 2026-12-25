@@ -1310,8 +1310,6 @@ dependencies = [
 [[package]]
 name = "unegg"
 version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1a34f635c93bdb8b8607385c192e1b47aab7c08d16b9d00bbf2bf161b57231d"
 dependencies = [
  "aes 0.9.4",
  "bzip2",
@@ -1322,7 +1320,6 @@ dependencies = [
  "libazo",
  "lzma-rs",
  "pbkdf2",
- "rpassword",
  "sha1 0.11.0",
 ]
 

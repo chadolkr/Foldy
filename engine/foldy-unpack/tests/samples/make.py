@@ -1,4 +1,4 @@
-"""시험용 압축 파일을 만든다 (다시 만들 때만 쓴다): python3 make.py <rar 5.5 위치> <rar 7 위치>
+"""시험용 압축 파일을 만든다 (다시 만들 때만 쓴다): python3 make.py <rar 5.5 위치> <rar 7 위치> <7za 위치>
 
 alz·egg는 Linux에서 만드는 프로그램이 없어 형식 설명대로 직접 쓴다. 만든 alz는 원조 unalz 0.65로, egg는 EggDotNet 0.4로도 풀어 보았다 (2026-12-25).
 """
@@ -18,6 +18,23 @@ crc = lambda b: zlib.crc32(b) & 0xFFFFFFFF
 def deflate(b):
     c = zlib.compressobj(9, 8, -15)
     return c.compress(b) + c.flush()
+
+
+def lzma(b):
+    """알집처럼: 앞 4바이트, 속성 5바이트, 끝 표시 없는 줄기. 7z 파일 안의 줄기를 꺼낸다 (32바이트 머리 바로 뒤)"""
+    with tempfile.TemporaryDirectory() as t:
+        src, out = os.path.join(t, "a"), os.path.join(t, "a.7z")
+        with open(src, "wb") as f:
+            f.write(b)
+        subprocess.run([sys.argv[3], "a", "-t7z", "-m0=LZMA:d=1m:lc=3:lp=0:pb=2", "-mhc=off", out, src], check=True, stdout=subprocess.DEVNULL)
+        with open(out, "rb") as f:
+            d = f.read()
+    return b"\x04\x41\x05\x00" + U("<BI", 0x5D, 1 << 20) + d[32 : 32 + struct.unpack_from("<Q", d, 12)[0]]
+
+
+def noise(i):
+    b = b"".join(hashlib.sha256(f"{i}-{j}".encode()).digest() for j in range(4 + i % 9))
+    return "".join(chr(97 + (x % (20 + i % 60) + 40) % 26) for x in b).encode("utf-16-le")
 
 
 class ZipCrypto:
@@ -64,12 +81,12 @@ END = U("<I", 0x08E28222)
 field = lambda sig, d: U("<IBH", sig, 0, len(d)) + d
 
 
-def egg(files, method=1, solid=False, pw=None, aes=False):
+def egg(files, method=1, solid=False, pw=None, aes=False, posix=False):
     o = b"EGGA" + U("<HII", 0x100, 0x1234, 0) + (field(0x24E5A060, b"") if solid else b"") + END
-    pack = {0: bytes, 1: deflate, 2: bz2.compress}[method]
+    pack = {0: bytes, 1: deflate, 2: bz2.compress, 4: lzma}[method]
     stream, rest = pack(b"".join(b for _, b in files)) if solid else b"", 0
     for i, (n, b) in enumerate(files):
-        o += U("<IIQ", 0x0A8590E3, i, len(b)) + field(0x0A8591AC, n.encode()) + field(0x2C86950B, U("<QB", FILETIME, 0))
+        o += U("<IIQ", 0x0A8590E3, i, len(b)) + field(0x0A8591AC, n.encode()) + (field(0x1EE922E5, U("<IIIq", 0o100644, 0, 0, 1766665810)) if posix else field(0x2C86950B, U("<QB", FILETIME, 0)))
         last = i == max(j for j, f in enumerate(files) if f[1])
         d = b""
         if solid and b:  # 한 줄기를 파일 수만큼 토막 낸다
@@ -107,6 +124,9 @@ save("password.alz", alz(FILES, PW))
 save("escape.alz", alz([("../../밖.txt", b"x"), ("C:\\a.txt", b"y")]))
 save("deflate.egg", egg(FILES))
 save("bzip2.egg", egg(FILES, 2))
+# 294와 846은 크기를 모르고 풀면 마지막 0x00 한 바이트를 빠뜨리는 내용이다 (드물다: 0~999 가운데 셋)
+save("lzma.egg", egg(FILES + [(f"자료/조각/{i}.txt", noise(i)) for i in (294, 846)], 4))
+save("posix.egg", egg(FILES, posix=True))
 save("solid.egg", egg(FILES, solid=True))
 save("password.egg", egg(FILES, pw=PW))
 save("aes.egg", egg(FILES, pw=PW, aes=True))

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, SystemTime};
 
+use chrono::TimeZone;
 use foldy_unpack::{Fail, Progress, extract, list};
 
 /// 암호를 건 시험 파일의 암호.
@@ -202,11 +203,35 @@ fn nothing_is_written_outside_the_folder() {
     );
 }
 
+/// 알집의 "압축률 가장 높게": LZMA 조각에 끝 표시가 없어, 크기를 모르고 풀면
+/// 마지막 0x00 한 바이트를 빠뜨리고 멈추는 일이 있다.
+#[test]
+fn lzma_blocks_without_an_end_marker_unpack() {
+    for threads in [1, 4] {
+        let mut got = unpacked(&sample("lzma.egg"), None, threads).unwrap();
+        // 한 바이트가 모자라던 내용. 바이트가 맞는지는 푸는 쪽이 CRC로 본다
+        for (name, size) in [("자료/조각/294.txt", 640), ("자료/조각/846.txt", 256)] {
+            assert_eq!(got.remove(name).map(|b| b.len()), Some(size), "{name}");
+        }
+        assert_eq!(got, expected());
+    }
+}
+
 #[test]
 fn dates_are_kept() {
-    // 2025-12-25 12:30:10 UTC. rar 5와 egg는 세계 시각을 적는다
-    let want = SystemTime::UNIX_EPOCH + Duration::from_secs(1_766_665_810);
-    for name in ["rar5.rar", "deflate.egg", "solid.egg"] {
+    // 2025-12-25 12:30:10 UTC. rar 5와 POSIX 날짜의 egg는 세계 시각을 적는다
+    let utc = SystemTime::UNIX_EPOCH + Duration::from_secs(1_766_665_810);
+    // 알집은 egg의 Windows 날짜에 그 PC의 현지 시각을 적는다: 시계가 같은 12:30:10이어야 한다
+    let local = chrono::Local
+        .with_ymd_and_hms(2025, 12, 25, 12, 30, 10)
+        .unwrap()
+        .into();
+    for (name, want) in [
+        ("rar5.rar", utc),
+        ("posix.egg", utc),
+        ("deflate.egg", local),
+        ("solid.egg", local),
+    ] {
         let t = Temp::new();
         extract(&sample(name), &t.0, None, 1, &Progress::default()).unwrap();
         assert_eq!(

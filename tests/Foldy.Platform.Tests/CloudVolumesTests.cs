@@ -11,6 +11,7 @@ public sealed class CloudVolumesTests
     [InlineData("Google Drive", "FAT32", true)]
     [InlineData("google drive", null, true)]
     [InlineData(null, "GoogleDriveFS", true)]
+    [InlineData("NAVER WORKS Drive", "NTFS", true)]
     [InlineData("Local Disk", "NTFS", false)]
     [InlineData(null, "NTFS", false)]
     [InlineData(null, null, false)]

@@ -80,7 +80,7 @@ Foldy's biggest strength is that **every kind of drive gets ready to search with
 | Local NTFS (no service: "Just for me" or Store) | Read folder lists in parallel | Unprivileged USN records, changed folders only |
 | USB · SD (exFAT · FAT) | One at a time, yielding to Windows | Only folders whose time changed |
 | Work and network drives | Measure the best parallel width | Only folders whose time changed (self-tested) |
-| Cloud drives such as Google Drive | Read in parallel | Everything each time (folder times don't change) |
+| Cloud drives such as Google Drive and NAVER WORKS Drive | Read in parallel | Everything each time (folder times don't change) |
 
 ### NTFS drives: the MFT and the change journal
 

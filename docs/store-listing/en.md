@@ -92,6 +92,10 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.33.1
+• NAVER WORKS Drive: fixed new files sometimes missing from search, and previews no longer download files.
+• Extract: fixed the "downloaded from the internet" mark sometimes missing on extracted files, some egg files made with maximum compression not opening, and wrong dates on files from egg.
+
 1.33.0
 • Extract: right-click an archive → Extract. Opens zip, 7z, rar, alz and egg, even with a password or split, and never overwrites your files.
 • Make this for me: a new button at the bottom of the left menu. Tell us what's inconvenient or missing, no sign-up needed.
@@ -107,10 +111,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.31.1
 • Fixed: deleting with administrator rights could end in an error even though it had worked, and closing a document tab while it was loading, or closing Foldy, could cause an error.
-
-1.31.0
-• YouTube video template: one Date_Topic_Title folder per video, with six steps from plan to upload.
-• Tidying keeps folders with video or design editing files together, and syncing two panes now compares them too.
 
 ## Product features (one per line)
 

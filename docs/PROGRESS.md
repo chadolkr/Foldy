@@ -2,6 +2,8 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
+- 2026-12-26 (1.33.1 준비): 진짜 알집 egg로 시험하고 고침(engine/vendor/unegg 사본, `wall_clock`). DECISIONS.md 같은 날짜 항목.
+- 2026-12-25 (1.33.1 준비): 네이버웍스 드라이브 시험과 고침(`CloudVolumes`, `SlowCrawler.Signal`, `DriveItem.HasSpace`). DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.33.0 준비): 압축 풀기(Core/Compress/Extractor·ParallelUnzip, App/Services/ExtractFlow, rar·alz·egg는 engine/foldy-unpack), 압축할 것을 체크 상자로 고르기(App/PickList). DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.32.0 준비): 공무원 업무 자료 틀(public-service, 내장 21가지), 도우미 질문에 "공공기관 업무예요". 번역 build/i18n/templates_tr6.py. DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.33.0 준비): 의견 보내기(`IdeaWindow`, `IdeaBox`, `ShellWindow.Ideas.cs`), 서버 `/v1/ideas`·`/v1/ideas/status`(tools/crash-relay/src/ideas.ts). 검토 방법은 docs/ideas.md. 서버를 먼저 배포한 뒤 앱을 낸다. 연락 메일은 foldyfilemanager@gmail.com(`FoldyContactEmail`).

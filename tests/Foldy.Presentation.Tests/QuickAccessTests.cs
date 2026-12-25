@@ -124,6 +124,15 @@ public class DriveSpaceTests
     }
 
     [Fact]
+    public void Placeholder_capacity_of_a_cloud_drive_is_not_shown()
+    {
+        var fake = new DriveItem(@"W:\", DriveKind.Fixed, "NAVER WORKS Drive", FreeBytes: 1L << 60, TotalBytes: 1L << 60, Cloud: true);
+        fake.HasSpace.Should().BeFalse();
+        fake.SpaceText.Should().BeEmpty();
+        new DriveItem(@"G:\", DriveKind.Fixed, "Google Drive", FreeBytes: 1L << 40, TotalBytes: 2L << 40, Cloud: true).HasSpace.Should().BeTrue();
+    }
+
+    [Fact]
     public void Old_session_json_gets_sidebar_and_tree_defaults()
     {
         var s = System.Text.Json.JsonSerializer.Deserialize<SessionState>("{\"schemaVersion\":1}", JsonFileStore.Options)!;

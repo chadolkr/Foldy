@@ -2260,12 +2260,15 @@ public sealed class SlowCrawler : IDisposable
         }
     }
 
-    /// <summary>싼 변경 신호: 남은 공간과 맨 위 폴더 시각. 알 수 없으면 null.</summary>
+    /// <summary>
+    /// 싼 변경 신호: 남은 공간과 맨 위 폴더 시각. 알 수 없으면 null.
+    /// 남은 공간이 1PB가 넘으면 진짜가 아니라 늘 같은 가짜 값이다(네이버웍스 드라이브는 1EB): 바뀌었는지 알 수 없으므로 null.
+    /// </summary>
     private long[]? Signal(string root)
     {
         var free = FreeSpaceOf(root);
         var t = DirTime(root);
-        return free is { } f && t != 0 ? [f, t] : null;
+        return free is { } f and < 1L << 50 && t != 0 ? [f, t] : null;
     }
 
     /// <summary>

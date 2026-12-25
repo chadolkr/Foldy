@@ -300,6 +300,23 @@ public sealed class SlowCrawlerTests : IDisposable
     }
 
     [Fact]
+    public void Regular_gathering_is_not_skipped_when_free_space_is_a_placeholder()
+    {
+        // 네이버웍스 드라이브는 남은 공간이 늘 1EB이고 맨 위 폴더 시각도 안 바뀐다 (2026-12-25 실측)
+        Make(@"a\처음.txt");
+        using (var first = new SlowCrawler(_store, () => [_root]) { FreeSpaceOf = _ => 1L << 60 })
+        {
+            first.CrawlOnce(_root, TestContext.Current.CancellationToken);
+            File.SetLastWriteTimeUtc(first.StoreFor(_root).FilePath, DateTime.UtcNow.AddHours(-2));
+        }
+
+        Make(@"a\나중.txt");
+        using var c = new SlowCrawler(_store, () => [_root]) { RescanEvery = TimeSpan.FromHours(1), FreeSpaceOf = _ => 1L << 60 };
+        c.Start();
+        WaitFor(() => c.LastPass is not null && c.StoreFor(_root).Search("나중", 10).Any());
+    }
+
+    [Fact]
     public void Drive_with_files_that_reads_as_empty_is_a_problem_not_done()
     {
         // 2026-11-23 회사 PC: 29GB를 쓴 K:가 "색인 완료 · 0개"로 나왔다

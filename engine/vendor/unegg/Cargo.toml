@@ -1,0 +1,22 @@
+# unegg 0.3.0 (MIT, https://github.com/alkegi/unegg)의 사본. 고친 곳은 README.md에 적었다.
+[package]
+name = "unegg"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.88"
+description = "EGG archive extractor"
+license = "MIT"
+repository = "https://github.com/alkegi/unegg"
+publish = false
+
+[dependencies]
+aes = "0.9"
+bzip2 = "0.6"
+crc32fast = "1"
+encoding_rs = "0.8"
+flate2 = "1"
+hmac = "0.13"
+libazo = "0.1"
+lzma-rs = "0.3"
+pbkdf2 = "0.13"
+sha1 = "0.11"
