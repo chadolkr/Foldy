@@ -322,8 +322,12 @@ The originals stay as they are. The first time, Foldy asks whether to **tune for
 
 **Emailing programs (.exe and so on)**: add a password. Without one, services like Gmail block the archive. Even with a password it may be blocked. If so, upload it to Google Drive or another cloud and send the link. Don't put the password in the same email; tell the person by phone or text.
 
+![The Compress window asking about a password](images/en/compress-steps.png)
+
 <details>
 <summary>Show details</summary>
+
+![Measuring the best number of parallel tasks](images/en/compress-tune.png)
 
 - **Without a password: `.zip`**. It opens right in Windows. Many files or one big file, the work is spread over several cores.
 - **With a password: `.7z`**. It uses strong encryption (AES-256). To open it, people need a program such as 7-Zip. If the password is forgotten, no one can open it, and Foldy doesn't save it.

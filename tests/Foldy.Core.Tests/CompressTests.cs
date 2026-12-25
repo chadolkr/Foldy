@@ -100,9 +100,12 @@ public sealed class CompressTests : IDisposable
         }
     }
 
-    private static (int Code, string Out) SevenZip(params string[] args)
+    private static (int Code, string Out) SevenZip(params string[] args) => SevenZipTyping(null, args);
+
+    /// <param name="typed">사람이 치듯 표준 입력으로 건넬 암호 (Windows의 7-Zip은 명령줄 암호 속 큰따옴표를 읽지 못한다).</param>
+    private static (int Code, string Out) SevenZipTyping(string? typed, params string[] args)
     {
-        var psi = new ProcessStartInfo(SevenZa) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, StandardOutputEncoding = Encoding.UTF8 };
+        var psi = new ProcessStartInfo(SevenZa) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8 };
         psi.ArgumentList.Add("-sccUTF-8");
         foreach (var a in args)
         {
@@ -110,6 +113,11 @@ public sealed class CompressTests : IDisposable
         }
 
         using var p = Process.Start(psi)!;
+        if (typed is not null)
+        {
+            p.StandardInput.Write(typed + "\n");
+        }
+
         p.StandardInput.Close();
         var err = p.StandardError.ReadToEndAsync();
         var text = p.StandardOutput.ReadToEnd() + err.Result;
@@ -195,7 +203,7 @@ public sealed class CompressTests : IDisposable
         SevenZip("l", "-pwrong password", Out("d.7z")).Code.Should().NotBe(0);
 
         var to = Path.Combine(_root, "back");
-        var (code, text) = SevenZip("x", "-p" + password, "-o" + to, Out("d.7z"));
+        var (code, text) = SevenZipTyping(password, "x", "-o" + to, Out("d.7z"));
         code.Should().Be(0, text);
         foreach (var (name, data) in files)
         {

@@ -322,8 +322,12 @@ Los originales no se tocan. La primera vez, Foldy pregunta si quiere **ajustar l
 
 **Enviar programas (.exe, etc.) por correo**: ponga una contraseña. Sin ella, servicios como Gmail bloquean el archivo. Incluso con contraseña puede bloquearse. En ese caso, súbalo a Google Drive u otra nube y envíe el enlace. No escriba la contraseña en el mismo correo; dígala por teléfono o por mensaje.
 
+![La ventana Comprimir pregunta por la contraseña](images/es/compress-steps.png)
+
 <details>
 <summary>Ver detalles</summary>
+
+![Medición del mejor número de tareas en paralelo](images/es/compress-tune.png)
 
 - **Sin contraseña: `.zip`**. Se abre directamente en Windows. Con muchos archivos o con uno grande, el trabajo se reparte entre varios núcleos.
 - **Con contraseña: `.7z`**. Usa cifrado fuerte (AES-256). Para abrirlo hace falta un programa como 7-Zip. Si se olvida la contraseña, nadie podrá abrirlo, y Foldy no la guarda.
