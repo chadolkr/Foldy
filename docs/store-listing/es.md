@@ -94,7 +94,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.33.1
 • NAVER WORKS Drive: corregido que algunos archivos nuevos no aparecieran al buscar; las vistas previas ya no descargan archivos.
-• Extraer: corregido que a veces faltara la marca de «descargado de Internet» en los archivos extraídos.
+• Extraer: corregidos la marca «descargado de Internet» que a veces faltaba, algunos egg que no se abrían y las fechas de sus archivos.
 
 1.33.0
 • Extraer: clic derecho en el archivo → Extraer. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos, sin sobrescribir nada.

@@ -183,7 +183,12 @@ fn listing(kind: &Kind) -> Result<Listing> {
                     folder: e.is_directory(),
                     link: false,
                     size: e.uncompressed_size,
-                    time: e.modified_time(),
+                    // 알집은 Windows 날짜를 세계 시각이 아니라 현지 시각으로 적는다
+                    time: if e.utc_time {
+                        e.modified_time()
+                    } else {
+                        e.modified_time().and_then(wall_clock)
+                    },
                 })
                 .collect(),
         },
@@ -210,6 +215,13 @@ fn rar_name(e: &rarchive::Entry) -> String {
         }
     }
     e.name.clone()
+}
+
+/// 세계 시각으로 읽은 값이 사실은 현지 시계의 시각일 때 바로잡는다.
+fn wall_clock(t: SystemTime) -> Option<SystemTime> {
+    use chrono::{DateTime, Local, TimeZone, Utc};
+    let at = DateTime::<Utc>::from(t).naive_utc();
+    Local.from_local_datetime(&at).earliest().map(Into::into)
 }
 
 /// DOS 날짜(그 PC의 현지 시각).

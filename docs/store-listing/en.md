@@ -94,7 +94,7 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.33.1
 • NAVER WORKS Drive: fixed new files sometimes missing from search, and previews no longer download files.
-• Extract: fixed the "downloaded from the internet" mark sometimes missing on extracted files.
+• Extract: fixed the "downloaded from the internet" mark sometimes missing on extracted files, some egg files made with maximum compression not opening, and wrong dates on files from egg.
 
 1.33.0
 • Extract: right-click an archive → Extract. Opens zip, 7z, rar, alz and egg, even with a password or split, and never overwrites your files.
