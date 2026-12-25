@@ -3,20 +3,20 @@
 
 TR = {
     "공무원 업무 자료": (
-        "Government work files",
-        "Documentos de la administración pública",
-        "公務員の業務資料",
-        "公务员工作资料"),
+        "Government work files (Korea)",
+        "Documentos de la administración pública (Corea)",
+        "公務員の業務資料 (韓国)",
+        "公务员工作资料（韩国）"),
     "공무원": (
         "Government",
         "Administración",
         "公務員",
         "公务员"),
-    "업무 하나에 폴더 하나, 그 안을 연도로 나눠 인계하기 쉬운 구조 (인사혁신처가 공개한 폴더 정리 방법 참고)": (
-        "One folder per duty, split by year, so it's easy to hand over (based on folder tips published by Korea's Ministry of Personnel Management)",
-        "Una carpeta por tarea, dividida por años, fácil de traspasar (basada en los consejos publicados por el Ministerio de Gestión de Personal de Corea)",
-        "業務 1 つにフォルダー 1 つ、中を年度で分けて引き継ぎやすい構成 (韓国の人事革新処が公開した整理方法を参考)",
-        "一项业务一个文件夹，里面按年份划分，方便交接（参考韩国人事革新处公开的文件夹整理方法）"),
+    "업무 하나에 폴더 하나, 그 안을 연도로 나눠 인계하기 쉬운 구조 (한국 공공기관 기준, 인사혁신처가 공개한 폴더 정리 방법 참고)": (
+        "One folder per duty, split by year, so it's easy to hand over (based on folder tips published by Korea's Ministry of Personnel Management). In other countries, check your office's own rules first",
+        "Una carpeta por tarea, dividida por años, fácil de traspasar (basada en los consejos publicados por el Ministerio de Gestión de Personal de Corea). En otros países, consulta antes las normas de tu organismo",
+        "業務 1 つにフォルダー 1 つ、中を年度で分けて引き継ぎやすい構成 (韓国の人事革新処が公開した整理方法を参考)。ほかの国では、先に職場の規則を確認してください",
+        "一项业务一个文件夹，里面按年份划分，方便交接（参考韩国人事革新处公开的文件夹整理方法）。其他国家请先确认所在单位的规定"),
     "업무 번호 (예: 01, 02)": (
         "Duty number (e.g. 01, 02)",
         "Número de la tarea (p. ej. 01, 02)",

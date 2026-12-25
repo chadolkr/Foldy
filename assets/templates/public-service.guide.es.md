@@ -1,6 +1,6 @@
-# Cómo usar Documentos de la administración pública
+# Cómo usar Documentos de la administración pública (Corea)
 
-> Una carpeta por tarea, dividida por años. Si cambia el responsable, basta con entregar una carpeta. La división por tarea y periodo, los números y los nombres de archivo se basan en los consejos que publicó en 2022 el Ministerio de Gestión de Personal de Corea. Las carpetas de plan, ejecución y resultados, y la 98 y la 99, son una propuesta de Foldy, no una norma oficial.
+> Una carpeta por tarea, dividida por años. Si cambia el responsable, basta con entregar una carpeta. La división por tarea y periodo, los números y los nombres de archivo se basan en los consejos que publicó en 2022 el Ministerio de Gestión de Personal de Corea. Las carpetas de plan, ejecución y resultados, y la 98 y la 99, son una propuesta de Foldy, no una norma oficial. Esta estructura sigue la práctica de los organismos públicos de Corea. En otros países, consulta antes las normas de tu organismo.
 
 ## Qué va en cada carpeta
 

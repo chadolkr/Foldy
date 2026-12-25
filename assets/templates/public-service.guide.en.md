@@ -1,6 +1,6 @@
-# How to use Government work files
+# How to use Government work files (Korea)
 
-> One folder per duty, split by year inside. When someone takes over, you hand on just one folder. Sorting by duty and period, the numbers and the file names are based on folder tips published in 2022 by Korea's Ministry of Personnel Management. The plan, progress and results folders and folders 98 and 99 are Foldy's suggestion, not a government standard.
+> One folder per duty, split by year inside. When someone takes over, you hand on just one folder. Sorting by duty and period, the numbers and the file names are based on folder tips published in 2022 by Korea's Ministry of Personnel Management. The plan, progress and results folders and folders 98 and 99 are Foldy's suggestion, not a government standard. This layout follows Korean public offices. In other countries, check your office's own rules first.
 
 ## What goes in each folder
 
