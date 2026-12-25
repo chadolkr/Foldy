@@ -47,7 +47,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Justo antes de ordenar, Foldy comprueba otra vez que nada haya cambiado.
 
 📁 Crear carpetas con una plantilla
-• Elige uno de 19 métodos conocidos, o una estructura propuesta por Foldy para la administración pública o YouTube, y todas las carpetas se crean de una vez.
+• Elige uno de 19 métodos conocidos, o la estructura para YouTube que propone Foldy, y todas las carpetas se crean de una vez.
 • PARA, GTD, Johnny.Decimal, gestión de proyectos (PMBOK), gestión documental (ISO 15489), datos de investigación, archivo de fotos, papeles del hogar y más.
 • Cada plantilla trae una breve guía de uso.
 
@@ -89,10 +89,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
-1.32.0
-• Plantilla para la administración pública: una carpeta por tarea, dividida por años; para traspasarla basta con entregar una carpeta.
-• El asistente de carpetas la recomienda si eliges trabajo de la administración pública.
-
 1.31.1
 • Corregido: eliminar con permisos de administrador podía acabar en error aunque hubiera funcionado, y cerrar la pestaña de un documento mientras se cargaba, o cerrar Foldy, podía causar un error.
 
@@ -110,6 +106,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 1.28.0
 • Copia de seguridad en un disco externo (menú Proteger): copia solo lo que cambió, conserva también la copia anterior y te recuerda desconectar el disco.
 
+1.27.0
+• Revisión contra ransomware (menú Proteger): busca carpetas compartidas que se abren sin contraseña y explica con palabras sencillas qué hacer si ya te afectó.
+• Al sincronizar dos paneles, se detiene y pregunta antes de que archivos que parecen bloqueados sobrescriban tu copia buena.
+
 ## Características del producto (una por línea)
 
 - Busca archivos, aplicaciones, configuración de Windows y cálculos con Ctrl+Espacio
@@ -120,7 +120,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 - Ordena el escritorio y Descargas paso a paso, con Deshacer en un clic
 - Ordena carpetas enormes con cientos de miles de archivos y sigue más tarde
 - Ve dónde están los archivos idénticos y elige cuál conservar
-- 19 plantillas de carpetas conocidas (PARA, GTD, PMBOK y más) y otras para la administración pública y YouTube
+- 19 plantillas de carpetas conocidas (PARA, GTD, PMBOK y más) y una para vídeos de YouTube
 - Mismos atajos, menús del botón derecho y arrastrar y soltar que el Explorador
 - Dos paneles, pestañas de colores, recuerda tus carpetas abiertas
 - Vista previa de fotos, documentos, PDF y código con F3
