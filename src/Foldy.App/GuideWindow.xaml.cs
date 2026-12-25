@@ -330,6 +330,9 @@ public partial class GuideWindow : Window
         return tcs.Task;
     }
 
+    /// <summary>이미 보여 준 말풍선에 줄이 늘었을 때 맨 아래가 보이게.</summary>
+    public void ScrollToEnd() => Scroller.ScrollToEnd();
+
     /// <summary>선택지 없이 기다리는 동안 (찾는 중, 옮기는 중).</summary>
     public void Busy() => Choices.Children.Clear();
 

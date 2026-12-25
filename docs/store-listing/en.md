@@ -57,6 +57,7 @@ See screenshots, a full guide and what changed in each version.
 • Look without opening: F3 previews photos, documents, PDFs and code. Notes (.md) are shown nicely formatted.
 • Slow network drives and USB sticks don't freeze it. The list shows up first.
 • Mistakes are OK: files overwritten while copying are kept aside for 7 days.
+• Compress: Foldy asks about a password, splitting and where to save, one at a time, and works at the best speed for your PC.
 • Password-locked notes, and vaults that lock several files together.
 • Kids play basketball while your files copy. You can turn it off in Settings.
 
@@ -90,6 +91,9 @@ It is off by default, read-only when on, and only works inside this computer.
 ## What's new in this version
 
 1.32.0
+• Compress: right-click → Compress. Foldy asks about a password, splitting and where to save, one at a time. With a password, file names are hidden too.
+• It measures the best number of parallel tasks for your PC once. It asks first, so you can do it now or later.
+• It also tells you what to watch for when emailing programs.
 • Government work template: one folder per duty, split by year, so handing over means passing on just one folder.
 • The folder wizard recommends it when you choose government or public office work.
 
@@ -106,13 +110,6 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.29.0
 • Tidying a folder is easier to find: press [Tidy folder] above the file list, or right-click and choose "Tidy this folder". Foldy asks how, and shows the result first.
-
-1.28.0
-• Back up to an external drive (Protect menu): copies only what changed, keeps the earlier backup too, and reminds you to unplug the drive.
-
-1.27.0
-• Ransomware check (Protect menu): finds shared folders that open without a password and explains in plain words what to do if you've been hit.
-• Syncing two panes stops and asks before files that look locked overwrite your good backup.
 
 ## Product features (one per line)
 

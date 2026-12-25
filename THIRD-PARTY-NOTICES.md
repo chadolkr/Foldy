@@ -31,6 +31,7 @@ Foldy uses the following open-source components, each under its own license.
 | --- | --- |
 | Pretendard | SIL Open Font License 1.1 (`assets/fonts/Pretendard-OFL-1.1.txt`) |
 | WiX Toolset (설치 파일 생성) | MS-RL |
+| 7-Zip 26.02 `7za.exe` (암호를 건 압축, 고치지 않음 / password-protected archives, unmodified), Copyright (C) Igor Pavlov, [소스 / source](https://github.com/ip7z/7zip) | LGPL-2.1-or-later, 일부 BSD (`tools/7zip/License.txt`) |
 
 ## 설명서 그림의 로고 / Logos in the user guide
 
