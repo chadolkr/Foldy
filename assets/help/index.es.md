@@ -269,9 +269,9 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 <details>
 <summary>Ver detalles</summary>
 
-**Plantillas incluidas (métodos y normas conocidos, más dos propuestas por Foldy: administración pública y YouTube)**
+**Plantillas incluidas (métodos y normas conocidos, más una para YouTube propuesta por Foldy)**
 
-- **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa, documentos de la administración pública
+- **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa
 - **Proyectos (etapas de normas internacionales)**: gestión de proyectos (PMBOK), documentos de desarrollo de sistemas (ISO/IEC/IEEE 12207), información de construcción y diseño (ISO 19650), registros de la organización (ISO 15489)
 - **Investigación y datos**: Cookiecutter Data Science, BIDS (neuroimagen), TIER investigación reproducible
 - **Fotos, creación, archivo**: archivo de fotos y vídeos, recursos de diseño y creación, crear vídeos de YouTube, archivo por fecha
@@ -291,14 +291,6 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 - ¿No sabe cuál le va? El **asistente de carpetas** hace unas preguntas y le recomienda una.
 
 💡 Use el método que use, ponga arriba una `00_Entrada`. Deje ahí primero los archivos nuevos y repártalos una vez por semana: así nada se acumula.
-
-**Documentos de la administración pública** crea una carpeta por tarea, dividida por años. Si cambia el responsable, basta con entregar una carpeta.
-
-- Cada tarea tiene `00_Traspaso`, para procedimientos y notas de traspaso, y una carpeta por año con 01_Plan, 02_Ejecución y 03_Resultados. Lo entregado al parlamento, a auditorías y a solicitudes de información va en `98_Solicitudes de datos`; los formularios y directrices, en `99_Común`.
-- Para la siguiente tarea, use la plantilla dentro de Archivos de trabajo con otro número. En un año nuevo, con el mismo número y nombre solo se añade el año, y sus archivos no cambian.
-- Termine los nombres en V1 si es un borrador, F1 si lo corrigió tras enviarlo a aprobación y FF si ya está aprobado.
-- No guarde aquí documentos secretos ni reservados. Registre los documentos oficiales en el sistema de su organismo.
-- La división por tarea y periodo y los nombres de archivo se basan en los consejos publicados por el Ministerio de Gestión de Personal de Corea. Las carpetas de plan, ejecución y resultados son una propuesta de Foldy, no una norma oficial.
 
 **Crear vídeos de YouTube** crea una carpeta por vídeo, dividida en 01_Plan, 02_Grabación, 03_Sonido, 04_Gráficos, 05_Edición y 06_Publicación.
 

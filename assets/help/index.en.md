@@ -269,9 +269,9 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 <details>
 <summary>Show details</summary>
 
-**Built-in templates (well-known methods and standards, plus government and YouTube layouts suggested by Foldy)**
+**Built-in templates (well-known methods and standards, plus a YouTube layout suggested by Foldy)**
 
-- **Personal and work**: PARA, Johnny.Decimal, numbers and dates, GTD, client and project work, document stages, research and study, household papers, government work files
+- **Personal and work**: PARA, Johnny.Decimal, numbers and dates, GTD, client and project work, document stages, research and study, household papers
 - **Projects (international standard stages)**: project management (PMBOK), IT system development documents (ISO/IEC/IEEE 12207), construction and design information (ISO 19650), business records (ISO 15489)
 - **Research and data**: Cookiecutter Data Science, BIDS (brain imaging), TIER reproducible research
 - **Photos, creative work, archives**: photo and video archive, design and creative assets, YouTube video making, archive by date
@@ -291,14 +291,6 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 - Not sure which fits? The **folder wizard** asks a few questions and recommends one.
 
 💡 Whatever method you use, keep one `00_Inbox` at the top. Put new files there first and sort them once a week, and nothing piles up.
-
-**Government work files** creates one folder per duty, split by year inside. When someone takes over, you hand on just one folder.
-
-- Each duty folder has `00_Handover` for procedures and handover notes, plus a folder per year with 01_Plan, 02_Progress and 03_Results. Files submitted for parliament, audits and information requests go in `98_Data requests`, forms and guidelines in `99_Common`.
-- For your next duty, use the template inside the Work files folder with a new number. In a new year, the same number and duty name adds only the new year, and your files stay as they are.
-- End file names with V1 while drafting, F1 when revised after sending for approval, and FF once approved.
-- Don't put classified or restricted documents here. Register official records in your office's records system.
-- Sorting by duty and period and the file names are based on folder tips published by Korea's Ministry of Personnel Management. The plan, progress and results folders are Foldy's suggestion, not a government standard.
 
 **YouTube video making** creates one folder per video, split into 01_Plan, 02_Footage, 03_Sound, 04_Graphics, 05_Edit and 06_Upload.
 
