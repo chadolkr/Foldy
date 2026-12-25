@@ -962,7 +962,9 @@ public partial class ShellWindow
             await File.WriteAllTextAsync(file, json);
             using var shown = new Foldy.Reporting.IdeaBox(file, null, "1.33.0");
             shown.Draft = Foldy.Core.Localization.Loc.T("demo.idea0");
-            var win = DocOpen(new IdeaWindow(shown) { Height = 800 });
+            var ideas = new IdeaWindow(shown) { Height = 830 };
+            ideas.KindNew.IsChecked = true;
+            var win = DocOpen(ideas);
             await DocShotDialogAsync("ideas", win, 700);
             win.Close();
         });

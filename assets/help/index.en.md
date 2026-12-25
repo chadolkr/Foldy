@@ -605,6 +605,8 @@ Is something inconvenient, or is a feature missing? Click **?** at the bottom of
 
 The developer reads every idea and decides. Not everything can be added, but you can see what happened to yours under **Your ideas** in the same window.
 
+![The idea box, with the status of three sent ideas below it](images/en/ideas.png)
+
 <details>
 <summary>Show details</summary>
 

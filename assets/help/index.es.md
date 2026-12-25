@@ -605,6 +605,8 @@ Foldy consigue las versiones nuevas por sí solo. Cuando hay una lista, aparece 
 
 El desarrollador lee todas las ideas y decide. No todo se podrá incluir, pero en **Tus ideas**, en la misma ventana, verá qué pasó con la suya.
 
+![El cuadro para escribir la idea y, debajo, el estado de tres ideas enviadas](images/es/ideas.png)
+
 <details>
 <summary>Ver detalles</summary>
 

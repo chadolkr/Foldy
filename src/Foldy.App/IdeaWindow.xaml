@@ -19,7 +19,8 @@
           <RadioButton x:Name="KindImprove" Content="{loc:T idea.kind.improve}" IsChecked="True" Margin="0,4,24,4" VerticalContentAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
           <RadioButton x:Name="KindNew" Content="{loc:T idea.kind.new}" Margin="0,4,0,4" VerticalContentAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
         </WrapPanel>
-        <TextBox x:Name="Input" Margin="0,8,0,0" MinHeight="120" MaxHeight="240" Padding="10,8" AcceptsReturn="True" TextWrapping="Wrap"
+        <TextBox x:Name="Input" Margin="0,8,0,0" MinHeight="120" MaxHeight="240" Padding="10,8" FontSize="16"
+                 Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1" AcceptsReturn="True" TextWrapping="Wrap"
                  VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" TextChanged="OnTextChanged"
                  AutomationProperties.Name="{loc:T idea.input}" AutomationProperties.AutomationId="IdeaInput" />
         <TextBlock x:Name="Counter" HorizontalAlignment="Right" FontSize="13" Margin="0,2,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
