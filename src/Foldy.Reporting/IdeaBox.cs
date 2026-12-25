@@ -76,6 +76,24 @@ public sealed class IdeaBox : IDisposable
     /// <summary>아직 보내지 않은 의견을 지운다. 이미 보낸 것은 지우지 않는다.</summary>
     public void RemoveWaiting(string id) => Change(() => _ideas.RemoveAll(i => i.Id == id && i.State == IdeaState.Waiting));
 
+    /// <summary>서버에 연결되는지 (쓰기 전에 메일 주소를 보여 줄지 정한다). 보낼 곳이 없는 의견함은 묻지 않고 true.</summary>
+    public async Task<bool> CanReachAsync(CancellationToken ct = default)
+    {
+        if (_endpoint is null) return true;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(5)); // 오래 기다리면 이미 쓰기 시작한다
+        try
+        {
+            using var res = await _http.GetAsync(new Uri(_endpoint, "/health"), limit.Token).ConfigureAwait(false);
+            // 회사 프록시나 와이파이 로그인 쪽지가 200으로 대신 답하기도 해서 내용까지 본다
+            return res.IsSuccessStatusCode && (await res.Content.ReadAsStringAsync(limit.Token).ConfigureAwait(false)).Contains("\"ok\"", StringComparison.Ordinal);
+        }
+        catch (Exception e) when (IsNetwork(e, ct))
+        {
+            return false;
+        }
+    }
+
     /// <summary>기다리는 의견을 모두 보낸다. 하나라도 못 보내면 거기서 멈추고 다음에 이어서 한다.</summary>
     public async Task FlushAsync(CancellationToken ct = default)
     {

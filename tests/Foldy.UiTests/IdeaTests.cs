@@ -45,6 +45,29 @@ public sealed class IdeaTests
     }
 
     [Fact]
+    public void Without_a_server_the_mail_address_is_shown_before_writing()
+    {
+        Dictionary<string, string> env;
+        using (var gone = new FakeRelay("reviewing"))
+        {
+            env = gone.Env; // 닫힌 주소: 아무도 답하지 않는다
+        }
+
+        using var app = FoldyApp.Start(env: env);
+        app.Find("맹글어줘").AsButton().Invoke();
+        var win = app.FindWindow("맹글어줘");
+        ById(app, win, "IdeaMail").Name.Should().Contain("foldyfilemanager@gmail.com");
+
+        // 그래도 적어서 누르면 이 PC에 남고, 오류라고 하지 않는다
+        ById(app, win, "IdeaInput").AsTextBox().Text = "오프라인에서 쓴 의견";
+        app.Find("보내기", win).AsButton().Invoke();
+        Retry.WhileFalse(() => ById(app, win, "IdeaResult").Name.StartsWith('✓'), TimeSpan.FromSeconds(30), ignoreException: true)
+            .Result.Should().BeTrue("적어 뒀다고 나와야 한다");
+        app.Find("내용 복사", win);
+        win.Close();
+    }
+
+    [Fact]
     public void An_added_idea_is_announced_once()
     {
         const string id = "0123456789abcdef0123456789abcdef";
@@ -75,7 +98,7 @@ public sealed class IdeaTests
                 _url = $"http://localhost:{((IPEndPoint)probe.LocalEndpoint).Port}/v1/ideas";
             }
 
-            _http.Prefixes.Add(_url + "/");
+            _http.Prefixes.Add(new Uri(_url).GetLeftPart(UriPartial.Authority) + "/");
             _http.Start();
             _ = Task.Run(async () =>
             {
@@ -85,7 +108,11 @@ public sealed class IdeaTests
                     using var r = new StreamReader(c.Request.InputStream, Encoding.UTF8);
                     var body = await r.ReadToEndAsync();
                     var answer = "{\"received\":true}";
-                    if (c.Request.Url!.AbsolutePath.TrimEnd('/').EndsWith("/status", StringComparison.Ordinal))
+                    if (c.Request.Url!.AbsolutePath == "/health")
+                    {
+                        answer = "{\"ok\":true}";
+                    }
+                    else if (c.Request.Url.AbsolutePath.TrimEnd('/').EndsWith("/status", StringComparison.Ordinal))
                     {
                         using var doc = System.Text.Json.JsonDocument.Parse(body);
                         var ids = doc.RootElement.GetProperty("ids").EnumerateArray().Select(i => $"{{\"id\":\"{i.GetString()}\",\"state\":\"{state}\"}}");

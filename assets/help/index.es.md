@@ -614,7 +614,7 @@ El desarrollador lee todas las ideas y decide. No todo se podrá incluir, pero e
 
 - **Estado**: En revisión → Se va a incluir → Incluida. Si no es posible, dice "Esta vez no será posible". Si el desarrollador dejó una respuesta, también se ve.
 - **Foldy avisa cuando está incluida.** Cuando use la versión que lleva su idea, una línea arriba de la ventana se lo dirá una sola vez.
-- **¿Sin Internet?** La idea se guarda en este PC y se envía sola cuando haya conexión. Si el PC nunca tiene Internet, use **Copiar texto** y envíela desde otro dispositivo a [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com). El estado de las ideas enviadas por correo no aparece en la aplicación.
+- **¿Sin conexión?** La ventana muestra una dirección de correo. También puede escribirla y pulsar **Enviar**: se guarda en este PC y se envía sola cuando haya conexión. Si el PC nunca tiene Internet, use **Copiar texto** y envíela desde otro dispositivo a [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com). El estado de las ideas enviadas por correo no aparece en la aplicación.
 - **Qué se envía**: su texto, el tipo de idea, la versión de Foldy y el idioma de la pantalla. No se envían su nombre ni sus archivos. Las ideas no se publican, pero no escriba nada secreto.
 - **El estado solo se ve en el PC desde el que la envió.**
 - Si algo falla o muestra un error, use [Avisar de un problema](#avisar-de-un-problema). Incluye registros que ayudan a encontrar la causa.

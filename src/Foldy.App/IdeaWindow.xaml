@@ -19,6 +19,15 @@
           <RadioButton x:Name="KindImprove" Content="{loc:T idea.kind.improve}" IsChecked="True" Margin="0,4,24,4" VerticalContentAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
           <RadioButton x:Name="KindNew" Content="{loc:T idea.kind.new}" Margin="0,4,0,4" VerticalContentAlignment="Center" Foreground="{DynamicResource Brush.Text}" />
         </WrapPanel>
+        <!-- 서버에 연결되지 않을 때: 오류 대신 메일 주소를, 쓰기 전에 보이게 칸 위에 (사용자 2026-12-25) -->
+        <Border x:Name="MailHelp" Margin="0,8,0,4" Padding="12,10" CornerRadius="8" BorderThickness="1" Visibility="Collapsed"
+                Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}">
+          <StackPanel>
+            <TextBlock x:Name="MailText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.AutomationId="IdeaMail" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,4,0,0" Text="{loc:T idea.mail.keep}" Foreground="{DynamicResource Brush.TextSecondary}" />
+            <Button x:Name="MailCopy" Content="{loc:T idea.mail.copy}" MinHeight="34" Padding="14,2" Margin="0,8,0,0" HorizontalAlignment="Left" Click="OnCopyMail" />
+          </StackPanel>
+        </Border>
         <TextBox x:Name="Input" Margin="0,8,0,0" MinHeight="120" MaxHeight="240" Padding="10,8" FontSize="16"
                  Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1" AcceptsReturn="True" TextWrapping="Wrap"
                  VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" TextChanged="OnTextChanged"
@@ -28,7 +37,6 @@
         <Button x:Name="SendButton" Content="{loc:T idea.send}" MinWidth="120" MinHeight="40" Padding="18,4" Margin="0,12,0,0" HorizontalAlignment="Left" Click="OnSend" />
         <!-- 결과는 누른 단추 바로 아래에 (디자인 원칙 11) -->
         <TextBlock x:Name="Result" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="IdeaResult" AutomationProperties.LiveSetting="Polite" />
-        <TextBlock x:Name="MailHelp" TextWrapping="Wrap" FontSize="14" Margin="0,6,0,0" Visibility="Collapsed" />
         <StackPanel x:Name="SentPanel" Margin="0,22,0,0">
           <TextBlock Text="{loc:T idea.sent}" FontWeight="SemiBold" />
           <StackPanel x:Name="SentList" />

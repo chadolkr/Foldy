@@ -969,6 +969,17 @@ public partial class ShellWindow
             win.Close();
         });
 
+        // 서버에 연결되지 않을 때: 쓰는 칸 위에 메일 주소
+        await DocSceneAsync("ideas-mail", async () =>
+        {
+            using var empty = new Foldy.Reporting.IdeaBox(Path.Combine(App.DataDir, "ideas-mail-demo.json"), null, "1.33.0");
+            var ideas = new IdeaWindow(empty) { Height = 620 };
+            ideas.ShowMail(true);
+            var win = DocOpen(ideas);
+            await DocShotDialogAsync("ideas-mail", win, 700);
+            win.Close();
+        });
+
         // 맹글어줘 단추가 어디 있는지: 창 왼쪽 아래만 크게, 단추에 테두리
         await DocSceneAsync("ideas-button", async () =>
         {

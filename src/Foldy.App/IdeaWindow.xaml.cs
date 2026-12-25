@@ -34,6 +34,12 @@ public partial class IdeaWindow : Window
         Loaded += async (_, _) =>
         {
             Input.Focus();
+            if (!await Task.Run(() => _box.CanReachAsync()))
+            {
+                ShowMail(true); // 쓰기 전에 알 수 있게. 오류라고 하지 않고 보낼 곳을 알려 준다 (사용자 2026-12-25)
+                return;
+            }
+
             await Task.Run(async () =>
             {
                 await _box.FlushAsync();
@@ -68,22 +74,30 @@ public partial class IdeaWindow : Window
     {
         var idea = _box.Add(KindNew.IsChecked == true ? IdeaKind.New : IdeaKind.Improve, Input.Text, Loc.Current);
         Input.Clear();
-        MailHelp.Visibility = Visibility.Collapsed;
         Say(Loc.T("idea.sending"));
         ShowSent();
         await Task.Run(() => _box.FlushAsync());
 
         var waiting = _box.Ideas.Any(i => i.Id == idea.Id && i.State == IdeaState.Waiting);
         Say(Loc.T(waiting ? "idea.kept" : "idea.thanks"));
-        if (waiting && ReportingConfig.ContactEmail is { } mail)
-        {
-            MailHelp.Text = Loc.F("idea.mail", mail);
-            MailHelp.Visibility = Visibility.Visible;
-        }
-
+        ShowMail(waiting);
         ShowSent();
         Input.Focus();
     }
+
+    internal void ShowMail(bool show)
+    {
+        if (ReportingConfig.ContactEmail is not { } mail)
+        {
+            return;
+        }
+
+        MailText.Text = Loc.F("idea.mail", mail);
+        MailHelp.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnCopyMail(object sender, RoutedEventArgs e) =>
+        MailCopy.Content = Loc.T(Copy(ReportingConfig.ContactEmail!) ? "idea.copied" : "idea.copyFailed");
 
     private void Say(string text)
     {

@@ -614,7 +614,7 @@ The developer reads every idea and decides. Not everything can be added, but you
 
 - **Status**: Under review → Planned → Added. If it can't be done, it says "Not this time". If the developer left a reply, you see it too.
 - **Foldy tells you when it's added.** Once you're using the version that has your idea, one line at the top of the window lets you know, once.
-- **No internet?** The idea is kept on this PC and sent by itself when you're connected. On a PC that is never online, use **Copy text** and email it to [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com) from another device. The status of emailed ideas isn't shown in the app.
+- **No connection?** The window shows an email address instead. You can still write and press **Send**: the idea is kept on this PC and sent by itself when you're connected. On a PC that is never online, use **Copy text** and email it to [foldyfilemanager@gmail.com](mailto:foldyfilemanager@gmail.com) from another device. The status of emailed ideas isn't shown in the app.
 - **What is sent**: your text, the type of idea, the Foldy version and the display language. Your name and files are not sent. Ideas aren't published, but please don't write anything secret.
 - **You can see the status only on the PC you sent it from.**
 - If something is broken or shows an error, use [Reporting problems](#reporting-problems) instead. It includes logs that help find the cause.

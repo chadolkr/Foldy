@@ -93,6 +93,20 @@ public sealed class IdeaBoxTests : IDisposable
         box.Ideas.Single().State.Should().Be(IdeaState.Reviewing);
     }
 
+    [Theory]
+    [InlineData(false, 200, "{\"ok\":true}", true)]
+    [InlineData(true, 200, "", false)] // 인터넷이 안 됨
+    [InlineData(false, 503, "{\"ok\":true}", false)]
+    [InlineData(false, 200, "<html>로그인해 주세요</html>", false)] // 와이파이 로그인 쪽지가 대신 답함
+    public async Task Knows_before_writing_whether_the_server_answers(bool offline, int status, string body, bool expected)
+    {
+        _relay.Offline = offline;
+        _relay.Status = (HttpStatusCode)status;
+        _relay.HealthBody = body;
+        (await Box().CanReachAsync(Ct)).Should().Be(expected);
+        _relay.Sent.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Only_waiting_ideas_can_be_removed()
     {
@@ -125,6 +139,7 @@ public sealed class IdeaBoxTests : IDisposable
         public bool Offline { get; set; }
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
         public string StatusBody { get; set; } = """{"ideas":[]}""";
+        public string HealthBody { get; set; } = "";
         public List<string> Sent { get; } = [];
         public int Requests { get; private set; }
 
@@ -132,6 +147,7 @@ public sealed class IdeaBoxTests : IDisposable
         {
             Requests++;
             if (Offline) throw new HttpRequestException("offline");
+            if (request.RequestUri!.AbsolutePath == "/health") return new HttpResponseMessage(Status) { Content = new StringContent(HealthBody) };
             var asking = request.RequestUri!.AbsolutePath == "/v1/ideas/status";
             if (!asking) Sent.Add(await request.Content!.ReadAsStringAsync(cancellationToken));
             return new HttpResponseMessage(Status) { Content = new StringContent(asking ? StatusBody : """{"received":true}""", System.Text.Encoding.UTF8, "application/json") };
