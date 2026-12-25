@@ -30,12 +30,13 @@
         <ListBox.ItemTemplate>
           <DataTemplate>
             <StackPanel>
-              <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource Tpl.Badge}" Margin="0,0,8,0">
+              <!-- 이름이 길면 다음 줄로: 끝의 "(Korea)" 같은 표시가 잘리지 않게 -->
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Style="{StaticResource Tpl.Badge}" VerticalAlignment="Top" Margin="0,0,8,0">
                   <TextBlock Text="{Binding Badge}" FontSize="10.5" FontWeight="SemiBold" />
                 </Border>
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" />
-              </StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </DockPanel>
               <TextBlock Text="{Binding Description}" Style="{StaticResource Tpl.Secondary}" FontSize="11.5" Margin="0,4,0,0" />
               <TextBlock Text="{Binding Origin}" Style="{StaticResource Tpl.Secondary}" FontSize="10.5" Margin="0,2,0,0" Opacity="0.8" />
             </StackPanel>

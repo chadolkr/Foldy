@@ -47,7 +47,7 @@ See screenshots, a full guide and what changed in each version.
 • Right before tidying, Foldy checks again that nothing has changed.
 
 📁 Create folders from a template
-• Pick one of 19 well-known methods, or a layout suggested by Foldy for government work or YouTube videos, and all the folders are made in one go.
+• Pick one of 19 well-known methods, or a layout suggested by Foldy for Korean government work or YouTube videos, and all the folders are made in one go.
 • PARA, GTD, Johnny.Decimal, project management (PMBOK), records management (ISO 15489), research data, photo archive, home paperwork and more.
 • Every template comes with a short guide on how to use it.
 
@@ -122,7 +122,7 @@ It is off by default, read-only when on, and only works inside this computer.
 - Tidy Desktop and Downloads step by step, with one-click Undo
 - Tidy huge folders with hundreds of thousands of files, and continue later
 - See where identical files are and pick the one to keep
-- 19 well-known folder templates (PARA, GTD, PMBOK and more) plus government work and YouTube videos
+- 19 well-known folder templates (PARA, GTD, PMBOK and more) plus Korean government work and YouTube videos
 - Same shortcuts, right-click menus and drag and drop as File Explorer
 - Two panes, color tabs, remembers your open folders
 - Preview photos, documents, PDFs and code with F3

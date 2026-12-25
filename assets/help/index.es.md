@@ -271,9 +271,9 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 <details>
 <summary>Ver detalles</summary>
 
-**Plantillas incluidas (métodos y normas conocidos, más dos propuestas por Foldy: administración pública y YouTube)**
+**Plantillas incluidas (métodos y normas conocidos, más dos propuestas por Foldy: administración pública de Corea y YouTube)**
 
-- **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa, documentos de la administración pública
+- **Personal y trabajo**: PARA, Johnny.Decimal, números y fechas, GTD, trabajo con clientes y proyectos, etapas de un documento, investigación y estudio, papeles de casa, documentos de la administración pública (Corea)
 - **Proyectos (etapas de normas internacionales)**: gestión de proyectos (PMBOK), documentos de desarrollo de sistemas (ISO/IEC/IEEE 12207), información de construcción y diseño (ISO 19650), registros de la organización (ISO 15489)
 - **Investigación y datos**: Cookiecutter Data Science, BIDS (neuroimagen), TIER investigación reproducible
 - **Fotos, creación, archivo**: archivo de fotos y vídeos, recursos de diseño y creación, crear vídeos de YouTube, archivo por fecha
@@ -294,7 +294,7 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 💡 Use el método que use, ponga arriba una `00_Entrada`. Deje ahí primero los archivos nuevos y repártalos una vez por semana: así nada se acumula.
 
-**Documentos de la administración pública** crea una carpeta por tarea, dividida por años. Si cambia el responsable, basta con entregar una carpeta.
+**Documentos de la administración pública (Corea)** crea una carpeta por tarea, dividida por años. Si cambia el responsable, basta con entregar una carpeta. Sigue la práctica de los organismos públicos de Corea; en otros países, consulte antes las normas de su organismo.
 
 - Cada tarea tiene `00_Traspaso`, para procedimientos y notas de traspaso, y una carpeta por año con 01_Plan, 02_Ejecución y 03_Resultados. Lo entregado al parlamento, a auditorías y a solicitudes de información va en `98_Solicitudes de datos`; los formularios y directrices, en `99_Común`.
 - Para la siguiente tarea, use la plantilla dentro de Archivos de trabajo con otro número. En un año nuevo, con el mismo número y nombre solo se añade el año, y sus archivos no cambian.
