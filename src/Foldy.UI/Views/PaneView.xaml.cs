@@ -1214,7 +1214,7 @@ public partial class PaneView : UserControl
     }
 
     /// <summary>창 하나가 이보다 넓으면 [설명 적기]에 글도 보인다. 좁으면 위치 줄이 먼저라 연필만.</summary>
-    private const double NoteTextWidth = 660;
+    private const double NoteTextWidth = 760;
 
     /// <summary>지금 폴더에 설명이 있으면 위쪽에 한 줄로. 처음에는 뒤에서 읽고, 다 읽으면 <c>Notes.Changed</c>로 다시 온다.</summary>
     private void UpdateNoteBar()

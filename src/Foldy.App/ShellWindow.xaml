@@ -148,7 +148,7 @@
           <StackPanel>
             <!-- 새 기능의 쓰는 법과 쓸 데 (사용자 2026-12-27: 메뉴 첫 번째에). 눌러 보기 전까지 켤 때 세 번 반짝인다 -->
             <Button x:Name="NewButton" Style="{DynamicResource Foldy.SideItem}" Tag="app.new" Click="OnGroupMenuItem" ToolTip="{loc:T new.tip}" AutomationProperties.Name="{loc:T new.menu}" AutomationProperties.HelpText="{loc:T new.tip}">
-              <uic:NewBadge x:Name="NewFace" Height="38" Margin="-8,-3" HorizontalAlignment="Left" />
+              <uic:NewBadge x:Name="NewFace" Height="38" Margin="-8,2" HorizontalAlignment="Left" />
             </Button>
             <!-- 대표 기능 넷: 한 번에 닿게 맨 위에 (사용자 2026-11-21, 조사 "Foldy 대표 기능 고르기"). 나머지는 아래 도구 묶음에 -->
             <Button Style="{DynamicResource Foldy.SideItem}" Tag="app.quickSearch" Click="OnGroupMenuItem" ToolTip="{loc:T side.find.tip}" AutomationProperties.Name="{loc:T side.find}">
