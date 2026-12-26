@@ -1206,6 +1206,13 @@ public partial class PaneView : UserControl
         return chips;
     }
 
+    /// <summary>[설명 적기]에 New를 붙일지.</summary>
+    public bool NoteIsNew
+    {
+        get => NoteBtnNew.Visibility == Visibility.Visible;
+        set => NoteBtnNew.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     /// <summary>창 하나가 이보다 넓으면 [설명 적기]에 글도 보인다. 좁으면 위치 줄이 먼저라 연필만.</summary>
     private const double NoteTextWidth = 660;
 

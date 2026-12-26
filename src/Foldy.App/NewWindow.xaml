@@ -9,16 +9,20 @@
         FontFamily="{DynamicResource Font.UI}" FontSize="15"
         TextOptions.TextFormattingMode="Ideal" SnapsToDevicePixels="True" UseLayoutRounding="True">
   <Window.Resources>
-    <ResourceDictionary Source="pack://application:,,,/Foldy.UI;component/Templates/TemplateResources.xaml" />
-    <Style x:Key="Line" TargetType="TextBlock">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Margin" Value="0,0,0,8" />
-    </Style>
-    <Style x:Key="Head" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="17" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Margin" Value="0,16,0,8" />
-    </Style>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Foldy.UI;component/Templates/TemplateResources.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="Line" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+      </Style>
+      <Style x:Key="Head" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,16,0,8" />
+      </Style>
+    </ResourceDictionary>
   </Window.Resources>
   <!-- 왼쪽 메뉴 맨 위 New (사용자 2026-12-27): 새로 생긴 기능 하나를 쓰는 법과 쓸 데로 보여 주고, 읽은 자리에서 바로 해 본다.
        기능 변경판을 낼 때 이 창의 글(new.*)과 그림, NewWindow.Feature를 새 기능으로 바꾼다. -->

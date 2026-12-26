@@ -61,7 +61,11 @@ public sealed class FolderNoteTests
         app.Find("이렇게 써요", win).Should().NotBeNull();
         app.Find("이럴 때 좋아요", win).Should().NotBeNull();
         ById(app, win, "NewTry").AsButton().Invoke();
-        app.FindWindow("설명 편집 - sample").Close();
+        var editor = app.FindWindow("설명 편집 - sample");
+        // 소개를 열어 봤으니 맨 위 New는 사라진다
+        Retry.WhileFalse(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NewButton")) is null, TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result.Should().BeTrue("한 번 보면 사라져야 한다");
+        editor.Close();
     }
 
     private static int Rows(FoldyApp app, Window win) =>

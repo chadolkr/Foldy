@@ -172,6 +172,7 @@
               <TextBlock Text="&#xE70B;" FontFamily="{DynamicResource Font.Icon}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
               <!-- 자리가 넉넉하면 글도 보인다 (그림만으로는 이름 바꾸기로 읽힐 수 있다) -->
               <TextBlock x:Name="NoteBtnText" Text="{loc:T note.pen.short}" FontFamily="{DynamicResource Font.UI}" FontSize="{DynamicResource Font.Size}" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+              <fc:NewBadge x:Name="NoteBtnNew" Height="22" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
             </StackPanel>
           </Button>
           <Border x:Name="SlowChip" Margin="6,0,0,0" Padding="8,0" CornerRadius="6" Height="32" Visibility="Collapsed"
