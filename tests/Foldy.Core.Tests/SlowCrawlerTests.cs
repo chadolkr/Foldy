@@ -2,6 +2,7 @@ using Foldy.Core.Search;
 
 namespace Foldy.Core.Tests;
 
+[Collection("SlowCrawler")] // MinPause는 전역 값이라 다른 시험과 겹치지 않게
 public sealed class SlowCrawlerTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "foldy-crawl-" + Guid.NewGuid().ToString("N"));
@@ -378,12 +379,13 @@ public sealed class SlowCrawlerTests : IDisposable
             Make($@"d{i}\f.txt");
         }
 
-        SlowCrawler.MinPause = TimeSpan.FromMilliseconds(100);
+        // 쉬는 시간을 길게 잡아, 시험 PC가 바빠 읽기가 느려도 쉰 것과 헷갈리지 않게 한다
+        SlowCrawler.MinPause = TimeSpan.FromMilliseconds(500);
         using var c = new SlowCrawler(_store, () => [_root]) { IsNear = _ => true };
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var n = c.CrawlOnce(_root, TestContext.Current.CancellationToken);
         Assert.Equal(120, n);
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(4), $"가까운 드라이브인데 {sw.Elapsed.TotalSeconds:F1}초 걸림 (폴더마다 쉬면 6초)");
+        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(15), $"가까운 드라이브인데 {sw.Elapsed.TotalSeconds:F1}초 걸림 (폴더마다 쉬면 30초)");
     }
 
     [Fact]
@@ -773,6 +775,22 @@ public sealed class SlowCrawlerTests : IDisposable
         Assert.Single(c.StoreFor(_root).Search("나중", 10));
         Assert.Equal(3, c.LastPass!.Listed); // 뿌리 + 폴더 2개 모두
         Assert.Equal(_root, asked);
+    }
+
+    [Fact]
+    public void Finished_list_is_put_in_place_even_while_a_search_is_reading_the_old_one()
+    {
+        // 찾기가 뒤에서 이름 색인을 만드느라 예전 목록을 열어 둔 순간에 다 모았다 (2026-12-26, 릴리스 시험에서 가끔 실패)
+        Directory.CreateDirectory(_store);
+        var file = Path.Combine(_store, "list.txt");
+        var part = file + ".part";
+        File.WriteAllText(file, "old");
+        File.WriteAllText(part, "new");
+        var reader = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var close = new Timer(_ => reader.Dispose(), null, 400, Timeout.Infinite);
+        new CrawlStore(file).Replace(part, 1);
+        Assert.Equal("new", File.ReadAllText(file));
+        Assert.False(File.Exists(part));
     }
 
     [Fact]

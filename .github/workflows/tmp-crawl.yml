@@ -1,0 +1,25 @@
+name: tmp-crawl
+on:
+  push:
+    branches: [claude/project-thread-heotw0]
+permissions:
+  contents: read
+jobs:
+  crawl:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - shell: pwsh
+        run: |
+          $a="$env:RUNNER_TEMP\a.txt"; $b="$env:RUNNER_TEMP\b.txt"; Set-Content $a old; Set-Content $b new
+          $h=[IO.File]::Open($a,'Open','Read','ReadWrite,Delete')
+          try { [IO.File]::Move($b,$a,$true); "PROBE move ok" } catch { "PROBE move failed: $($_.Exception.InnerException.GetType().Name) $($_.Exception.InnerException.Message)" } finally { $h.Dispose() }
+          dotnet build tests/Foldy.Core.Tests/Foldy.Core.Tests.csproj -c Release -p:Platform=x64 -v q
+          $exe = (Get-ChildItem tests/Foldy.Core.Tests/bin -Recurse -Filter Foldy.Core.Tests.exe | Select-Object -First 1).FullName
+          "PROBE exe $exe"
+          $bad=0; foreach ($i in 1..15) { & $exe -class Foldy.Core.Tests.SlowCrawlerTests > out.txt 2>&1; if ($LASTEXITCODE) { $bad++; Select-String -Path out.txt -Pattern 'FAIL|failed|Actual|Exception|Total' | Select-Object -First 8 | % { "PROBE $i $_" } } }
+          "PROBE bad=$bad of 15"; Get-Content out.txt -Tail 4 | % { "PROBE $_" }

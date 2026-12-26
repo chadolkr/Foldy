@@ -6,6 +6,7 @@ namespace Foldy.Core.Tests;
 /// 모아 둔 목록 + Windows 변경 알림이 폴더 분석에 바르게 보이는지 (사용자 2026-12-08:
 /// "D 드라이브를 분석한 뒤 폴더를 복사하고 다시 분석했는데 새로 복사한 폴더가 안 보인다").
 /// </summary>
+[Collection("SlowCrawler")]
 public sealed class CrawlStoreChangeTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "foldy-crawlchg-" + Guid.NewGuid().ToString("N"));
