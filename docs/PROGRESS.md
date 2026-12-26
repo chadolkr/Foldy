@@ -2,6 +2,7 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
+- 2026-12-26 (1.34.0 준비): 직업에 맞춘 폴더 설명(`FolderFields`, `FolderNoteBook`, `FolderNotesWindow`, `ShellWindow.Notes.cs`, `PaneView` NoteBar). 번역 build/i18n/cs_strings_notes.py. DECISIONS.md 같은 날짜 항목.
 - 2026-12-26 (1.33.1 준비): 진짜 알집 egg로 시험하고 고침(engine/vendor/unegg 사본, `wall_clock`). DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.33.1 준비): 네이버웍스 드라이브 시험과 고침(`CloudVolumes`, `SlowCrawler.Signal`, `DriveItem.HasSpace`). DECISIONS.md 같은 날짜 항목.
 - 2026-12-25 (1.33.0 준비): 압축 풀기(Core/Compress/Extractor·ParallelUnzip, App/Services/ExtractFlow, rar·alz·egg는 engine/foldy-unpack), 압축할 것을 체크 상자로 고르기(App/PickList). DECISIONS.md 같은 날짜 항목.

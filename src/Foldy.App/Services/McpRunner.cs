@@ -195,6 +195,11 @@ public static class McpRunner
                     sb.Append("태그: ").Append(string.Join(", ", d.Tags)).Append('\n');
                 }
 
+                foreach (var (key, value) in d.Fields)
+                {
+                    sb.Append(Foldy.Core.Descriptions.FolderFields.Find(key)?.Label ?? key).Append(": ").Append(Foldy.Core.Descriptions.FolderFields.Display(key, value)).Append('\n');
+                }
+
                 sb.Append(d.Body);
                 return sb.ToString().Trim();
             },

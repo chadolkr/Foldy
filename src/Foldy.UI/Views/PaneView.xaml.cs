@@ -62,6 +62,7 @@ public partial class PaneView : UserControl
         List.IsDimmed = o => o is FileItem f && (f.IsHidden || _tab?.Git?.BadgeOf(f.FullPath) == Foldy.Core.FileSystem.GitFileStatus.Ignored);
         List.ToolTipSelector = o => o is not FileItem f ? null
             : f.IsOnlineOnly ? Foldy.Core.Localization.Loc.T("file.onlineOnly")
+            : NoteOf(f) is { } note ? note.Tip(DateOnly.FromDateTime(DateTime.Today))
             : _tab?.Git is { } git ? GitExplain(git.BadgeOf(f.FullPath)) : null;
         List.BadgeSelector = GitBadge;
         List.ChipSelector = TagChips;
@@ -118,6 +119,11 @@ public partial class PaneView : UserControl
         DriveStrip.ItemsSource = pane.Drives;
         List.IconSelector = host.Icons.Get;
         host.Icons.IconsUpdated += List.Redraw;
+        host.Notes.Changed += () => Dispatcher.BeginInvoke(() =>
+        {
+            UpdateNoteBar();
+            List.Redraw();
+        });
         pane.PropertyChanged += OnPaneChanged;
         pane.Tabs.CollectionChanged += (_, _) => UpdateTabVisuals();
         _tree = host.CreateTree();
@@ -442,6 +448,7 @@ public partial class PaneView : UserControl
                 KeepRenameBoxLater(); // 이름을 입력하는 중에 목록이 새로 고쳐져도 입력 칸은 그 항목을 따라간다
                 UpdateState();
                 UpdateTagBar();
+                UpdateNoteBar();
                 if (_tab.ImagesOnly)
                 {
                     UpdateImageLayer();
@@ -459,6 +466,7 @@ public partial class PaneView : UserControl
                 }
 
                 _ = UpdateManagedBarAsync();
+                UpdateNoteBar();
                 break;
             case nameof(FolderTabViewModel.Git):
                 UpdateGit();
@@ -539,6 +547,7 @@ public partial class PaneView : UserControl
         GitText.Text = g is null ? "" : g.Changes > 0 ? Foldy.Core.Localization.Loc.F("pane.git.branchChanges", g.BranchText, g.Changes) : g.BranchText;
         GitChip.ToolTip = g?.RepoRoot;
         UpdateGitBar();
+        UpdateNoteBar();
         _ = UpdateManagedBarAsync();
         List.Redraw();
         if (g is not null && _host is not null && _pane is not null && !string.Equals(_gitDetectedRoot, g.RepoRoot, StringComparison.OrdinalIgnoreCase))
@@ -1138,15 +1147,88 @@ public partial class PaneView : UserControl
         return b;
     }
 
-    private IReadOnlyList<(string Text, Brush Brush)> TagChips(object o)
+    private List<(string Text, Brush Brush)> TagChips(object o)
     {
-        if (o is not FileItem f || f.IsFolder || _tab is null || _tab.IsSlowDrive || f.FullPath.Length < 3 || f.FullPath[1] != ':')
+        if (o is FileItem { IsFolder: true } folder)
+        {
+            return NoteOf(folder) is { } note ? NoteChips(note) : [];
+        }
+
+        if (o is not FileItem f || _tab is null || _tab.IsSlowDrive || f.FullPath.Length < 3 || f.FullPath[1] != ':')
         {
             return [];
         }
 
         var tags = Foldy.Core.Tags.FileTags.Get(f.FullPath);
         return tags.Count == 0 ? [] : [.. tags.Select(t => (Foldy.Core.Tags.FileTags.DisplayName(t), TagBrush(Foldy.Core.Tags.FileTags.Def(t).Color)))];
+    }
+
+    // ───────────── 폴더 설명 (1.34.0) ─────────────
+
+    /// <summary>
+    /// 목록에 있는 폴더의 설명. 뒤에서 읽어 둔 것만 쓴다. 느린·네트워크 드라이브에서는 폴더마다 읽지 않고, 그 폴더를 열었을 때만 읽는다.
+    /// </summary>
+    private Foldy.Core.Descriptions.FolderNote? NoteOf(FileItem f) =>
+        !f.IsFolder || _host is null || _tab is null || _tab.IsSlowDrive || f.IsOnlineOnly || f.FullPath.Length < 4 || f.FullPath[1] != ':' || !IsFixed(f.FullPath)
+            ? null
+            : _host.Notes.Peek(f.FullPath);
+
+    private (string Root, bool Fixed) _fixed = ("", false);
+
+    private bool IsFixed(string path)
+    {
+        var root = path[..3];
+        if (_fixed.Root != root)
+        {
+            _fixed = (root, Foldy.Platform.SystemInfo.Drives.TypeOf(root) == Foldy.Platform.SystemInfo.NativeDriveType.Fixed);
+        }
+
+        return _fixed.Fixed;
+    }
+
+    /// <summary>폴더 이름 옆: 급한 마감, 상태, 태그 두 개까지. 자리가 없으면 목록이 알아서 뺀다 (이름이 먼저).</summary>
+    private static List<(string Text, Brush Brush)> NoteChips(Foldy.Core.Descriptions.FolderNote note)
+    {
+        var d = note.Description;
+        var chips = new List<(string, Brush)>();
+        if (d.DaysLeft(DateOnly.FromDateTime(DateTime.Today)) is { } days and <= 7)
+        {
+            chips.Add((Foldy.Core.Descriptions.FolderFields.DaysText(days), TagBrush("#B3261E")));
+        }
+
+        if (d.Fields.TryGetValue(Foldy.Core.Descriptions.FolderFields.Status, out var s))
+        {
+            chips.Add((Foldy.Core.Descriptions.FolderFields.StatusName(s), TagBrush(s switch { "active" => "#2B66B8", "review" => "#8A5A00", "done" => "#2A7A4B", _ => "#666666" })));
+        }
+
+        chips.AddRange(d.Tags.Take(2).Select(t => ("#" + t, (Brush)TagBrush("#5A6472"))));
+        return chips;
+    }
+
+    /// <summary>지금 폴더에 설명이 있으면 위쪽에 한 줄로. 처음에는 뒤에서 읽고, 다 읽으면 <c>Notes.Changed</c>로 다시 온다.</summary>
+    private void UpdateNoteBar()
+    {
+        var path = _tab?.Path;
+        var note = path is { Length: > 2 } && _host is not null && !Foldy.Presentation.Navigation.PathUtil.IsSftp(path) && Path.IsPathFullyQualified(path) ? _host.Notes.Peek(path) : null;
+        if (note is null)
+        {
+            NoteBar.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        NoteBarText.Text = note.Summary(today);
+        NoteBarText.FontWeight = note.Description.DaysLeft(today) < 0 ? FontWeights.SemiBold : FontWeights.Normal;
+        NoteBar.ToolTip = note.Tip(today);
+        NoteBar.Visibility = Visibility.Visible;
+    }
+
+    private void OnNoteBarEdit(object sender, RoutedEventArgs e)
+    {
+        if (_tab?.Path is { } p)
+        {
+            _host?.DescribeFolder(p);
+        }
     }
 
     /// <summary>고른 파일들에 태그를 켜고 끈다 (Ctrl+Shift+D = 작업 완료).</summary>
@@ -1376,6 +1458,7 @@ public partial class PaneView : UserControl
         {
             extra.Add((Foldy.Core.Localization.Loc.T("sw.c.organize"), () => host.TidyFolder(target)));
             extra.Add((Foldy.Core.Localization.Loc.T("sw.c.method"), () => host.ManageFolder(target)));
+            extra.Add((Foldy.Core.Localization.Loc.T("sw.c.editDescription"), () => host.DescribeFolder(target)));
             if (oneFolder)
             {
                 extra.Add((Foldy.Core.Localization.Loc.T("pane.menu.vault"), () => host.PutInVault(paths[0])));

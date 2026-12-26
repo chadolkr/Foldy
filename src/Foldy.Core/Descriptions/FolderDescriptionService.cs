@@ -49,6 +49,18 @@ public sealed class JsonFolderNoteStore(string path) : IFolderNoteStore
         public string Markdown { get; set; } = "";
     }
 
+    /// <summary>이 PC에만 적어 둔 설명이 있는 폴더들.</summary>
+    public IReadOnlyList<string> Folders
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return [.. Load().Select(n => n.Path)];
+            }
+        }
+    }
+
     public string? GetNote(string folder, FolderIdentity? id)
     {
         lock (_gate)

@@ -48,15 +48,32 @@ void OpenOrganize(string folder)
 
 // 나중에 되돌리기: new OrganizeViewModel(...).UseJournal(path) 후 UndoCommand, 또는 OrganizeExecutor.Undo(path, LocalMoveOperations.Instance)
 
-// 4) 폴더 설명 편집 (폴더 우클릭 "설명 편집")
-var descService = new FolderDescriptionService(new JsonFolderNoteStore(Path.Combine(appData, "folder_notes.json")));
-var ed = new DescriptionEditorViewModel(descService, folder);
+// 4) 폴더 설명 편집 (폴더 오른쪽 클릭 "폴더 설명 적기…")
+var notes = new FolderNoteBook(Path.Combine(appData, "folder-notes-known.json"), new JsonFolderNoteStore(Path.Combine(appData, "folder_notes.json")));
+var ed = new DescriptionEditorViewModel(notes.Service, folder, role);   // role: 마지막에 고른 하는 일 (AppSettings.NoteRole)
 ed.Load();                                            // 드라이브 큐에서 호출해도 됨
 TemplateDialogs.ShowDescriptionEditor(mainWindow, ed);
+notes.Touch(folder);                                  // 목록·위쪽 한 줄·모아 보기가 다시 그려진다
 ```
 
 설명 띠는 `DescriptionBannerViewModel.Show(descService.Read(folder), id => library.Find(id)?.DisplayBadge)`로 채웁니다
 (템플릿 배지는 머리말의 `template` 항목에서 옵니다).
+
+### 폴더 설명의 칸 (1.34.0)
+
+`.folder_description.md`는 Markdown이고, 맨 위 머리말에 아래 이름으로 적는다. 화면 언어가 달라도 파일 안의 이름과 상태 값은 같다. 모르는 항목은 그대로 보존한다.
+
+| 이름 | 뜻 | 값 |
+| --- | --- | --- |
+| `status` | 상태 | `active`, `review`, `hold`, `done` |
+| `client` / `number` / `owner` | 고객 / 사업·과제·사건 번호 / 담당자 | 글 |
+| `due` | 마감일 | `yyyy-MM-dd` |
+| `final` / `rights` | 최종 파일 / 글꼴·사진 사용 범위 | 글 |
+| `access` / `keep` | 공개 범위 / 보관 기한 | 글 (Foldy가 막거나 지우지 않는다) |
+
+- 칸 목록과 직업군은 `FolderFields`. 직업군은 어떤 칸·태그 예를 먼저 보일지만 정하고, 파일 모양은 하나다.
+- 모으기·찾기·표는 `FolderNoteBook`. 새 색인을 만들지 않고 있는 파일 이름 목록에서 설명 파일을 찾는다. `folder-notes-known.json`에는 폴더 위치만 적는다.
+- 목록의 표시는 로컬 고정 드라이브에서만. 느린·네트워크 드라이브는 연 폴더 하나만 읽고, 온라인에만 있는 파일은 내려받지 않는다.
 
 ## 동작 규칙 요약
 

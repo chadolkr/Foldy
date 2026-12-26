@@ -17,6 +17,17 @@ public sealed class FolderDescription
     /// <summary>폴더 템플릿으로 만든 경우 템플릿 id (경로바 배지·파일명 규칙 안내).</summary>
     public string? Template { get; set; }
 
+    /// <summary>정해진 칸의 값 (<see cref="FolderFields.All"/>): 상태, 고객, 담당자, 마감일 … 머리말에 이름 그대로 적는다 (1.34.0).</summary>
+    public IDictionary<string, string> Fields { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    public bool IsDone => Fields.TryGetValue(FolderFields.Status, out var s) && s == FolderFields.Done;
+
+    public DateOnly? DueDate =>
+        Fields.TryGetValue(FolderFields.Due, out var v) && DateOnly.TryParseExact(v, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : null;
+
+    /// <summary>마감까지 남은 날 (지났으면 음수). 마감일이 없거나 끝난 일이면 null.</summary>
+    public int? DaysLeft(DateOnly today) => !IsDone && DueDate is { } d ? d.DayNumber - today.DayNumber : null;
+
     public string Body { get; set; } = "";
 
     /// <summary>모르는 머리말 줄 (원문 그대로).</summary>
@@ -175,6 +186,9 @@ public static class FolderDescriptionParser
                     }
 
                     break;
+                case var k when FolderFields.Find(k) is not null && value.Length > 0 && value[0] is not ('[' or '{' or '|' or '>') && !d.Fields.ContainsKey(k):
+                    d.Fields[k] = Unquote(value);
+                    break;
                 default:
                     d.ExtraFrontMatter.Add(line);
                     if (value.Length == 0)
@@ -194,7 +208,7 @@ public static class FolderDescriptionParser
     {
         ArgumentNullException.ThrowIfNull(d);
         var sb = new StringBuilder();
-        var hasFront = !string.IsNullOrWhiteSpace(d.Title) || d.Tags.Count > 0 || !string.IsNullOrWhiteSpace(d.Template) || d.ExtraFrontMatter.Count > 0;
+        var hasFront = !string.IsNullOrWhiteSpace(d.Title) || d.Tags.Count > 0 || !string.IsNullOrWhiteSpace(d.Template) || d.Fields.Count > 0 || d.ExtraFrontMatter.Count > 0;
         if (hasFront)
         {
             sb.Append("---\n");
@@ -211,6 +225,14 @@ public static class FolderDescriptionParser
             if (!string.IsNullOrWhiteSpace(d.Template))
             {
                 sb.Append("template: ").Append(Quote(d.Template!.Trim())).Append('\n');
+            }
+
+            foreach (var f in FolderFields.All)
+            {
+                if (d.Fields.TryGetValue(f.Key, out var v) && !string.IsNullOrWhiteSpace(v))
+                {
+                    sb.Append(f.Key).Append(": ").Append(Quote(v.ReplaceLineEndings(" ").Trim())).Append('\n');
+                }
             }
 
             foreach (var l in d.ExtraFrontMatter)
@@ -230,24 +252,28 @@ public static class FolderDescriptionParser
         return sb.ToString();
     }
 
-    /// <summary>"a, b #c" 형식의 태그 입력칸 → 목록.</summary>
+    /// <summary>"세금 2026, 진행중 #급함" 형식의 태그 입력칸 → 목록. 쉼표나 #로 나누고, 태그 안의 빈칸은 그대로 둔다.</summary>
     public static IList<string> ParseTags(string? input) =>
         string.IsNullOrWhiteSpace(input)
             ? []
-            : input.Split([',', ' ', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(t => t.TrimStart('#')).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            : input.Split([',', ';', '#', '，', '、', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private static string StripComment(string v)
     {
-        // 따옴표 밖의 " #"부터는 주석
-        var inQuote = false;
+        // 따옴표 밖의 " #"부터는 주석. 따옴표는 낱말 앞에서만 열리고 같은 따옴표로 닫힌다 (O'Brien의 '는 따옴표가 아님)
+        var quote = '\0';
         for (var i = 0; i < v.Length; i++)
         {
-            if (v[i] is '"' or '\'')
+            if (quote != '\0')
             {
-                inQuote = !inQuote;
+                quote = v[i] == quote ? '\0' : quote;
             }
-            else if (!inQuote && v[i] == '#' && i > 0 && char.IsWhiteSpace(v[i - 1]))
+            else if (v[i] is '"' or '\'' && (i == 0 || char.IsWhiteSpace(v[i - 1]) || v[i - 1] is '[' or ','))
+            {
+                quote = v[i];
+            }
+            else if (v[i] == '#' && i > 0 && char.IsWhiteSpace(v[i - 1]))
             {
                 return v[..i].TrimEnd();
             }
@@ -262,8 +288,16 @@ public static class FolderDescriptionParser
         return v.Length >= 2 && ((v[0] == '"' && v[^1] == '"') || (v[0] == '\'' && v[^1] == '\'')) ? v[1..^1] : v;
     }
 
-    private static string Quote(string v) =>
-        v.IndexOfAny([':', '#', ',', '[', ']', '{', '}', '"', '\'']) >= 0 || v != v.Trim()
-            ? "\"" + v.Replace("\"", "'", StringComparison.Ordinal) + "\""
-            : v;
+    private static string Quote(string v)
+    {
+        if (v.IndexOfAny([':', '#', ',', '[', ']', '{', '}', '"', '\'']) < 0 && v == v.Trim())
+        {
+            return v;
+        }
+
+        // "가 든 글과 C:\ 위치는 작은따옴표로 감싸야 적은 그대로 돌아온다. 둘 다 든 글만 "를 '로 바꾼다
+        return v.AsSpan().IndexOfAny('"', '\\') >= 0 && !v.Contains('\'', StringComparison.Ordinal)
+            ? "'" + v + "'"
+            : "\"" + v.Replace("\"", "'", StringComparison.Ordinal) + "\"";
+    }
 }

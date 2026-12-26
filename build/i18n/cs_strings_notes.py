@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""폴더 설명 (1.34.0): 직업별 칸, 한눈에 보기, 모아 보기. (키, ko, en, es, ja, zh-Hans)"""
+
+NOTES = [
+    # 칸 이름과 예
+    ("note.f.status", "상태", "Status", "Estado", "状態", "状态"),
+    ("note.f.client", "고객·거래처", "Client", "Cliente", "顧客・取引先", "客户"),
+    ("note.f.number", "사업·과제·사건 번호", "Project or case no.", "N.º de proyecto o caso", "案件・課題番号", "项目/案件编号"),
+    ("note.f.owner", "담당자", "Person in charge", "Responsable", "担当者", "负责人"),
+    ("note.f.due", "마감일", "Due date", "Fecha límite", "締め切り", "截止日期"),
+    ("note.f.final", "최종 파일", "Final file", "Archivo final", "最終ファイル", "最终文件"),
+    ("note.f.rights", "글꼴·사진 사용 범위", "Font and photo rights", "Derechos de fuentes y fotos", "フォント・写真の使用範囲", "字体/图片使用范围"),
+    ("note.f.access", "공개 범위", "Who may see it", "Quién puede verlo", "公開範囲", "公开范围"),
+    ("note.f.keep", "보관 기한", "Keep until", "Conservar hasta", "保管期限", "保管期限"),
+    ("note.h.status", "지금 어디까지 했나요?", "Where does it stand?", "¿En qué punto está?", "今どこまで進んでいますか?", "现在进行到哪一步？"),
+    ("note.h.client", "예: 하늘카페", "e.g. Sky Cafe", "p. ej. Café Cielo", "例: そらカフェ", "例如：天空咖啡"),
+    ("note.h.number", "예: 2026-014", "e.g. 2026-014", "p. ej. 2026-014", "例: 2026-014", "例如：2026-014"),
+    ("note.h.owner", "예: 기획팀 김민지", "e.g. Alex, Planning", "p. ej. Ana, Planificación", "例: 企画 田中", "例如：策划部 小李"),
+    ("note.h.due", "예: 12/31 또는 2026-12-31", "e.g. 2026-12-31", "p. ej. 2026-12-31", "例: 12/31 または 2026-12-31", "例如：12/31 或 2026-12-31"),
+    ("note.h.final", "예: 로고_최종.ai", "e.g. logo_final.ai", "p. ej. logo_final.ai", "例: ロゴ_最終.ai", "例如：标志_最终.ai"),
+    ("note.h.rights", "예: 웹만, 2027년 3월까지", "e.g. web only, until March 2027", "p. ej. solo web, hasta marzo de 2027", "例: Web のみ、2027 年 3 月まで", "例如：仅限网页，到 2027 年 3 月"),
+    ("note.h.access", "예: 팀 안에서만", "e.g. our team only", "p. ej. solo nuestro equipo", "例: チーム内のみ", "例如：仅限本团队"),
+    ("note.h.keep", "예: 5년, 2031년까지", "e.g. 5 years, until 2031", "p. ej. 5 años, hasta 2031", "例: 5 年、2031 年まで", "例如：5 年，到 2031 年"),
+
+    # 상태
+    ("note.s.active", "진행 중", "In progress", "En curso", "進行中", "进行中"),
+    ("note.s.review", "검토 중", "In review", "En revisión", "確認中", "审核中"),
+    ("note.s.hold", "잠시 멈춤", "On hold", "En pausa", "保留", "暂停"),
+    ("note.s.done", "끝남", "Done", "Terminado", "完了", "已完成"),
+
+    # 하는 일
+    ("note.role", "하는 일을 고르면 알맞은 칸이 나와요", "Pick your kind of work to get fitting boxes", "Elige tu tipo de trabajo y verás los campos adecuados", "仕事を選ぶと、合う欄が出ます", "选择您的工作，会显示合适的栏目"),
+    ("note.r.all", "누구나", "Anyone", "Cualquiera", "だれでも", "通用"),
+    ("note.r.office", "회사원", "Office work", "Oficina", "会社員", "上班族"),
+    ("note.r.designer", "디자이너·사진·영상", "Design, photo, video", "Diseño, foto, vídeo", "デザイン・写真・映像", "设计/摄影/视频"),
+    ("note.r.public", "공무원", "Public service", "Sector público", "公務員", "公务员"),
+    ("note.r.consultant", "컨설턴트", "Consulting", "Consultoría", "コンサルタント", "咨询顾问"),
+    ("note.r.legal", "변호사·세무사", "Legal and tax", "Derecho e impuestos", "弁護士・税理士", "律师/税务"),
+    ("note.r.research", "연구자", "Research", "Investigación", "研究者", "研究人员"),
+    ("note.t.all", "중요|자주 봄|참고", "important|often used|reference", "importante|frecuente|referencia", "重要|よく見る|参考", "重要|常用|参考"),
+    ("note.t.office", "보고서|회의|계약|예산", "report|meeting|contract|budget", "informe|reunión|contrato|presupuesto", "報告書|会議|契約|予算", "报告|会议|合同|预算"),
+    ("note.t.designer", "시안|수정 요청|납품|원본", "draft|changes requested|delivered|source files", "propuesta|cambios pedidos|entregado|originales", "ラフ案|修正依頼|納品|元データ", "初稿|修改要求|已交付|源文件"),
+    ("note.t.public", "인계|감사|민원|예산", "handover|audit|public request|budget", "traspaso|auditoría|solicitud ciudadana|presupuesto", "引き継ぎ|監査|問い合わせ|予算", "交接|审计|来信来访|预算"),
+    ("note.t.consultant", "제안|진단|최종 보고|재사용 가능", "proposal|assessment|final report|reusable", "propuesta|diagnóstico|informe final|reutilizable", "提案|診断|最終報告|再利用可", "提案|诊断|最终报告|可复用"),
+    ("note.t.legal", "소송|자문|신고|증빙", "litigation|advice|filing|evidence", "litigio|asesoría|declaración|justificantes", "訴訟|相談|申告|証拠書類", "诉讼|咨询|申报|凭证"),
+    ("note.t.research", "원자료|분석|논문|발표", "raw data|analysis|paper|talk", "datos brutos|análisis|artículo|presentación", "生データ|分析|論文|発表", "原始数据|分析|论文|报告"),
+    ("note.m.all", "메모 (예: 여기에 무엇을 넣는지, 다음에 할 일)", "Notes (e.g. what goes here, what to do next)", "Notas (p. ej. qué va aquí, qué toca después)", "メモ (例: ここに入れるもの、次にすること)", "备注（例如：这里放什么、下一步做什么）"),
+    ("note.m.office", "메모 (예: 팀장님 확인 뒤 최종본만 공유하기)", "Notes (e.g. share only the final version after approval)", "Notas (p. ej. compartir solo la versión final aprobada)", "メモ (例: 承認後に最終版だけ共有)", "备注（例如：主管确认后只分享最终版）"),
+    ("note.m.designer", "메모 (예: 2차 시안까지 보냄, 로고 원본은 '원본' 폴더)", "Notes (e.g. second draft sent, logo source is in 'source')", "Notas (p. ej. segunda propuesta enviada, el logo original está en 'originales')", "メモ (例: 第 2 案まで送付済み、ロゴの元データは「元データ」フォルダー)", "备注（例如：已发第二稿，标志源文件在“源文件”文件夹）"),
+    ("note.m.public", "메모 (예: 다음 담당자가 먼저 볼 문서, 해마다 하는 일)", "Notes (e.g. what the next person should read first, yearly tasks)", "Notas (p. ej. qué debe leer primero la siguiente persona, tareas anuales)", "メモ (例: 次の担当者が最初に見る文書、毎年の仕事)", "备注（例如：接手人先看哪些文件、每年要做的事）"),
+    ("note.m.consultant", "메모 (예: 다른 일에 다시 쓸 수 있는 자료, 고객이 정한 것)", "Notes (e.g. what can be reused, what the client decided)", "Notas (p. ej. qué se puede reutilizar, qué decidió el cliente)", "メモ (例: ほかで使える資料、顧客が決めたこと)", "备注（例如：可复用的资料、客户的决定）"),
+    ("note.m.legal", "메모 (예: 받아야 할 서류, 다음 기일)", "Notes (e.g. papers still needed, next hearing)", "Notas (p. ej. documentos pendientes, próxima vista)", "メモ (例: まだ届いていない書類、次の期日)", "备注（例如：还缺的材料、下次开庭）"),
+    ("note.m.research", "메모 (예: 자료를 모은 날과 방법, 파일 이름 규칙)", "Notes (e.g. when and how data was collected, file naming)", "Notas (p. ej. cuándo y cómo se recogieron los datos, nombres de archivo)", "メモ (例: データを集めた日と方法、ファイル名のルール)", "备注（例如：数据收集的时间和方法、文件命名规则）"),
+
+    # 적는 창
+    ("note.tag.add", "눌러서 넣기", "Click to add", "Haz clic para añadir", "押して追加", "点击添加"),
+    ("note.due.today", "오늘까지", "due today", "vence hoy", "今日まで", "今天截止"),
+    ("note.due.left", "{0:N0}일 남음", "{0:N0} days left", "faltan {0:N0} días", "あと {0:N0} 日", "还剩 {0:N0} 天"),
+    ("note.due.over", "{0:N0}일 지남", "{0:N0} days late", "{0:N0} días de retraso", "{0:N0} 日過ぎました", "已过 {0:N0} 天"),
+    ("note.due.bad", "날짜로 읽지 못했어요. 2026-12-31처럼 적어 주세요.", "I couldn't read that date. Write it like 2026-12-31.", "No entendí la fecha. Escríbela así: 2026-12-31.", "日付として読めませんでした。2026-12-31 のように書いてください。", "无法识别日期。请写成 2026-12-31 这样。"),
+    ("note.saved", "폴더 설명을 저장했어요.", "Folder description saved.", "Descripción guardada.", "フォルダーの説明を保存しました。", "文件夹说明已保存。"),
+    ("note.need", "서버(SFTP) 폴더에는 설명을 적을 수 없어요. 내 PC의 폴더를 열고 다시 해 주세요.", "Server (SFTP) folders can't have a description. Open a folder on this PC and try again.", "Las carpetas del servidor (SFTP) no admiten descripción. Abre una carpeta de este PC e inténtalo de nuevo.", "サーバー (SFTP) のフォルダーには説明を書けません。PC のフォルダーを開いて、もう一度お試しください。", "服务器（SFTP）文件夹无法添加说明。请打开本机文件夹后再试。"),
+
+    # 폴더를 열었을 때의 한 줄
+    ("note.bar.edit", "설명 고치기", "Edit description", "Editar descripción", "説明を直す", "修改说明"),
+
+    # 모아 보기
+    ("sw.c.folderNotes", "설명 적은 폴더 모아 보기…", "Folders with descriptions…", "Carpetas con descripción…", "説明を書いたフォルダーの一覧…", "查看有说明的文件夹…"),
+    ("qi.folder.notes", "설명 적은 폴더 태그로 찾기 마감일 마감 가까운 폴더 담당자 고객 진행 중 폴더 목록 인계 목록", "folders with descriptions find by tag due date deadline client owner in progress handover list", "carpetas con descripción buscar por etiqueta fecha límite cliente responsable en curso lista de traspaso", "説明を書いたフォルダー タグで探す 締め切り 顧客 担当者 進行中 引き継ぎ一覧", "有说明的文件夹 按标签查找 截止日期 客户 负责人 进行中 交接清单"),
+    ("note.win", "설명 적은 폴더", "Folders with descriptions", "Carpetas con descripción", "説明を書いたフォルダー", "有说明的文件夹"),
+    ("note.win.find", "이름, 고객, 담당자, #태그로 찾기", "Search name, client, person or #tag", "Busca por nombre, cliente, persona o #etiqueta", "名前・顧客・担当者・#タグで探す", "按名称、客户、负责人或 #标签 查找"),
+    ("note.win.all", "모두", "All", "Todas", "すべて", "全部"),
+    ("note.win.soon", "마감 7일 안", "Due within 7 days", "Vence en 7 días", "締め切り 7 日以内", "7 天内截止"),
+    ("note.win.loading", "설명 적은 폴더를 모으고 있어요…", "Gathering folders with descriptions…", "Reuniendo carpetas con descripción…", "説明を書いたフォルダーを集めています…", "正在收集有说明的文件夹…"),
+    ("note.win.count", "폴더 {0:N0}개", "{0:N0} folder(s)", "{0:N0} carpeta(s)", "フォルダー {0:N0} 個", "{0:N0} 个文件夹"),
+    ("note.win.none", "아직 설명을 적은 폴더가 없어요.\n폴더를 오른쪽 클릭 → [폴더 설명 적기…]를 누르면 여기에 모여요.", "No folders have a description yet.\nRight-click a folder → [Edit folder description…], and it will show up here.", "Todavía no hay carpetas con descripción.\nHaz clic derecho en una carpeta → [Editar la descripción de la carpeta…] y aparecerá aquí.", "説明を書いたフォルダーはまだありません。\nフォルダーを右クリック → [フォルダーの説明を編集…] で書くと、ここに集まります。", "还没有带说明的文件夹。\n右键点文件夹 →［编辑文件夹说明…］，就会出现在这里。"),
+    ("note.win.nomatch", "맞는 폴더가 없어요. 다른 말로 찾아 보세요.", "No matching folders. Try other words.", "No hay carpetas que coincidan. Prueba con otras palabras.", "合うフォルダーがありません。別の言葉で探してみてください。", "没有匹配的文件夹。请换个词试试。"),
+    ("note.win.open", "폴더 열기", "Open folder", "Abrir carpeta", "フォルダーを開く", "打开文件夹"),
+    ("note.win.copy", "엑셀용 표로 복사", "Copy as a table for Excel", "Copiar como tabla para Excel", "Excel 用の表をコピー", "复制为 Excel 表格"),
+    ("note.win.copy.tip", "지금 보이는 폴더를 표로 복사해요. 엑셀에 붙여 넣으면 인계 목록이나 진행표가 돼요.", "Copies the folders shown as a table. Paste it into Excel for a handover or progress list.", "Copia las carpetas mostradas como tabla. Pégala en Excel para una lista de traspaso o de avance.", "表示中のフォルダーを表としてコピーします。Excel に貼り付けると、引き継ぎ一覧や進行表になります。", "把当前显示的文件夹复制为表格。粘贴到 Excel 即可作为交接清单或进度表。"),
+    ("note.win.copied", "✓ {0:N0}개를 복사했어요. 엑셀에서 Ctrl+V를 누르세요.", "✓ {0:N0} copied. Press Ctrl+V in Excel.", "✓ {0:N0} copiadas. Pulsa Ctrl+V en Excel.", "✓ {0:N0} 個をコピーしました。Excel で Ctrl+V を押してください。", "✓ 已复制 {0:N0} 个。请在 Excel 中按 Ctrl+V。"),
+    ("note.win.copyFail", "다른 프로그램이 복사 기능을 쓰고 있어요. 잠시 뒤 다시 눌러 주세요.", "Another program is using the clipboard. Try again in a moment.", "Otro programa está usando el portapapeles. Inténtalo en un momento.", "ほかのソフトがコピー機能を使っています。少し待ってからもう一度押してください。", "其他程序正在使用剪贴板。请稍后再试。"),
+    ("note.col.folder", "폴더", "Folder", "Carpeta", "フォルダー", "文件夹"),
+    ("note.col.tags", "태그", "Tags", "Etiquetas", "タグ", "标签"),
+    ("note.col.path", "위치", "Location", "Ubicación", "場所", "位置"),
+
+    # 문서 그림에 쓰는 가짜 폴더
+    ("demo.note1.name", "하늘카페 새 로고", "Sky Cafe new logo", "Nuevo logo Café Cielo", "そらカフェ 新ロゴ", "天空咖啡 新标志"),
+    ("demo.note1.title", "하늘카페 로고와 간판", "Sky Cafe logo and sign", "Logo y rótulo de Café Cielo", "そらカフェのロゴと看板", "天空咖啡标志与招牌"),
+    ("demo.note1.client", "하늘카페", "Sky Cafe", "Café Cielo", "そらカフェ", "天空咖啡"),
+    ("demo.note1.body", "2차 시안까지 보냈어요. 간판 크기는 다음 주에 정해요.", "Second draft sent. The sign size will be decided next week.", "Segunda propuesta enviada. El tamaño del rótulo se decide la próxima semana.", "第 2 案まで送りました。看板の大きさは来週決めます。", "已发第二稿。招牌尺寸下周确定。"),
+    ("demo.note2.name", "도서관 행사", "Library event", "Evento de la biblioteca", "図書館イベント", "图书馆活动"),
+    ("demo.note2.title", "봄 책잔치 준비", "Spring book fair", "Feria del libro de primavera", "春のブックフェア準備", "春季书展筹备"),
+    ("demo.note3.name", "작은가게 진단", "Small shop review", "Diagnóstico de tienda", "小さなお店の診断", "小店诊断"),
+    ("demo.note3.title", "작은가게 운영 진단", "Small shop operations review", "Diagnóstico de una tienda pequeña", "小さなお店の運営診断", "小店运营诊断"),
+]

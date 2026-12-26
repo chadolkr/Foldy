@@ -50,7 +50,6 @@ public partial class ShellWindow : Window, IPaneHost
     private readonly SftpSessions _sftp;
     private readonly Foldy.Git.GitService _git = new();
     private Foldy.Core.Templates.TemplateLibrary? _templates;
-    private Foldy.Core.Descriptions.FolderDescriptionService? _descriptions;
     private readonly FileSearchService _search;
     private IUpdateSource _updater; // 서비스(UAC 없음)를 쓸 수 있으면 OnLoaded에서 ServiceUpdater로 바꾼다
     private AppSettings _settings;
@@ -1616,6 +1615,7 @@ public partial class ShellWindow : Window, IPaneHost
         Add("folder.wizard", Foldy.Core.Localization.Loc.T("sw.c.wizard"), OpenWizard);
         Add("folder.organize", Foldy.Core.Localization.Loc.T("sw.c.organize"), () => TidyFolder(Shell.ActivePane.ActiveFolder?.Path));
         Add("folder.description", Foldy.Core.Localization.Loc.T("sw.c.editDescription"), EditDescription);
+        Add("folder.notes", Foldy.Core.Localization.Loc.T("sw.c.folderNotes"), OpenFolderNotes);
         Add("pane.single", Foldy.Core.Localization.Loc.T("cmd.singlePane"), () => ToggleSinglePane(ActiveView));
         Add("view.images", Foldy.Core.Localization.Loc.T("cmd.images"), () => ActiveView.ToggleImages(), Key.I, ModifierKeys.Control | ModifierKeys.Shift);
         Add("git.open", Foldy.Core.Localization.Loc.T("cmd.git"), () =>
@@ -2315,18 +2315,7 @@ public partial class ShellWindow : Window, IPaneHost
         }
     }
 
-    private void EditDescription()
-    {
-        if (Shell.ActivePane.ActiveFolder is not { } tab || Foldy.Presentation.Navigation.PathUtil.IsSftp(tab.Path))
-        {
-            return;
-        }
-
-        _descriptions ??= new Foldy.Core.Descriptions.FolderDescriptionService(new Foldy.Core.Descriptions.JsonFolderNoteStore(Path.Combine(App.DataDir, "folder_notes.json")));
-        var ed = new Foldy.Presentation.Templates.DescriptionEditorViewModel(_descriptions, tab.Path);
-        ed.Load();
-        Foldy.UI.Templates.TemplateDialogs.ShowDescriptionEditor(this, ed);
-    }
+    private void EditDescription() => DescribeFolder(this, Shell.ActivePane.ActiveFolder?.Path);
 
     private void CheckUpdateNow() => _ = CheckAndOfferUpdateAsync(interactive: true);
 
@@ -2858,6 +2847,7 @@ public partial class ShellWindow : Window, IPaneHost
                 : Foldy.Core.Localization.Loc.F("sw.qs.footerNoService", Path.GetFileName(scope?.TrimEnd('\\') ?? "")))
             + Foldy.Core.Localization.Loc.T("sw.qs.keys") + Foldy.Core.Localization.Loc.T("qs.filterKeys");
         _quickSearch = BuildQuickSearch(scope, footer);
+        _ = RefreshNotesForSearchAsync();
         // 끌어서 옮긴 자리에 띄운다. 모니터를 떼어 내 그 자리가 화면 밖이면 가운데
         var screen = (SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
         if (Foldy.Core.QuickSearch.QuickSearchPlace.Fit(Foldy.Core.QuickSearch.QuickSearchPlace.Load(App.DataDir), _quickSearch.Width, screen) is { } at)
@@ -2963,6 +2953,12 @@ public partial class ShellWindow : Window, IPaneHost
             }
 
             yield break;
+        }
+
+        // 폴더 설명에 적은 태그·고객·담당자 (1.34.0)
+        foreach (var hit in NoteHits(Foldy.Core.QuickSearch.QuickIntent.Normalize(q)))
+        {
+            yield return hit;
         }
 
         foreach (var a in _startApps ?? [])

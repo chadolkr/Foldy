@@ -25,23 +25,24 @@ Open this guide any time with **F1** or the **?** button at the bottom of the le
 5. [Free up space](#free-up-space) · folder analysis
 6. [Tidy the Desktop and Downloads](#tidy-the-desktop-and-downloads)
 7. [Make folders from a template](#make-folders-from-a-template) · Ctrl+Shift+T
-8. [Compress and extract](#compress-and-extract) · password, split, extract, email
-9. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
-10. [Notes and locks](#notes-and-locks) · locked notes, vault
-11. [Compare and sync two folders](#compare-and-sync-two-folders)
-12. [Connect to AI](#connect-to-ai)
-13. [Work drives and slow drives](#work-drives-and-slow-drives)
-14. [Developer features](#developer-features) · Git, SFTP, terminal
-15. [First run](#first-run)
-16. [A tour of the screen](#a-tour-of-the-screen)
-17. [Text size and settings](#text-size-and-settings)
-18. [Keyboard shortcuts](#keyboard-shortcuts)
-19. [Updates](#updates)
-20. [Sending an idea](#sending-an-idea)
-21. [Reporting problems](#reporting-problems)
-22. [Choosing free software safely](#choosing-free-software-safely)
-23. [FAQ](#faq)
-24. [Learn more](#learn-more)
+8. [Describe your folders](#describe-your-folders) · boxes for your work, due dates, tags
+9. [Compress and extract](#compress-and-extract) · password, split, extract, email
+10. [Undo mistakes](#undo-mistakes) · Recycle Bin, previous versions
+11. [Notes and locks](#notes-and-locks) · locked notes, vault
+12. [Compare and sync two folders](#compare-and-sync-two-folders)
+13. [Connect to AI](#connect-to-ai)
+14. [Work drives and slow drives](#work-drives-and-slow-drives)
+15. [Developer features](#developer-features) · Git, SFTP, terminal
+16. [First run](#first-run)
+17. [A tour of the screen](#a-tour-of-the-screen)
+18. [Text size and settings](#text-size-and-settings)
+19. [Keyboard shortcuts](#keyboard-shortcuts)
+20. [Updates](#updates)
+21. [Sending an idea](#sending-an-idea)
+22. [Reporting problems](#reporting-problems)
+23. [Choosing free software safely](#choosing-free-software-safely)
+24. [FAQ](#faq)
+25. [Learn more](#learn-more)
 
 ## Many tools in one Foldy
 
@@ -308,6 +309,50 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 - Use the same template for your next video. Made inside the YouTube folder, it's added there, and `_Shared` (logo, music) stays as it is.
 - Once you start editing, don't move the originals, or clips go missing in your editor. Foldy's folder tidying leaves these folders alone too.
 - This isn't an official standard. It's a layout Foldy suggests, based on methods several YouTubers have shared.
+
+</details>
+
+## Describe your folders
+
+A folder name rarely tells you how far the work got or who was in charge. Right-click a folder → **Edit folder description…**, pick your kind of work, and you get the boxes that fit it. What you write shows up right in the folder list and at the top of the folder.
+
+![Descriptions in the list and at the top of a folder](images/en/folder-note-list.png)
+
+<details>
+<summary>Show details</summary>
+
+**Boxes for each kind of work**
+
+![Pick your work and describe the folder](images/en/folder-note-edit.png)
+
+| Work | Boxes shown first | How it helps |
+| --- | --- | --- |
+| Office work | Status, person in charge, due date, keep until | Note who owns a report or contract and when it's due |
+| Design, photo, video | Client, status, due date, final file, font and photo rights | Know which file is final and how long you may use a photo |
+| Public service | Number, person in charge, status, keep until, who may see it | Copy the folder list as a table when you hand over |
+| Consulting | Client, status, person in charge, due date, who may see it | Tag finished work "reusable" and find it for the next proposal |
+| Legal and tax | Client, number, status, due date, keep until | Find folders by case number or date |
+| Research | Number, person in charge, status, who may see it, keep until | Note when and how the data was collected |
+
+- You don't have to fill in everything. Picking just a status is enough to show it in the list. Foldy remembers your kind of work for the next folder.
+- Write the due date the way you like, such as `2026-12-31`. Within 7 days, or once it's late, a red mark appears next to the folder name. Set the status to "Done" and it goes away.
+- Click a suggested tag to add it, or type your own, separated by commas.
+
+**See them all together**: left menu **Find** → **Folders with descriptions…**. The nearest due dates come first.
+
+![All folders with descriptions](images/en/folder-notes.png)
+
+- Type a name, client or person, or a tag such as `#delivered`. The buttons above show only "Due within 7 days" or one status.
+- **Copy as a table for Excel**, then paste: you have a handover or progress list.
+- In **Ctrl+Space**, typing a client or tag finds the folder too.
+
+**Good to know**
+
+- The description is kept in a hidden file, `.folder_description.md`, inside the folder. Copy or move the folder and it goes along. Delete that file and the description is gone.
+- In a shared folder, anyone who can open the folder can read the description. Don't write passwords there.
+- If a folder can't be written to, its description is saved on this PC only.
+- On slow and network drives, descriptions aren't shown in the list, only at the top once you open the folder. Server (SFTP) folders can't have one.
+- "Keep until" and "Who may see it" are notes for people. Foldy doesn't delete or block anything because of them.
 
 </details>
 

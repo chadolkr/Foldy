@@ -250,6 +250,16 @@
       </Border>
     </Border>
 
+    <!-- 폴더 설명 한 줄 (1.34.0): 설명을 적은 폴더를 열었을 때만. 제목 · 상태 · 칸 · #태그 -->
+    <Border x:Name="NoteBar" Margin="8,0,8,6" Padding="10,0,4,0" MinHeight="36" CornerRadius="{DynamicResource Radius}" Visibility="Collapsed"
+            Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+      <DockPanel LastChildFill="True">
+        <Button DockPanel.Dock="Right" x:Name="NoteBarButton" Content="{loc:T note.bar.edit}" Margin="6,3,0,3" Padding="10,0" MinHeight="28" Click="OnNoteBarEdit" />
+        <TextBlock Text="&#xE70B;" FontFamily="{DynamicResource Font.Icon}" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+        <TextBlock x:Name="NoteBarText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
     <!-- 관리 방식 바: 가장 가까운 .foldy.md를 따른다 (Git 바가 없을 때만) -->
     <Border x:Name="ManagedBar" Margin="8,0,8,6" Padding="10,0,4,0" Height="30" CornerRadius="{DynamicResource Radius}" Visibility="Collapsed"
             Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">

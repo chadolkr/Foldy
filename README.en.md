@@ -127,6 +127,7 @@ Preview and create folder structures such as PARA, Johnny.Decimal, household pap
 
 - **Recycle Bin and previous versions**: Delete goes to the Recycle Bin; overwritten files can be restored for 7 days.
 - **Locked notes, locked files and vaults**: AES-256 with a password; even file names are hidden.
+- **Folder descriptions**: pick your kind of work (office, design, public service, consulting and more) to get fitting boxes. Status, due date and tags show in the folder list; see them all together or copy them as a table for Excel.
 - **Compress**: Foldy asks about a password, splitting and where to save, one at a time. It measures the best number of parallel tasks for your PC once, now or later as you choose, then uses it.
 - **Extract**: opens zip, 7z, rar, alz, egg and tar archives, including password-protected and split ones, without overwriting anything.
 - **Compare and sync two folders**: see only what differs between the panes, then sync.

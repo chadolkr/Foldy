@@ -153,7 +153,7 @@ public static class FoldyMcpTools
                 })),
 
             new McpTool("read_folder_note", "폴더 설명 읽기",
-                "Foldy에서 폴더에 적어 둔 설명(이 폴더는 무엇인지, 규칙, 메모)을 읽어요. 폴더 안 .folder_description.md 또는 이 PC에 둔 설명이에요.",
+                "Foldy에서 폴더에 적어 둔 설명(이 폴더는 무엇인지, 상태·담당자·마감일, 태그, 메모)을 읽어요. 폴더 안 .folder_description.md 또는 이 PC에 둔 설명이에요.",
                 [new McpParam("path", "string", "폴더 경로.", Required: true)], true, Guard((a, ct) =>
                 {
                     var path = McpServer.Str(a, "path");

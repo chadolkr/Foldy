@@ -54,7 +54,7 @@ DISCOVER = [
     ("qi.sidebar.pin", "고정 즐겨찾기 자주 쓰는 폴더 핀", "pin favorite pinned folders bookmark", "fijar favoritos carpetas fijadas marcador", "固定 お気に入り よく使うフォルダー ピン", "固定 收藏 常用文件夹 图钉"),
     ("qi.tab.new", "새 탭 탭 열기", "new tab open tab", "pestaña nueva abrir pestaña", "新しいタブ タブを開く", "新标签页 打开标签"),
     ("qi.git.open", "깃 커밋 기록 받기 올리기 버전 관리", "commit history pull push version control", "commit historial pull push control de versiones", "コミット 履歴 プル プッシュ バージョン管理", "提交 历史 拉取 推送 版本控制"),
-    ("qi.folder.description", "폴더 설명 메모 붙이기 이 폴더가 뭔지", "folder description what this folder is for", "descripción de carpeta para qué es esta carpeta", "フォルダーの説明 このフォルダーは何か", "文件夹说明 这个文件夹是做什么的"),
+    ("qi.folder.description", "폴더 설명 편집 메모 붙이기 이 폴더가 뭔지 태그 달기 마감일 담당자 고객 적기", "folder description what this folder is for tag due date owner client", "descripción de carpeta para qué es esta carpeta etiqueta fecha límite responsable cliente", "フォルダーの説明 このフォルダーは何か タグ 締め切り 担当者 顧客", "文件夹说明 这个文件夹是做什么的 标签 截止日期 负责人 客户"),
     ("qi.app.settings", "설정 옵션 환경 설정", "settings options preferences", "configuración opciones preferencias", "設定 オプション 環境設定", "设置 选项 偏好"),
     ("qi.app.checkUpdate", "업데이트 새 버전", "update new version", "actualizar nueva versión", "アップデート 新しいバージョン", "更新 新版本"),
     ("qi.app.help", "도움말 사용법 설명서 모르겠어", "help how to use manual guide", "ayuda cómo se usa manual guía", "ヘルプ 使い方 説明書 わからない", "帮助 怎么用 说明书 不会用"),

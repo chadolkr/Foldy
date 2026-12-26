@@ -25,23 +25,24 @@ Abra esta guía cuando quiera con **F1** o con el botón **?** abajo del menú i
 5. [Liberar espacio](#liberar-espacio) · análisis de carpetas
 6. [Ordenar el Escritorio y Descargas](#ordenar-el-escritorio-y-descargas)
 7. [Crear carpetas con una plantilla](#crear-carpetas-con-una-plantilla) · Ctrl+Shift+T
-8. [Comprimir y extraer](#comprimir-y-extraer) · contraseña, dividir, extraer, correo
-9. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
-10. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
-11. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
-12. [Conectar con la IA](#conectar-con-la-ia)
-13. [Unidades del trabajo y unidades lentas](#unidades-del-trabajo-y-unidades-lentas)
-14. [Funciones para desarrolladores](#funciones-para-desarrolladores) · Git, SFTP, terminal
-15. [Primer inicio](#primer-inicio)
-16. [Un recorrido por la pantalla](#un-recorrido-por-la-pantalla)
-17. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
-18. [Atajos de teclado](#atajos-de-teclado)
-19. [Actualizaciones](#actualizaciones)
-20. [Enviar una idea](#enviar-una-idea)
-21. [Avisar de un problema](#avisar-de-un-problema)
-22. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
-23. [Preguntas frecuentes](#preguntas-frecuentes)
-24. [Para saber más](#para-saber-más)
+8. [Describir sus carpetas](#describir-sus-carpetas) · campos según su trabajo, fechas, etiquetas
+9. [Comprimir y extraer](#comprimir-y-extraer) · contraseña, dividir, extraer, correo
+10. [Deshacer errores](#deshacer-errores) · Papelera, versiones anteriores
+11. [Notas y candados](#notas-y-candados) · notas bloqueadas, caja fuerte
+12. [Comparar y sincronizar dos carpetas](#comparar-y-sincronizar-dos-carpetas)
+13. [Conectar con la IA](#conectar-con-la-ia)
+14. [Unidades del trabajo y unidades lentas](#unidades-del-trabajo-y-unidades-lentas)
+15. [Funciones para desarrolladores](#funciones-para-desarrolladores) · Git, SFTP, terminal
+16. [Primer inicio](#primer-inicio)
+17. [Un recorrido por la pantalla](#un-recorrido-por-la-pantalla)
+18. [Tamaño del texto y ajustes](#tamaño-del-texto-y-ajustes)
+19. [Atajos de teclado](#atajos-de-teclado)
+20. [Actualizaciones](#actualizaciones)
+21. [Enviar una idea](#enviar-una-idea)
+22. [Avisar de un problema](#avisar-de-un-problema)
+23. [Elegir programas gratuitos con seguridad](#elegir-programas-gratuitos-con-seguridad)
+24. [Preguntas frecuentes](#preguntas-frecuentes)
+25. [Para saber más](#para-saber-más)
 
 ## Muchas herramientas en un solo Foldy
 
@@ -308,6 +309,50 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 - Use la misma plantilla para el próximo vídeo. Si la crea dentro de la carpeta YouTube, se añade ahí y `_Compartido` (logo, música) queda igual.
 - Cuando empiece a editar, no mueva los originales: los clips desaparecerían en su editor. El orden de carpetas de Foldy tampoco toca estas carpetas.
 - No es un estándar oficial. Es una estructura que propone Foldy, basada en métodos que han compartido varios youtubers.
+
+</details>
+
+## Describir sus carpetas
+
+El nombre de una carpeta rara vez dice hasta dónde llegó el trabajo o quién lo llevaba. Haga clic derecho en una carpeta → **Editar la descripción de la carpeta…**, elija su tipo de trabajo y aparecerán los campos adecuados. Lo que escriba se ve en la lista de carpetas y arriba, al abrir la carpeta.
+
+![Descripciones en la lista y en la parte superior](images/es/folder-note-list.png)
+
+<details>
+<summary>Ver detalles</summary>
+
+**Campos para cada trabajo**
+
+![Elegir el trabajo y describir la carpeta](images/es/folder-note-edit.png)
+
+| Trabajo | Campos que aparecen primero | Para qué sirve |
+| --- | --- | --- |
+| Oficina | Estado, responsable, fecha límite, conservar hasta | Anotar quién lleva un informe o contrato y cuándo vence |
+| Diseño, foto, vídeo | Cliente, estado, fecha límite, archivo final, derechos de fuentes y fotos | Saber cuál es el archivo final y hasta cuándo puede usar una foto |
+| Sector público | Número, responsable, estado, conservar hasta, quién puede verlo | Copiar la lista como tabla al traspasar el puesto |
+| Consultoría | Cliente, estado, responsable, fecha límite, quién puede verlo | Marcar lo terminado como "reutilizable" y encontrarlo en la próxima propuesta |
+| Derecho e impuestos | Cliente, número, estado, fecha límite, conservar hasta | Buscar por número de caso o fecha |
+| Investigación | Número, responsable, estado, quién puede verlo, conservar hasta | Anotar cuándo y cómo se recogieron los datos |
+
+- No hace falta rellenarlo todo. Con elegir un estado ya se ve en la lista. Foldy recuerda su tipo de trabajo para la próxima carpeta.
+- Escriba la fecha límite, por ejemplo `2026-12-31`. Si faltan 7 días o menos, o ya pasó, aparece una marca roja junto al nombre. Al poner el estado "Terminado", desaparece.
+- Pulse una etiqueta sugerida para añadirla o escriba las suyas separadas por comas.
+
+**Verlas todas juntas**: menú izquierdo **Buscar** → **Carpetas con descripción…**. Primero salen las que vencen antes.
+
+![Todas las carpetas con descripción](images/es/folder-notes.png)
+
+- Escriba un nombre, cliente o persona, o una etiqueta como `#entregado`. Los botones de arriba muestran solo "Vence en 7 días" o un estado.
+- **Copiar como tabla para Excel** y pegar: ya tiene una lista de traspaso o de avance.
+- En **Ctrl+Space**, al escribir un cliente o una etiqueta también sale la carpeta.
+
+**Conviene saber**
+
+- La descripción se guarda en un archivo oculto, `.folder_description.md`, dentro de la carpeta. Si copia o mueve la carpeta, va con ella. Si borra ese archivo, la descripción desaparece.
+- En una carpeta compartida, quien pueda abrirla también puede leer la descripción. No escriba contraseñas.
+- Si no se puede escribir en la carpeta, la descripción se guarda solo en este PC.
+- En unidades lentas y de red no se muestra en la lista, solo arriba al abrir la carpeta. Las carpetas de servidor (SFTP) no admiten descripción.
+- "Conservar hasta" y "Quién puede verlo" son notas para personas. Foldy no borra ni bloquea nada por ellas.
 
 </details>
 

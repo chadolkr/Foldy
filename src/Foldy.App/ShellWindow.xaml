@@ -317,6 +317,7 @@
                 <ContextMenu>
                   <MenuItem Header="{loc:T shell.find.quick}" Tag="app.quickSearch" Click="OnGroupMenuItem" InputGestureText="Ctrl+Space" />
                   <MenuItem Header="{loc:T shell.find.name}" Tag="search.focus" Click="OnGroupMenuItem" InputGestureText="Ctrl+F" />
+                  <MenuItem Header="{loc:T sw.c.folderNotes}" Tag="folder.notes" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.find.analysis}" Tag="analysis.open" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.find.compare}" Tag="compare.panes" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T sw.c.indexNow}" Tag="index.now" Click="OnGroupMenuItem" />
@@ -343,6 +344,7 @@
                   <MenuItem Header="{loc:T shell.tidy.template}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" InputGestureText="Ctrl+Shift+T" />
                   <MenuItem Header="{loc:T shell.tidy.wizard}" Tag="folder.wizard" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.method}" Tag="folder.manage" Click="OnGroupMenuItem" />
+                  <MenuItem Header="{loc:T sw.c.editDescription}" Tag="folder.description" Click="OnGroupMenuItem" />
                   <Separator />
                   <MenuItem Header="{loc:T shell.tidy.compress}" Tag="file.compress" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.extract}" Tag="file.extract" Click="OnGroupMenuItem" />
