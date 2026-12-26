@@ -37,6 +37,8 @@ internal sealed class ShortsWindow : Window
         S("para-organize.png", 0.55, 0.32, 1.6, 1.85, "tour.para"),
         // ④ 템플릿으로 폴더 만들기
         S("para-template.png", 0.7, 0.3, 1.6, 1.85, "tour.tpl"),
+        // 폴더 설명 (1.35.0): 새 장면이라 업데이트한 사람에게도 한 번 보인다
+        S("folder-note-list.png", 0.75, 0.14, 1.6, 1.9, "tour.note"),
         // 그 밖의 좋은 기능
         S("main.png", 0.62, 0.38, 1.65, 1.95, "tour.copy"),
         S("mcp.png", 0.35, 0.25, 1.55, 1.80, "tour.ai"),

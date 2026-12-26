@@ -50,7 +50,8 @@ public partial class ShellWindow
 
     private void OpenFolderNotes()
     {
-        var w = new FolderNotesWindow(Notes.Notes, CollectNotesAsync, p => OpenInPane(Shell.ActivePane, p, newTab: false), DescribeFolder) { Owner = this };
+        var here = Shell.ActivePane.ActiveFolder?.Path is { Length: > 0 } p0 && !PathUtil.IsSftp(p0) && Path.IsPathFullyQualified(p0) ? p0 : null;
+        var w = new FolderNotesWindow(Notes.Notes, CollectNotesAsync, p => OpenInPane(Shell.ActivePane, p, newTab: false), DescribeFolder, here: here) { Owner = this };
         ThemeManager.Attach(w);
         w.ShowDialog();
     }

@@ -314,14 +314,18 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 ## Describir sus carpetas
 
-El nombre de una carpeta rara vez dice hasta dónde llegó el trabajo o quién lo llevaba. Haga clic derecho en una carpeta → **Editar la descripción de la carpeta…**, elija su tipo de trabajo y aparecerán los campos adecuados. Lo que escriba se ve en la lista de carpetas y arriba, al abrir la carpeta.
+El nombre de una carpeta rara vez dice hasta dónde llegó el trabajo o quién lo llevaba. Abra la carpeta y pulse **Describir**, junto a la ubicación. Foldy solo pregunta tres cosas: qué es, cómo va y para cuándo es. Basta con rellenar una. Lo que escriba se ve en la lista de carpetas y arriba, al abrir la carpeta.
+
+![La ventana pequeña que se abre al pulsar Describir](images/es/folder-note-new.png)
 
 ![Descripciones en la lista y en la parte superior](images/es/folder-note-list.png)
 
 <details>
 <summary>Ver detalles</summary>
 
-**Campos para cada trabajo**
+**Si quiere escribir más**
+
+En la misma ventana, pulse **Añadir más** y elija su tipo de trabajo para ver los campos adecuados.
 
 ![Elegir el trabajo y describir la carpeta](images/es/folder-note-edit.png)
 
@@ -334,6 +338,8 @@ El nombre de una carpeta rara vez dice hasta dónde llegó el trabajo o quién l
 | Derecho e impuestos | Cliente, número, estado, fecha límite, conservar hasta | Buscar por número de caso o fecha |
 | Investigación | Número, responsable, estado, quién puede verlo, conservar hasta | Anotar cuándo y cómo se recogieron los datos |
 
+- Si la ventana es estrecha, la palabra **Describir** se oculta y solo se ve el lápiz. También puede hacer clic derecho en una carpeta → **Editar la descripción de la carpeta…**.
+- Al abrir una carpeta con varios archivos llamados "final" o "v2", Foldy pregunta una sola vez si quiere anotar cuál es el definitivo.
 - No hace falta rellenarlo todo. Con elegir un estado ya se ve en la lista. Foldy recuerda su tipo de trabajo para la próxima carpeta.
 - Escriba la fecha límite, por ejemplo `2026-12-31`. Si faltan 7 días o menos, o ya pasó, aparece una marca roja junto al nombre. Al poner el estado "Terminado", desaparece.
 - Pulse una etiqueta sugerida para añadirla o escriba las suyas separadas por comas.

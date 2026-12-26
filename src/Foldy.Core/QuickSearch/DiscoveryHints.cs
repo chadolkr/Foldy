@@ -21,13 +21,16 @@ public enum DiscoveryRule
 
     /// <summary>여러 종류의 파일이 한곳에 쌓인 폴더 → 폴더 정리 (사용자 2026-12-23).</summary>
     Tidy,
+
+    /// <summary>"최종", "v2"처럼 고쳐 가며 저장한 파일이 여럿인 폴더 → 어느 것이 최종인지 폴더 설명에 적기 (사용자 2026-12-27).</summary>
+    Describe,
 }
 
 /// <summary>
 /// 기능 찾기 한 줄 제안 (사용자 2026-11-22 "좋은 기능이 있어도 처음 사용하는 사람은 기능이 어디 있는지 모른다").
 /// 지금 보는 폴더(이미 불러온 목록)만 보고 고른다. 디스크를 더 읽지 않는다. 같은 제안은 평생 한 번만 띄운다(호출하는 쪽이 기억).
 /// </summary>
-public static class DiscoveryHints
+public static partial class DiscoveryHints
 {
     /// <summary>"이미지만 보기"를 권하는 사진 수.</summary>
     public const int MinImages = 30;
@@ -39,9 +42,12 @@ public static class DiscoveryHints
     public const int MinLoose = 40;
     public const int MinKinds = 3;
 
+    /// <summary>"폴더 설명 적기"를 권하는, 이름에 "최종"·"v2"가 든 파일 수.</summary>
+    public const int MinVersions = 3;
+
     /// <summary>
-    /// 지금 폴더에 맞는 제안 하나 (없으면 None). 순서: 두 창 비교 → 지워도 되는 폴더 → 이미지만 보기 → 폴더 정리.
-    /// <paramref name="count"/>는 이미지 수(Images) 또는 파일 수(Tidy).
+    /// 지금 폴더에 맞는 제안 하나 (없으면 None). 순서: 두 창 비교 → 지워도 되는 폴더 → 이미지만 보기 → 폴더 설명 → 폴더 정리.
+    /// <paramref name="count"/>는 이미지 수(Images) 또는 파일 수(Tidy, Describe).
     /// </summary>
     public static DiscoveryRule Pick(string folder, IReadOnlyCollection<(string Name, bool IsFolder)> items, string? otherFolder,
         bool imagesOn, Func<string, bool> isImage, out int count)
@@ -90,6 +96,12 @@ public static class DiscoveryHints
             }
         }
 
+        if (VersionedFiles(items) is var versions and > 0)
+        {
+            count = versions;
+            return DiscoveryRule.Describe;
+        }
+
         if (MessyFiles(folder, items) is var loose and > 0)
         {
             count = loose;
@@ -98,6 +110,17 @@ public static class DiscoveryHints
 
         return DiscoveryRule.None;
     }
+
+    /// <summary>"보고서_최종.docx", "logo_v2.ai"처럼 고쳐 가며 저장한 파일 수. 프로젝트 폴더이거나 적으면 0.</summary>
+    private static int VersionedFiles(IReadOnlyCollection<(string Name, bool IsFolder)> items)
+    {
+        var n = items.Count(i => !i.IsFolder && VersionName().IsMatch(Path.GetFileNameWithoutExtension(i.Name))
+            && FileTypeGroups.GroupOf(i.Name) is not (FileTypeGroups.Code or FileTypeGroups.Installers));
+        return n >= MinVersions && !OrganizeScanner.HasProjectMarker(items.Select(i => i.Name)) ? n : 0;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"최종|수정본|최신본|(?<![a-z])final(?![a-z])|最終|最终|(?<![a-z0-9])v\d{1,2}(?![a-z0-9.])", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex VersionName();
 
     /// <summary>
     /// 정리를 권할 만큼 쌓인 파일 수, 아니면 0. 프로젝트·데이터베이스·Windows 폴더처럼 정리하지 않는 곳, 이미 관리 방식을 정한 폴더, 드라이브 맨 위는 뺀다.

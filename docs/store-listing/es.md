@@ -93,15 +93,17 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.35.0
+• Botón Describir: siempre junto a la ubicación. Solo pregunta qué es, cómo va y para cuándo es.
+• Responsable, etiquetas y notas están en [Añadir más].
+• Si hay varios archivos llamados "final" o "v2", Foldy pregunta una vez si quieres anotar cuál es el definitivo.
+• Corregido que las listas de archivos nuevas a veces llegaran tarde a la búsqueda.
+
 1.34.0
 • Descripciones de carpeta: clic derecho en una carpeta y elige tu trabajo (oficina, diseño, sector público, consultoría y más) para ver los campos adecuados.
 • El estado, la fecha límite y las etiquetas se ven en la lista y arriba en la carpeta.
 • Carpetas con descripción: por fecha límite, con búsqueda por cliente, persona o #etiqueta, y copia como tabla para Excel.
 • Ctrl+Space también encuentra carpetas por cliente o etiqueta.
-
-1.33.1
-• NAVER WORKS Drive: corregido que algunos archivos nuevos no aparecieran al buscar; las vistas previas ya no descargan archivos.
-• Extraer: corregidos la marca «descargado de Internet» que a veces faltaba, algunos egg que no se abrían y las fechas de sus archivos.
 
 1.33.0
 • Extraer: clic derecho en el archivo → Extraer. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos, sin sobrescribir nada.

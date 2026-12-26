@@ -12,9 +12,18 @@ public sealed class FolderNoteTests
     public void A_description_is_written_shown_and_found_again()
     {
         using var app = FoldyApp.Start();
-        Menu(app, "정리하기", "폴더 설명 적기…");
+        // 아직 하나도 없으면 모아 보기에서 바로 시작할 수 있다
+        Menu(app, "찾기", "설명 적은 폴더 모아 보기…");
+        var empty = app.FindWindow("설명 적은 폴더");
+        ById(app, empty, "NotesStart").AsButton().IsEnabled.Should().BeTrue();
+        app.Find("닫기", empty).AsButton().Invoke();
+        Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
+
+        // 위치 옆에 늘 보이는 단추
+        ById(app, app.Main, "NoteButton").AsButton().Invoke();
         var editor = app.FindWindow("설명 편집 - sample");
         ById(app, editor, "NoteTitle").AsTextBox().Text = "하늘카페 로고";
+        ById(app, editor, "NoteMore").Patterns.Toggle.Pattern.Toggle();
         app.Find("디자이너·사진·영상", editor).Click();
         app.Find("고객·거래처", editor, 5).Should().NotBeNull();
         Retry.WhileNull(() => editor.FindFirstDescendant(app.By.ByName("고객·거래처").And(app.By.ByControlType(ControlType.Edit))), TimeSpan.FromSeconds(10), ignoreException: true)

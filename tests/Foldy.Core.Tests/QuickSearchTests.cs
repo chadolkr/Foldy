@@ -306,6 +306,19 @@ public sealed class DiscoveryHintsTests
         Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"D:\받은 것", Mixed(5), null, false, Img, out _));
     }
 
+    [Fact]
+    public void Many_final_versions_suggest_writing_down_which_one_is_final()
+    {
+        static List<(string, bool)> F(params string[] names) => [.. names.Select(n => (n, false))];
+        Assert.Equal(DiscoveryRule.Describe, DiscoveryHints.Pick(@"D:\로고", F("로고_최종.ai", "로고_진짜최종.ai", "logo_v2.pdf", "견적.xlsx"), null, false, Img, out var n));
+        Assert.Equal(3, n);
+        Assert.Equal(DiscoveryRule.Describe, DiscoveryHints.Pick(@"D:\report", F("Report Final.docx", "report-v3.docx", "FINAL.pdf"), null, false, Img, out _));
+        Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"D:\로고", F("로고_최종.ai", "견적_v1.xlsx"), null, false, Img, out _)); // 둘뿐이면 헷갈리지 않는다
+        Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"D:\글", F("finally.docx", "semifinals.docx", "rev12.docx", "tv1.docx"), null, false, Img, out _)); // 다른 낱말
+        Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"D:\app", F("final.cs", "v1.cs", "v2.cs"), null, false, Img, out _)); // 코드
+        Assert.Equal(DiscoveryRule.None, DiscoveryHints.Pick(@"D:\app", F("a_v1.png", "a_v2.png", "a_v3.png", "package.json"), null, false, Img, out _)); // 개발 프로젝트
+    }
+
     [Theory]
     [InlineData(@"D:\받은 것", "package.json")] // 개발 프로젝트
     [InlineData(@"D:\받은 것", "Foldy.sln")]

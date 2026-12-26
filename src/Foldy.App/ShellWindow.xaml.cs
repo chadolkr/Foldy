@@ -4033,7 +4033,7 @@ public partial class ShellWindow : Window, IPaneHost
         }
 
         var other = (Shell.ActivePane == Shell.Left ? Shell.Right : Shell.Left).ActiveFolder?.Path;
-        if (ContextHints.For(path, tab.Items, other, ActiveView.ImagesOn) is { } hint)
+        if (ContextHints.For(path, tab.Items, other, ActiveView.ImagesOn, Path.IsPathFullyQualified(path) && Notes.Peek(path) is not null) is { } hint)
         {
             _hintKey = hint.Key;
             _cleanupFinding = hint.Finding;
