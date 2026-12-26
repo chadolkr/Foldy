@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [ko, en, es, ja, zh-Hans]
+        lang: [ja]
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
