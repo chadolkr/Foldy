@@ -237,6 +237,9 @@
       <fc:ActionButton x:Name="ActRename" Glyph="&#xE8AC;" KeyText="F2" Label="{loc:T shell.fn.rename}" ToolTip="{loc:T shell.fn.rename.tip}" Tag="file.rename" Click="OnAction" />
       <fc:ActionButton x:Name="ActDelete" Glyph="&#xE74D;" KeyText="Del" Label="{loc:T shell.fn.delete}" ToolTip="{loc:T shell.fn.delete.tip}" Tag="file.delete" Click="OnAction" />
       <fc:ActionButton x:Name="ActPreview" Glyph="&#xE8FF;" KeyText="F3" Label="{loc:T shell.fn.preview}" ToolTip="{loc:T shell.fn.preview.tip}" Click="OnActionPreview" />
+      <!-- 창이 좁아 위치 줄에 자리가 없을 때만 여기로 온다 (PlaceNote) -->
+      <fc:ActionButton x:Name="ActDescribe" Glyph="&#xE70B;" KeepsLabel="1" Label="{loc:T note.pen.short}" ToolTip="{loc:T note.pen.tip}" Click="OnNoteBarEdit" Visibility="Collapsed" />
+      <fc:NewBadge x:Name="ActDescribeNew" Height="22" Margin="0,0,4,0" VerticalAlignment="Center" Visibility="Collapsed" />
     </fc:ActionRow>
     <Border x:Name="GitBar" Height="0" Margin="8,0,8,0" ClipToBounds="True" Visibility="Collapsed">
       <Border Height="32" VerticalAlignment="Top" Margin="0,0,0,6" Padding="10,0,4,0" CornerRadius="{DynamicResource Radius}"

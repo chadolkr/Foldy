@@ -19,8 +19,9 @@ public sealed class FolderNoteTests
         app.Find("닫기", empty).AsButton().Invoke();
         Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
 
-        // 위치 옆에 늘 보이는 단추
-        ById(app, app.Main, "NoteButton").AsButton().Invoke();
+        // 늘 보이는 단추: 넓으면 위치 옆, 시험 화면처럼 좁으면 아래 단추 줄에 있다
+        Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NoteButton").Or(app.By.ByAutomationId("ActDescribe"))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsButton().Invoke();
         var editor = app.FindWindow("설명 편집 - sample");
         ById(app, editor, "NoteTitle").AsTextBox().Text = "하늘카페 로고";
         ById(app, editor, "NoteMore").Patterns.Toggle.Pattern.Toggle();

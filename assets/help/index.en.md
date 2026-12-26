@@ -339,7 +339,7 @@ In the same window, press **Add more** and pick your kind of work to get the box
 | Research | Number, person in charge, status, who may see it, keep until | Note when and how the data was collected |
 
 - You can also see how to use it under **New**, at the top of the left menu.
-- In a narrow window the word **Describe** is hidden and only the pencil shows. You can also right-click a folder → **Edit folder description…**.
+- In a narrow window only the pencil shows, or the button moves to the row below. You can also right-click a folder → **Edit folder description…**.
 - When you open a folder with several files named "final" or "v2", Foldy asks once whether to note which one is really final.
 - You don't have to fill in everything. Picking just a status is enough to show it in the list. Foldy remembers your kind of work for the next folder.
 - Write the due date the way you like, such as `2026-12-31`. Within 7 days, or once it's late, a red mark appears next to the folder name. Set the status to "Done" and it goes away.

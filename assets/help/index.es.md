@@ -339,7 +339,7 @@ En la misma ventana, pulse **Añadir más** y elija su tipo de trabajo para ver 
 | Investigación | Número, responsable, estado, quién puede verlo, conservar hasta | Anotar cuándo y cómo se recogieron los datos |
 
 - También puede ver cómo se usa en **New**, arriba del menú izquierdo.
-- Si la ventana es estrecha, la palabra **Describir** se oculta y solo se ve el lápiz. También puede hacer clic derecho en una carpeta → **Editar la descripción de la carpeta…**.
+- Si la ventana es estrecha, solo se ve el lápiz o el botón pasa a la fila de abajo. También puede hacer clic derecho en una carpeta → **Editar la descripción de la carpeta…**.
 - Al abrir una carpeta con varios archivos llamados "final" o "v2", Foldy pregunta una sola vez si quiere anotar cuál es el definitivo.
 - No hace falta rellenarlo todo. Con elegir un estado ya se ve en la lista. Foldy recuerda su tipo de trabajo para la próxima carpeta.
 - Escriba la fecha límite, por ejemplo `2026-12-31`. Si faltan 7 días o menos, o ya pasó, aparece una marca roja junto al nombre. Al poner el estado "Terminado", desaparece.
