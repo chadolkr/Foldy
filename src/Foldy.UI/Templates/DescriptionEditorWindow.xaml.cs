@@ -8,5 +8,6 @@ public partial class DescriptionEditorWindow : Window
     public DescriptionEditorWindow()
     {
         InitializeComponent();
+        Loaded += (_, _) => TitleBox.Focus(); // 바로 제목부터 적게
     }
 }

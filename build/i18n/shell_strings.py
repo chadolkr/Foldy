@@ -27,7 +27,7 @@ SHELL = [
     ("shell.scale.115", "화면 크기: 크게 (115%)", "Display size: large (115%)", "Tamaño: grande (115%)", "表示サイズ: 大 (115%)", "显示大小：大（115%）"),
     ("shell.scale.130", "화면 크기: 아주 크게 (130%)", "Display size: very large (130%)", "Tamaño: muy grande (130%)", "表示サイズ: 特大 (130%)", "显示大小：很大（130%）"),
     ("shell.scale.150", "화면 크기: 가장 크게 (150%)", "Display size: largest (150%)", "Tamaño: el más grande (150%)", "表示サイズ: 最大 (150%)", "显示大小：最大（150%）"),
-    ("shell.editDescription", "폴더 설명 편집…", "Edit folder description…", "Editar la descripción de la carpeta…", "フォルダーの説明を編集…", "编辑文件夹说明…"),
+    ("shell.editDescription", "폴더 설명 적기…", "Edit folder description…", "Editar la descripción de la carpeta…", "フォルダーの説明を編集…", "编辑文件夹说明…"),
     ("shell.installIndexer", '빠른 찾기 도우미 설치 (Windows가 허락을 물어요)…', 'Install the fast search helper (Windows will ask for permission)…', 'Instalar el asistente de búsqueda rápida (Windows pedirá permiso)…', '高速検索ヘルパーをインストール (Windows が許可を求めます)…', '安装快速查找助手（Windows 会请求许可）…'),
     ("shell.settingsMenu", "설정…", "Settings…", "Configuración…", "設定…", "设置…"),
     ("shell.openSettingsFile", "설정 파일 열기", "Open settings file", "Abrir el archivo de configuración", "設定ファイルを開く", "打开设置文件"),

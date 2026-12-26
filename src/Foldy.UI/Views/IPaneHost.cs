@@ -59,6 +59,12 @@ public interface IPaneHost
     /// <summary>관리 폴더의 정리 제안 (대화 창).</summary>
     void ShowManagedSuggestions(string root);
 
+    /// <summary>폴더 설명 적기 (대화 창, 1.34.0).</summary>
+    void DescribeFolder(string folder);
+
+    /// <summary>폴더 설명: 목록과 위쪽 한 줄에 보인다.</summary>
+    Core.Descriptions.FolderNoteBook Notes { get; }
+
     /// <summary>이 패널에서 SFTP 서버에 연결한다 (탭 줄 드라이브 끝의 SFTP 버튼).</summary>
     void ConnectSftp(PaneViewModel pane);
 

@@ -665,6 +665,37 @@ public partial class ShellWindow
             await OpenTidyWizardSceneAsync(DocShotsSandbox.Downloads(r));
         });
 
+        // 폴더 설명 (1.34.0): 적는 창, 목록과 폴더 위 한 줄, 모아 보기
+        await DocSceneAsync("folder-notes", async () =>
+        {
+            var work = DocShotsSandbox.NotedFolders(r, Notes.Service);
+            var folders = Directory.GetDirectories(work);
+            var logo = Path.Combine(work, Foldy.Core.Localization.Loc.T("demo.note1.name"));
+            var ed = new Foldy.Presentation.Templates.DescriptionEditorViewModel(Notes.Service, logo, "designer");
+            ed.Load();
+            var edit = DocOpen(new Foldy.UI.Templates.DescriptionEditorWindow { DataContext = ed });
+            await DocShotDialogAsync("folder-note-edit", edit, 800);
+            edit.Close();
+
+            foreach (var f in folders)
+            {
+                Notes.Touch(f);
+            }
+
+            DocFolderTab(left);
+            DocFolderTab(right);
+            DocWide(leftOnly: false);
+            await DocGoAsync(left, work, null);
+            await DocGoAsync(right, logo, null);
+            DocActivate(left);
+            await DocShotWindowAsync("folder-note-list", 1500, _ => [DocNamed(RightPane, "NoteBar")]);
+
+            var known = Notes.Notes;
+            var win = DocOpen(new FolderNotesWindow(known, _ => Task.FromResult(known), _ => { }, (_, _) => { }));
+            await DocShotDialogAsync("folder-notes", win, 800);
+            win.Close();
+        });
+
         await DocSceneAsync("memo", async () =>
         {
             var note = new Foldy.Core.Vault.LockedNote { Markdown = Foldy.Core.Localization.Loc.T("demo.lockedNote") };

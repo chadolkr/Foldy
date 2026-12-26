@@ -1,0 +1,57 @@
+using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
+using FlaUI.Core.Tools;
+
+namespace Foldy.UiTests;
+
+/// <summary>폴더 설명 (1.34.0): 적으면 폴더를 열었을 때 위에 한 줄로 보이고, 모아 보기에서 찾아 열 수 있다.</summary>
+[Collection("ui")]
+public sealed class FolderNoteTests
+{
+    [Fact]
+    public void A_description_is_written_shown_and_found_again()
+    {
+        using var app = FoldyApp.Start();
+        Menu(app, "정리하기", "폴더 설명 적기…");
+        var editor = app.FindWindow("설명 편집 - sample");
+        ById(app, editor, "NoteTitle").AsTextBox().Text = "하늘카페 로고";
+        app.Find("디자이너·사진·영상", editor).Click();
+        app.Find("고객·거래처", editor, 5).Should().NotBeNull();
+        Retry.WhileNull(() => editor.FindFirstDescendant(app.By.ByName("고객·거래처").And(app.By.ByControlType(ControlType.Edit))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsTextBox().Text = "하늘카페";
+        app.Find("납품", editor).AsButton().Invoke();
+        app.Find("저장", editor).AsButton().Invoke();
+
+        // 지금 연 폴더의 위쪽 한 줄
+        Retry.WhileNull(() => app.Main.FindAllDescendants(app.By.ByControlType(ControlType.Text)).FirstOrDefault(t => t.Name.Contains("하늘카페 로고", StringComparison.Ordinal) && t.Name.Contains("#납품", StringComparison.Ordinal)),
+            TimeSpan.FromSeconds(15), ignoreException: true).Result.Should().NotBeNull("설명을 적은 폴더를 열면 위에 보여야 한다");
+        app.Find("설명 고치기").Should().NotBeNull();
+
+        Menu(app, "찾기", "설명 적은 폴더 모아 보기…");
+        var win = app.FindWindow("설명 적은 폴더");
+        var query = ById(app, win, "NotesQuery").AsTextBox();
+        query.Text = "없는 말";
+        Retry.WhileFalse(() => Rows(app, win) == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
+        query.Text = "#납품";
+        Retry.WhileFalse(() => Rows(app, win) == 1, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue("태그로 찾는다");
+        app.Find("폴더 열기", win).AsButton().Invoke();
+        Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
+    }
+
+    private static int Rows(FoldyApp app, Window win) =>
+        ById(app, win, "NotesList").FindAllDescendants(app.By.ByControlType(ControlType.ListItem)).Length;
+
+    private static AutomationElement ById(FoldyApp app, Window win, string id) =>
+        Retry.WhileNull(() => win.FindFirstDescendant(app.By.ByAutomationId(id)), TimeSpan.FromSeconds(10), ignoreException: true).Result
+        ?? throw new InvalidOperationException($"'{id}'을(를) 찾지 못함");
+
+    private static void Menu(FoldyApp app, string group, string name)
+    {
+        app.Find(group).AsButton().Invoke();
+        var item = Retry.WhileNull(
+            () => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName(name).And(app.By.ByControlType(ControlType.MenuItem))),
+            TimeSpan.FromSeconds(10), ignoreException: true).Result;
+        item.Should().NotBeNull($"[{group}]에 [{name}]가 있어야 한다");
+        item!.AsMenuItem().Invoke();
+    }
+}

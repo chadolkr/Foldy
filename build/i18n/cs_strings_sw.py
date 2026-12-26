@@ -36,7 +36,7 @@ SW = [
     ('sw.c.fromTemplate', '폴더 틀로 새 폴더…', 'New folder from template…', 'Nueva carpeta desde plantilla…', 'テンプレートから新規フォルダー…', '用模板新建文件夹…'),
     ('sw.c.wizard', '폴더 만들기 도우미…', 'Folder setup helper…', 'Asistente para crear carpetas…', 'フォルダー ウィザード…', '文件夹向导…'),
     ('sw.c.organize', '이 폴더 정리하기…', 'Tidy this folder…', 'Ordenar esta carpeta…', 'このフォルダーを整理…', '整理此文件夹…'),
-    ('sw.c.editDescription', '폴더 설명 편집…', 'Edit folder description…', 'Editar la descripción de la carpeta…', 'フォルダーの説明を編集…', '编辑文件夹说明…'),
+    ('sw.c.editDescription', '폴더 설명 적기…', 'Edit folder description…', 'Editar la descripción de la carpeta…', 'フォルダーの説明を編集…', '编辑文件夹说明…'),
     ('sw.c.notRepo', 'Git 저장소가 아니에요', 'Not a Git repository', 'No es un repositorio Git', 'Git リポジトリではありません', '不是 Git 仓库'),
     ('sw.c.sidebarFocus', '왼쪽 메뉴로 가기 (Tab으로 둘러보고 Esc로 목록으로 돌아와요)', 'Focus the sidebar (Tab to move, Esc to return to the list)', 'Ir a la barra lateral (Tab para moverte, Esc para volver a la lista)', 'サイドバーへ移動 (Tab で移動、Esc で一覧へ戻る)', '聚焦侧边栏（Tab 移动，Esc 返回列表）'),
     ('sw.c.analysis', '폴더 분석 (디스크·폴더 고르기)', 'Folder analysis (choose a disk or folder)', 'Análisis de carpetas (elige un disco o carpeta)', 'フォルダー分析 (ディスクかフォルダーを選択)', '文件夹分析（选择磁盘或文件夹）'),

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="clr-namespace:Foldy.UI.Localization"
         xmlns:t="clr-namespace:Foldy.UI.Templates"
-        Title="{Binding FolderName, StringFormat={loc:T desc.editTitle}}" Width="900" Height="600" MinWidth="620" MinHeight="420"
+        Title="{Binding FolderName, StringFormat={loc:T desc.editTitle}}" Width="920" Height="720" MinWidth="620" MinHeight="520"
         ShowInTaskbar="False" ResizeMode="CanResizeWithGrip"
         Style="{DynamicResource Foldy.Window}"
         Background="{DynamicResource Brush.Surface}" Foreground="{DynamicResource Brush.Text}"
@@ -19,22 +19,92 @@
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="260" />
-      </Grid.ColumnDefinitions>
-      <StackPanel>
-        <TextBlock Text="{loc:T desc.title}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
-        <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
-      </StackPanel>
-      <StackPanel Grid.Column="1" Margin="12,0,0,0">
-        <TextBlock Text="{loc:T desc.tags}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
-        <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}" />
-      </StackPanel>
-    </Grid>
+    <!-- 위: 하는 일 → 제목·태그 → 상태 → 칸. 하는 일마다 칸만 달라지고 저장되는 모양은 같다 (1.34.0) -->
+    <StackPanel>
+      <TextBlock Text="{loc:T note.role}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
+      <ItemsControl ItemsSource="{Binding Roles}" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <RadioButton Style="{StaticResource Tpl.Chip}" GroupName="NoteRole" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                         AutomationProperties.Name="{Binding Name}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid Margin="0,6,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="{loc:T desc.title}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
+          <TextBox x:Name="TitleBox" Style="{StaticResource Tpl.Input}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{loc:T desc.title}" AutomationProperties.AutomationId="NoteTitle" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+          <TextBlock Text="{loc:T desc.tags}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
+          <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding TagsText, UpdateSourceTrigger=PropertyChanged}"
+                   AutomationProperties.Name="{loc:T desc.tags}" AutomationProperties.AutomationId="NoteTags" />
+          <ItemsControl ItemsSource="{Binding TagIdeas}" Focusable="False" Margin="0,4,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Content="{Binding}" ContentStringFormat="{}+ {0}" MinHeight="28" Padding="8,1" Margin="0,0,6,4"
+                        ToolTip="{loc:T note.tag.add}" AutomationProperties.Name="{Binding}"
+                        Command="{Binding DataContext.AddTagCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{loc:T note.f.status}" Style="{StaticResource Tpl.Section}" Margin="0,4,0,4" />
+      <ItemsControl ItemsSource="{Binding Statuses}" Focusable="False">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <ToggleButton Style="{StaticResource Tpl.Chip}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                          AutomationProperties.Name="{Binding Name}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Fields}" Focusable="False" Margin="0,2,0,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Width="208" Margin="0,0,12,6">
+              <TextBlock Text="{Binding Label}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
+              <Grid>
+                <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}" />
+                <TextBlock Text="{Binding Hint}" ToolTip="{Binding Hint}" IsHitTestVisible="False" Margin="9,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Brush.TextSecondary}" Visibility="{Binding Value, Converter={StaticResource InverseBoolVis}}" />
+              </Grid>
+              <TextBlock Text="{Binding Echo}" Style="{StaticResource Tpl.Secondary}" FontSize="12" Margin="2,2,0,0"
+                         Visibility="{Binding Echo, Converter={StaticResource BoolVis}}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding MemoHint}" Style="{StaticResource Tpl.Section}" Margin="0,4,0,0" TextWrapping="Wrap" />
+    </StackPanel>
 
-    <Grid Grid.Row="1" Margin="0,12,0,0">
+    <Grid Grid.Row="1" Margin="0,4,0,0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="12" />
@@ -42,7 +112,7 @@
       </Grid.ColumnDefinitions>
       <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding Body, UpdateSourceTrigger=PropertyChanged, Delay=200}"
                AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
-               VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Font.Mono}" />
+               VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Font.Mono}" AutomationProperties.Name="{Binding MemoHint}" AutomationProperties.AutomationId="NoteMemo" />
       <Border Grid.Column="2" Style="{StaticResource Tpl.Card}" Padding="8">
         <FlowDocumentScrollViewer t:SimpleMarkdown.Text="{Binding Body}" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False" />
       </Border>

@@ -1,0 +1,47 @@
+name: tmp-note-shots
+on:
+  push:
+    branches: [claude/project-thread-heotw0]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            engine/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+      - shell: pwsh
+        run: ./build.ps1 -SkipTests
+      - name: note tests
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          dotnet test --project tests/Foldy.Templates.Tests -c Release --no-build
+          dotnet test --project tests/Foldy.UiTests -c Release --no-build --filter-class Foldy.UiTests.FolderNoteTests
+          dotnet test --project tests/Foldy.UiTests -c Release --no-build --filter-class Foldy.UiTests.CutTextTests
+      - name: shots
+        shell: pwsh
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          foreach ($l in 'ko','en','es','ja','zh-Hans') {
+            $o = Join-Path $env:RUNNER_TEMP "s-$l"
+            ./build/doc-screenshots.ps1 -Out $o -Lang $l
+            foreach ($n in 'folder-note-edit','folder-note-list','folder-notes') {
+              $f = Join-Path $o "$n.png"
+              if (Test-Path $f) { $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f)); Write-Host "@@BEGIN $l $n"; for ($i=0; $i -lt $b.Length; $i+=4000) { Write-Host ("@@" + $b.Substring($i, [Math]::Min(4000, $b.Length-$i))) }; Write-Host "@@END" }
+            }
+          }

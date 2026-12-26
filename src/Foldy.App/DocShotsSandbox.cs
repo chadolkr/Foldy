@@ -59,6 +59,26 @@ internal static class DocShotsSandbox
         return dir;
     }
 
+    /// <summary>설명을 적은 폴더 셋 (디자이너, 공무원, 컨설턴트의 예). 마감일은 찍는 날에 맞춘다.</summary>
+    public static string NotedFolders(string root, Foldy.Core.Descriptions.FolderDescriptionService notes)
+    {
+        static string T(string key) => Foldy.Core.Localization.Loc.T(key);
+        static string Tag(string role, int i) => Foldy.Core.Descriptions.FolderFields.Role(role).Tags[i];
+        static string Due(int days) => Foldy.Core.Descriptions.FolderFields.FormatDate(DateOnly.FromDateTime(DateTime.Today).AddDays(days));
+        var work = Path.Combine(root, "Work");
+        void Add(string key, string body, string tag, params (string Key, string Value)[] fields)
+        {
+            var dir = Path.Combine(work, T(key + ".name"));
+            Directory.CreateDirectory(dir);
+            notes.Write(dir, new Foldy.Core.Descriptions.FolderDescription { Title = T(key + ".title"), Body = body, Tags = [tag], Fields = fields.ToDictionary(f => f.Key, f => f.Value) });
+        }
+
+        Add("demo.note1", T("demo.note1.body"), Tag("designer", 0), ("status", "review"), ("client", T("demo.note1.client")), ("due", Due(5)));
+        Add("demo.note2", "", Tag("public", 0), ("status", "active"), ("number", "2026-014"), ("due", Due(40)));
+        Add("demo.note3", "", Tag("consultant", 3), ("status", "done"), ("due", Due(-20)));
+        return work;
+    }
+
     /// <summary>샘플 폴더와 임시 데이터 폴더의 설정 파일을 만든다. 실패하면 false.</summary>
     public static bool Prepare(AppOptions o, string dataDir)
     {

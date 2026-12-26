@@ -54,6 +54,9 @@ public sealed record AppSettings
     /// <summary>덮어쓰기 전에 이전 버전을 7일 동안 보관한다 (기본 켬).</summary>
     public bool KeepPreviousVersions { get; init; } = true;
 
+    /// <summary>폴더 설명을 적을 때 마지막에 고른 하는 일 (FolderFields.Roles의 id, 1.34.0).</summary>
+    public string? NoteRole { get; init; }
+
     /// <summary>빠른 검색 단축키를 다른 프로그램을 쓰는 중에도 받는다 (기본 켬). 끄면 Foldy 창 안에서만.</summary>
     public bool QuickSearchGlobal { get; init; } = true;
 

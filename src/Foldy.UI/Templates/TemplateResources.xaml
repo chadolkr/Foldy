@@ -152,6 +152,40 @@
     </Setter>
   </Style>
 
+  <!-- 고르는 작은 단추 (폴더 설명의 하는 일·상태·거르기). RadioButton에도 쓴다. 고른 것은 테두리와 바탕으로 보인다 -->
+  <Style x:Key="Tpl.Chip" TargetType="ToggleButton">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Font.UI}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Margin" Value="0,0,6,6" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Border x:Name="Bd" Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.BorderStrong}"
+                  BorderThickness="1" CornerRadius="16" Padding="12,3">
+            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Hover}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Selection}" />
+              <Setter Property="Foreground" Value="{DynamicResource Brush.SelectionText}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- 주 버튼 (만들기·다음·정리하기). 비활성일 때도 글자가 보이도록 흐리게만 한다 -->
   <Style x:Key="Tpl.Primary" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />

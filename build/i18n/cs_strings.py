@@ -12,7 +12,7 @@ CS = [
     ("cmd.fromTemplate", '폴더 틀로 새 폴더', 'New folder from a ready-made structure', 'Nueva carpeta con una estructura lista', "テンプレートから新規フォルダー", "用模板新建文件夹"),
     ("cmd.wizard", '폴더 만들기 도우미', 'Folder setup helper', 'Asistente para crear carpetas', "フォルダーウィザード", "文件夹向导"),
     ("cmd.organize", "이 폴더 정리하기", "Tidy this folder", "Ordenar esta carpeta", "このフォルダーを整理", "整理此文件夹"),
-    ("cmd.editDescription", "폴더 설명 편집", "Edit folder description", "Editar la descripción de la carpeta", "フォルダーの説明を編集", "编辑文件夹说明"),
+    ("cmd.editDescription", "폴더 설명 적기", "Edit folder description", "Editar la descripción de la carpeta", "フォルダーの説明を編集", "编辑文件夹说明"),
     ("cmd.switchPane", '반대쪽 창으로 가기', 'Go to the other side', 'Ir al otro lado', "もう一方の画面へ", "切换到另一窗格"),
     ("cmd.newTab", "새 탭", "New tab", "Nueva pestaña", "新しいタブ", "新建标签页"),
     ("cmd.closeTab", "탭 닫기", "Close tab", "Cerrar pestaña", "タブを閉じる", "关闭标签页"),

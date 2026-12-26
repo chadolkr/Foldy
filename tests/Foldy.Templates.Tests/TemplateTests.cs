@@ -429,12 +429,13 @@ public class DescriptionTests
     [Fact]
     public void Parses_design_example_front_matter()
     {
-        const string md = "---\ntitle: ACME 홈페이지 개편\ntags: [고객, 2026, 진행중]\ntemplate: client-project      # 폴더 템플릿으로 만든 경우만\nowner: 홍길동\n---\n# ACME 홈페이지 개편\n\n2026-11-18 시작. 최종 산출물은 04_산출물에만 둔다.\n";
+        const string md = "---\ntitle: ACME 홈페이지 개편\ntags: [고객, 2026, 진행중]\ntemplate: client-project      # 폴더 템플릿으로 만든 경우만\nowner: 홍길동\ncolor: blue\n---\n# ACME 홈페이지 개편\n\n2026-11-18 시작. 최종 산출물은 04_산출물에만 둔다.\n";
         var d = FolderDescriptionParser.Parse(md);
         d.Title.Should().Be("ACME 홈페이지 개편");
         d.Tags.Should().Equal("고객", "2026", "진행중");
         d.Template.Should().Be("client-project");
-        d.ExtraFrontMatter.Should().ContainSingle().Which.Should().Be("owner: 홍길동");
+        d.ExtraFrontMatter.Should().ContainSingle().Which.Should().Be("color: blue");
+        d.Fields.Should().ContainSingle().Which.Should().Be(new KeyValuePair<string, string>("owner", "홍길동"), "1.34.0부터 담당자는 정해진 칸");
         d.FirstParagraph().Should().Be("2026-11-18 시작. 최종 산출물은 04_산출물에만 둔다.");
 
         var again = FolderDescriptionParser.Parse(FolderDescriptionParser.Serialize(d));

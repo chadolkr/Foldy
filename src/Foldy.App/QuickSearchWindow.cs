@@ -264,6 +264,15 @@ internal sealed class QuickSearchWindow : Window
         }
     }
 
+    /// <summary>뒤에서 새로 모은 것이 지금 친 글자에 맞으면 다시 찾는다. 아니면 목록을 건드리지 않는다.</summary>
+    public void SearchAgainIf(Func<string, bool> matters)
+    {
+        if (!_closing && _input.Text.Trim() is { Length: >= 2 } q && matters(q))
+        {
+            _ = SearchAsync(_input.Text);
+        }
+    }
+
     /// <summary>테스트·문서 캡처: 입력 칸에 글자를 넣는다.</summary>
     public void SetQuery(string q) => _input.Text = q;
 
