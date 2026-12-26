@@ -165,6 +165,16 @@
         </Grid.ColumnDefinitions>
         <fc:BreadcrumbBar x:Name="Crumbs" />
         <StackPanel Grid.Column="1" Orientation="Horizontal">
+          <!-- 이 폴더에 설명 적기: 위치 바로 옆에 늘 보인다 (사용자 2026-12-27 "첫번째로 이 기능이 있는지 알아야하는데"). 서버 폴더에서는 숨긴다 -->
+          <Button x:Name="NoteBtn" Style="{DynamicResource Foldy.ToolButton}" Width="Auto" MinWidth="32" Padding="6,0" Margin="4,0,0,0" ToolTip="{loc:T note.pen.tip}"
+                  AutomationProperties.Name="{loc:T note.pen}" AutomationProperties.AutomationId="NoteButton" Click="OnNoteBarEdit">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="&#xE70B;" FontFamily="{DynamicResource Font.Icon}" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Accent}" />
+              <!-- 자리가 넉넉하면 글도 보인다 (그림만으로는 이름 바꾸기로 읽힐 수 있다) -->
+              <TextBlock x:Name="NoteBtnText" Text="{loc:T note.pen.short}" FontFamily="{DynamicResource Font.UI}" FontSize="{DynamicResource Font.Size}" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+              <fc:NewBadge x:Name="NoteBtnNew" Height="22" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+            </StackPanel>
+          </Button>
           <Border x:Name="SlowChip" Margin="6,0,0,0" Padding="8,0" CornerRadius="6" Height="32" Visibility="Collapsed"
                   Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                   ToolTip="{loc:T pane.slow.tip}" ToolTipService.InitialShowDelay="300">
@@ -227,6 +237,9 @@
       <fc:ActionButton x:Name="ActRename" Glyph="&#xE8AC;" KeyText="F2" Label="{loc:T shell.fn.rename}" ToolTip="{loc:T shell.fn.rename.tip}" Tag="file.rename" Click="OnAction" />
       <fc:ActionButton x:Name="ActDelete" Glyph="&#xE74D;" KeyText="Del" Label="{loc:T shell.fn.delete}" ToolTip="{loc:T shell.fn.delete.tip}" Tag="file.delete" Click="OnAction" />
       <fc:ActionButton x:Name="ActPreview" Glyph="&#xE8FF;" KeyText="F3" Label="{loc:T shell.fn.preview}" ToolTip="{loc:T shell.fn.preview.tip}" Click="OnActionPreview" />
+      <!-- 창이 좁아 위치 줄에 자리가 없을 때만 여기로 온다 (PlaceNote) -->
+      <fc:ActionButton x:Name="ActDescribe" Glyph="&#xE70B;" KeepsLabel="1" Label="{loc:T note.pen.short}" ToolTip="{loc:T note.pen.tip}" Click="OnNoteBarEdit" Visibility="Collapsed" />
+      <fc:NewBadge x:Name="ActDescribeNew" Height="22" Margin="0,0,4,0" VerticalAlignment="Center" Visibility="Collapsed" />
     </fc:ActionRow>
     <Border x:Name="GitBar" Height="0" Margin="8,0,8,0" ClipToBounds="True" Visibility="Collapsed">
       <Border Height="32" VerticalAlignment="Top" Margin="0,0,0,6" Padding="10,0,4,0" CornerRadius="{DynamicResource Radius}"

@@ -176,7 +176,9 @@ public class FolderNoteTests
         var svc = new FolderDescriptionService(new JsonFolderNoteStore(tmp["notes.json"]));
         var vm = new DescriptionEditorViewModel(svc, folder, "designer");
         vm.Load();
-        vm.Fields.Select(f => f.Key).Should().Equal("client", "due", "final", "rights");
+        vm.Fields.Select(f => f.Key).Should().Equal("client", "final", "rights");
+        vm.ShowMore.Should().BeFalse("처음에는 세 가지만 묻는다");
+        vm.Looks.Should().BeEmpty();
         vm.Fields.First(f => f.Key == "client").Value = "하늘카페";
         vm.Statuses.First(s => s.Value == "active").IsSelected = true;
         var idea = vm.TagIdeas[0];
@@ -187,7 +189,7 @@ public class FolderNoteTests
         vm.Fields.Select(f => f.Key).Should().Contain(["number", "client"], "적은 칸은 다른 일을 골라도 보인다");
 
         vm.Roles.First(r => r.Value == "designer").IsSelected = true;
-        var due = vm.Fields.First(f => f.Key == "due");
+        var due = vm.Due;
         due.Value = "언젠가";
         vm.SaveCommand.Execute(null);
         vm.Error.Should().NotBeNullOrEmpty();
@@ -200,6 +202,30 @@ public class FolderNoteTests
         var saved = svc.Read(folder).Description!;
         saved.Fields.Should().Contain("client", "하늘카페").And.Contain("status", "active").And.Contain("due", "2026-12-31");
         saved.Tags.Should().Equal(idea);
+        var again = new DescriptionEditorViewModel(svc, folder, "designer");
+        again.Load();
+        again.ShowMore.Should().BeTrue("적어 둔 고객·태그가 접혀 안 보이면 없어진 줄 안다");
+    }
+
+    [Fact]
+    public void One_line_is_enough_and_the_window_shows_how_it_will_look()
+    {
+        using var tmp = new TempDir();
+        var folder = Directory.CreateDirectory(tmp["일"]).FullName;
+        var svc = new FolderDescriptionService(new JsonFolderNoteStore(tmp["notes.json"]));
+        var vm = new DescriptionEditorViewModel(svc, folder);
+        vm.Load();
+        vm.Title = "하늘카페 로고";
+        vm.Looks.Should().Be("하늘카페 로고");
+        vm.Statuses[1].IsSelected = true;
+        vm.Looks.Should().Be("하늘카페 로고 · " + vm.Statuses[1].Name);
+        vm.SaveCommand.Execute(null);
+        vm.DialogResult.Should().BeTrue();
+
+        var again = new DescriptionEditorViewModel(svc, folder);
+        again.Load();
+        again.ShowMore.Should().BeFalse("세 가지만 적은 폴더는 다시 열어도 작은 창");
+        again.Title.Should().Be("하늘카페 로고");
     }
 
     [Fact]

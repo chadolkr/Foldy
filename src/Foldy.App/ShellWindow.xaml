@@ -5,6 +5,7 @@
         xmlns:views="clr-namespace:Foldy.UI.Views;assembly=Foldy.UI"
         xmlns:mascot="clr-namespace:Foldy.UI.Mascot;assembly=Foldy.UI"
         xmlns:jobs="clr-namespace:Foldy.Presentation.Jobs;assembly=Foldy.Presentation"
+        xmlns:uic="clr-namespace:Foldy.UI.Controls;assembly=Foldy.UI"
         xmlns:sb="clr-namespace:Foldy.Presentation.Sidebar;assembly=Foldy.Presentation"
         xmlns:svc="clr-namespace:Foldy.Presentation.Services;assembly=Foldy.Presentation"
         x:Name="Root"
@@ -92,6 +93,7 @@
             <Button.ContextMenu>
               <ContextMenu x:Name="HelpMenu">
                 <MenuItem Header="{loc:T shell.help.shorts}" Click="OnShorts" />
+                <MenuItem Header="{loc:T sw.c.new}" Tag="app.new" Click="OnGroupMenuItem" />
                 <MenuItem Header="{loc:T shell.help.manual}" InputGestureText="F1" Click="OnHelp" />
                 <MenuItem Header="{loc:T shell.help.site}" Click="OnProductSite" />
                 <Separator />
@@ -144,6 +146,10 @@
 
         <ScrollViewer x:Name="SidebarScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" ScrollChanged="OnSidebarScrollChanged">
           <StackPanel>
+            <!-- 새 기능의 쓰는 법과 쓸 데 (사용자 2026-12-27: 메뉴 첫 번째에). 눌러 보기 전까지 켤 때 세 번 반짝인다 -->
+            <Button x:Name="NewButton" Style="{DynamicResource Foldy.SideItem}" Tag="app.new" Click="OnGroupMenuItem" ToolTip="{loc:T new.tip}" AutomationProperties.Name="{loc:T new.menu}" AutomationProperties.HelpText="{loc:T new.tip}">
+              <uic:NewBadge x:Name="NewFace" Height="38" Margin="-8,2" HorizontalAlignment="Left" />
+            </Button>
             <!-- 대표 기능 넷: 한 번에 닿게 맨 위에 (사용자 2026-11-21, 조사 "Foldy 대표 기능 고르기"). 나머지는 아래 도구 묶음에 -->
             <Button Style="{DynamicResource Foldy.SideItem}" Tag="app.quickSearch" Click="OnGroupMenuItem" ToolTip="{loc:T side.find.tip}" AutomationProperties.Name="{loc:T side.find}">
               <StackPanel Orientation="Horizontal">
@@ -344,7 +350,14 @@
                   <MenuItem Header="{loc:T shell.tidy.template}" Tag="folder.fromTemplate" Click="OnGroupMenuItem" InputGestureText="Ctrl+Shift+T" />
                   <MenuItem Header="{loc:T shell.tidy.wizard}" Tag="folder.wizard" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.method}" Tag="folder.manage" Click="OnGroupMenuItem" />
-                  <MenuItem Header="{loc:T sw.c.editDescription}" Tag="folder.description" Click="OnGroupMenuItem" />
+                  <MenuItem Tag="folder.description" Click="OnGroupMenuItem" AutomationProperties.Name="{loc:T sw.c.editDescription}">
+                    <MenuItem.Header>
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{loc:T sw.c.editDescription}" VerticalAlignment="Center" />
+                        <uic:NewBadge x:Name="DescribeNew" Height="22" Margin="8,-3,0,-3" />
+                      </StackPanel>
+                    </MenuItem.Header>
+                  </MenuItem>
                   <Separator />
                   <MenuItem Header="{loc:T shell.tidy.compress}" Tag="file.compress" Click="OnGroupMenuItem" />
                   <MenuItem Header="{loc:T shell.tidy.extract}" Tag="file.extract" Click="OnGroupMenuItem" />

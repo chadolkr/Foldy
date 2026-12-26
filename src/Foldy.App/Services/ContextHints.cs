@@ -18,7 +18,8 @@ public static class ContextHints
 
     /// <param name="otherFolder">반대쪽 창의 폴더 (두 창 비교 제안).</param>
     /// <param name="imagesOn">지금 창이 이미 "이미지만 보기"인가.</param>
-    public static ContextHint? For(string folder, IEnumerable<FileItem> items, string? otherFolder = null, bool imagesOn = false)
+    /// <param name="hasNote">이 폴더에 이미 설명을 적었나 (그러면 설명 적기를 권하지 않는다).</param>
+    public static ContextHint? For(string folder, IEnumerable<FileItem> items, string? otherFolder = null, bool imagesOn = false, bool hasNote = false)
     {
         if (folder.Length < 3 || folder[1] != ':')
         {
@@ -69,6 +70,8 @@ public static class ContextHints
                 Foldy.Core.Localization.Loc.T("hint.images.btn"), "cmd:view.images", folder),
             Foldy.Core.QuickSearch.DiscoveryRule.Tidy => MakeOnce("tidy", Foldy.Core.Localization.Loc.F("hint.tidy", count),
                 Foldy.Core.Localization.Loc.T("hint.tidy.btn"), "tidy", folder),
+            Foldy.Core.QuickSearch.DiscoveryRule.Describe when !hasNote => MakeOnce("describe", Foldy.Core.Localization.Loc.F("hint.describe", count),
+                Foldy.Core.Localization.Loc.T("hint.describe.btn"), "cmd:folder.description", folder),
             _ => null,
         };
     }

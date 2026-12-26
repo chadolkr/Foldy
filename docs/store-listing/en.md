@@ -93,15 +93,18 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.35.0
+• Describe button: always next to the folder location. It asks just three things: what it is, how far along it is, and when it is due.
+• New, first in the left menu: see how to use what’s new and try it right away.
+• Person, tags and notes are under [Add more].
+• If a folder has several files named "final" or "v2", Foldy asks once whether to note which one is final.
+• Fixed newly collected file lists sometimes reaching search late.
+
 1.34.0
 • Folder descriptions: right-click a folder and pick your kind of work (office, design, public service, consulting and more) to get fitting boxes.
 • Status, due date and tags show right in the folder list and at the top of the folder.
 • Folders with descriptions: see them by due date, search by client, person or #tag, and copy them as a table for Excel.
 • Ctrl+Space also finds folders by client or tag.
-
-1.33.1
-• NAVER WORKS Drive: fixed new files sometimes missing from search, and previews no longer download files.
-• Extract: fixed the "downloaded from the internet" mark sometimes missing on extracted files, some egg files made with maximum compression not opening, and wrong dates on files from egg.
 
 1.33.0
 • Extract: right-click an archive → Extract. Opens zip, 7z, rar, alz and egg, even with a password or split, and never overwrites your files.

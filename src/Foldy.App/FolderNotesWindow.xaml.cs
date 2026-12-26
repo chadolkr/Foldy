@@ -31,13 +31,14 @@ internal sealed partial class FolderNotesWindow : Window
     private readonly Func<CancellationToken, Task<IReadOnlyList<FolderNote>>> _collect;
     private readonly Action<string> _open;
     private readonly Action<Window, string> _edit;
+    private readonly string? _here;
     private readonly CancellationTokenSource _cts = new();
     private readonly DateOnly _today;
     private IReadOnlyList<FolderNote> _notes;
     private string _filter = "all";
     private bool _loading;
 
-    public FolderNotesWindow(IReadOnlyList<FolderNote> known, Func<CancellationToken, Task<IReadOnlyList<FolderNote>>> collect, Action<string> open, Action<Window, string> edit, DateOnly? today = null)
+    public FolderNotesWindow(IReadOnlyList<FolderNote> known, Func<CancellationToken, Task<IReadOnlyList<FolderNote>>> collect, Action<string> open, Action<Window, string> edit, DateOnly? today = null, string? here = null)
     {
         InitializeComponent();
         _today = today ?? DateOnly.FromDateTime(DateTime.Today);
@@ -45,6 +46,7 @@ internal sealed partial class FolderNotesWindow : Window
         _collect = collect;
         _open = open;
         _edit = edit;
+        _here = here;
         Loaded += (_, _) =>
         {
             Query.Focus();
@@ -89,6 +91,8 @@ internal sealed partial class FolderNotesWindow : Window
         Count.Text = _loading ? Loc.T("note.win.loading") : Loc.F("note.win.count", rows.Count);
         Empty.Text = Loc.T(_notes.Count == 0 ? "note.win.none" : "note.win.nomatch");
         Empty.Visibility = rows.Count == 0 && !_loading ? Visibility.Visible : Visibility.Collapsed;
+        StartButton.Visibility = _notes.Count == 0 && !_loading && _here is not null ? Visibility.Visible : Visibility.Collapsed;
+        StartButton.ToolTip = _here;
         CopyButton.IsEnabled = rows.Count > 0;
         OnSelected(this, null);
     }
@@ -183,6 +187,16 @@ internal sealed partial class FolderNotesWindow : Window
         {
             Close();
             _open(r.Folder);
+        }
+    }
+
+    /// <summary>아직 적은 폴더가 없을 때: 지금 연 폴더부터 적어 본다.</summary>
+    private void OnStart(object sender, RoutedEventArgs e)
+    {
+        if (_here is not null)
+        {
+            _edit(this, _here);
+            _ = LoadAsync();
         }
     }
 

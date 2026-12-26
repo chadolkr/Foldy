@@ -48,7 +48,7 @@ void OpenOrganize(string folder)
 
 // 나중에 되돌리기: new OrganizeViewModel(...).UseJournal(path) 후 UndoCommand, 또는 OrganizeExecutor.Undo(path, LocalMoveOperations.Instance)
 
-// 4) 폴더 설명 편집 (폴더 오른쪽 클릭 "폴더 설명 적기…")
+// 4) 폴더 설명 편집 (폴더 위치 옆 [설명 적기], 또는 폴더 오른쪽 클릭 "폴더 설명 적기…")
 var notes = new FolderNoteBook(Path.Combine(appData, "folder-notes-known.json"), new JsonFolderNoteStore(Path.Combine(appData, "folder_notes.json")));
 var ed = new DescriptionEditorViewModel(notes.Service, folder, role);   // role: 마지막에 고른 하는 일 (AppSettings.NoteRole)
 ed.Load();                                            // 드라이브 큐에서 호출해도 됨

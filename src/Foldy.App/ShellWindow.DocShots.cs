@@ -671,6 +671,17 @@ public partial class ShellWindow
             var work = DocShotsSandbox.NotedFolders(r, Notes.Service);
             var folders = Directory.GetDirectories(work);
             var logo = Path.Combine(work, Foldy.Core.Localization.Loc.T("demo.note1.name"));
+            // 처음 보는 작은 창: 세 가지만
+            var small = new Foldy.Presentation.Templates.DescriptionEditorViewModel(Notes.Service, Path.Combine(work, Foldy.Core.Localization.Loc.T("cmd.newFolder")), "designer");
+            small.Title = Foldy.Core.Localization.Loc.T("demo.note1.title");
+            small.Statuses[1].IsSelected = true;
+            small.Due.Value = Foldy.Core.Descriptions.FolderFields.FormatDate(DateOnly.FromDateTime(DateTime.Today).AddDays(5));
+            var first = DocOpen(new Foldy.UI.Templates.DescriptionEditorWindow { DataContext = small });
+            await DocShotDialogAsync("folder-note-new", first, 800);
+            first.Close();
+            var news = DocOpen(new NewWindow(canTry: true)); // 왼쪽 메뉴 맨 위 New
+            await DocShotDialogAsync("new", news, 800);
+            news.Close();
             var ed = new Foldy.Presentation.Templates.DescriptionEditorViewModel(Notes.Service, logo, "designer");
             ed.Load();
             var edit = DocOpen(new Foldy.UI.Templates.DescriptionEditorWindow { DataContext = ed });
@@ -690,7 +701,7 @@ public partial class ShellWindow
             await DocGoAsync(left, work, null);
             await DocGoAsync(right, logo, null);
             DocActivate(left);
-            await DocShotWindowAsync("folder-note-list", 1500, _ => [DocNamed(RightPane, "NoteBar")]);
+            await DocShotWindowAsync("folder-note-list", 1500, _ => [DocNamed(RightPane, "NoteBar"), DocNamed(RightPane, "NoteBtn")]);
 
             var known = Notes.Notes;
             var win = DocOpen(new FolderNotesWindow(known, _ => Task.FromResult(known), _ => { }, (_, _) => { }));

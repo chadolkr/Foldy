@@ -177,6 +177,8 @@ public partial class ShellWindow : Window, IPaneHost
         RightPane.TreeWidth = session.RightTreeWidth;
         SidebarExpanded = session.Window is null ? SystemParameters.PrimaryScreenWidth >= 1400 : session.SidebarExpanded;
         UpdatePinnedEmpty();
+        SetNew(New); // 처음 보인 날을 적어 둔다
+        Loaded += (_, _) => TwinkleNew();
         Shell.Restore(session, home);
         LeftPane.SelectionInfoChanged += (_, _) => UpdateSelectionText();
         RightPane.SelectionInfoChanged += (_, _) => UpdateSelectionText();
@@ -1616,6 +1618,7 @@ public partial class ShellWindow : Window, IPaneHost
         Add("folder.organize", Foldy.Core.Localization.Loc.T("sw.c.organize"), () => TidyFolder(Shell.ActivePane.ActiveFolder?.Path));
         Add("folder.description", Foldy.Core.Localization.Loc.T("sw.c.editDescription"), EditDescription);
         Add("folder.notes", Foldy.Core.Localization.Loc.T("sw.c.folderNotes"), OpenFolderNotes);
+        Add("app.new", Foldy.Core.Localization.Loc.T("sw.c.new"), OpenNew);
         Add("pane.single", Foldy.Core.Localization.Loc.T("cmd.singlePane"), () => ToggleSinglePane(ActiveView));
         Add("view.images", Foldy.Core.Localization.Loc.T("cmd.images"), () => ActiveView.ToggleImages(), Key.I, ModifierKeys.Control | ModifierKeys.Shift);
         Add("git.open", Foldy.Core.Localization.Loc.T("cmd.git"), () =>
@@ -4033,7 +4036,7 @@ public partial class ShellWindow : Window, IPaneHost
         }
 
         var other = (Shell.ActivePane == Shell.Left ? Shell.Right : Shell.Left).ActiveFolder?.Path;
-        if (ContextHints.For(path, tab.Items, other, ActiveView.ImagesOn) is { } hint)
+        if (ContextHints.For(path, tab.Items, other, ActiveView.ImagesOn, Path.IsPathFullyQualified(path) && Notes.Peek(path) is not null) is { } hint)
         {
             _hintKey = hint.Key;
             _cleanupFinding = hint.Finding;

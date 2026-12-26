@@ -64,8 +64,13 @@
           </Style>
         </ListBox.ItemContainerStyle>
       </ListBox>
-      <TextBlock x:Name="Empty" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480"
-                 Foreground="{DynamicResource Brush.TextSecondary}" Visibility="Collapsed" AutomationProperties.AutomationId="NotesEmpty" />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
+        <TextBlock x:Name="Empty" TextWrapping="Wrap" TextAlignment="Center"
+                   Foreground="{DynamicResource Brush.TextSecondary}" Visibility="Collapsed" AutomationProperties.AutomationId="NotesEmpty" />
+        <!-- 아직 하나도 없을 때: 읽고 찾아가게 하지 않고 여기서 바로 시작한다 -->
+        <Button x:Name="StartButton" Content="{loc:T note.win.start}" Style="{StaticResource Tpl.Primary}" MinHeight="40" HorizontalAlignment="Center" Margin="0,14,0,0"
+                Visibility="Collapsed" AutomationProperties.AutomationId="NotesStart" Click="OnStart" />
+      </StackPanel>
     </Grid>
   </DockPanel>
 </Window>

@@ -55,6 +55,7 @@ public sealed partial class NoteField(FieldDef def) : ObservableObject
 
 /// <summary>
 /// 폴더 설명 편집기 (설계서 5.13 DescriptionEditorViewModel): 위쪽 제목·태그 입력칸, 왼쪽 본문, 오른쪽 미리보기.
+/// 처음에는 세 가지(무엇인지, 어디까지 했는지, 언제까지인지)만 묻고, [더 적기]를 누르면 나머지가 나온다 (1.35.0).
 /// 하는 일을 고르면 그 일에 알맞은 칸과 태그 예가 나온다 (1.34.0). 이미 적은 칸은 다른 일을 골라도 늘 보인다.
 /// 머리말은 직접 치지 않아도 된다. 저장은 원자적 쓰기, 쓸 수 없는 폴더는 "이 PC에만 저장됨".
 /// </summary>
@@ -128,6 +129,16 @@ public sealed partial class DescriptionEditorViewModel : ObservableObject
 
     public string MemoHint => Role.MemoHint;
 
+    /// <summary>마감일은 누구에게나 묻는 세 가지에 들어 있어 [더 적기]의 칸에는 넣지 않는다.</summary>
+    public NoteField Due => _allFields.First(f => f.Key == FolderFields.Due);
+
+    /// <summary>[더 적기]를 펼쳤나. 이미 적어 둔 것이 그 안에 있으면 펼친 채로 연다.</summary>
+    [ObservableProperty]
+    private bool _showMore;
+
+    /// <summary>적는 대로 폴더 위쪽에 어떻게 보일지. 적은 것이 없으면 빈 글.</summary>
+    public string Looks => new FolderNote(Folder, Build()).Summary(DateOnly.FromDateTime(DateTime.Today));
+
     partial void OnRoleChanged(FolderRole value)
     {
         foreach (var r in Roles)
@@ -142,7 +153,7 @@ public sealed partial class DescriptionEditorViewModel : ObservableObject
     private void ShowFields()
     {
         Fields = [.. Role.Fields.Select(k => _allFields.FirstOrDefault(f => f.Key == k)).OfType<NoteField>()
-            .Concat(_allFields.Where(f => f.Value.Length > 0)).Distinct()];
+            .Concat(_allFields.Where(f => f.Value.Length > 0)).Where(f => f != Due).Distinct()];
         ShowTagIdeas();
     }
 
@@ -234,6 +245,7 @@ public sealed partial class DescriptionEditorViewModel : ObservableObject
         }
 
         ShowFields();
+        ShowMore = _original.Tags.Count > 0 || !string.IsNullOrWhiteSpace(Body) || _allFields.Any(f => f != Due && f.Value.Length > 0);
         IsDirty = false;
         OnPropertyChanged(nameof(IsLocalOnly));
     }
@@ -253,6 +265,7 @@ public sealed partial class DescriptionEditorViewModel : ObservableObject
         IsDirty = true;
         OnPropertyChanged(nameof(PreviewMarkdown));
         OnPropertyChanged(nameof(Headline));
+        OnPropertyChanged(nameof(Looks));
         SaveCommand.NotifyCanExecuteChanged();
     }
 

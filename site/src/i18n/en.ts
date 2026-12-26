@@ -43,12 +43,12 @@ const en: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "New in 1.34: folder descriptions for your work",
-    eyebrow: 'Foldy 1.34.0',
+    badge: "New in 1.35: write a line on your folder",
+    eyebrow: 'Foldy 1.35.0',
     title: 'What’s new lately',
     lead: 'Since 1.0 we have kept polishing Foldy through daily use. If you already use it, it updates to the latest version on its own.',
     items: [
-      { icon: 'check', title: 'Describe folders, the way your work needs', text: 'Right-click a folder → [Edit folder description] and pick office, design, public service, consulting and more to get fitting boxes. Status, due date and tags show right in the folder list. See them all by due date, or copy them as a table for Excel.' },
+      { icon: 'check', title: 'Write a line on your folder', text: 'Press [Describe] next to the folder location. Foldy asks just three things: what it is, how far along it is, and when it is due. Fill in one and it shows in the folder list and at the top of the folder. [New], first in the left menu, shows how. [Add more] gives you boxes for office, design, public service and other work, and you can see all your folders by due date.' },
       { icon: 'check', title: 'Extract archives', text: 'Right-click an archive and choose where to put it. It opens zip, 7z, rar, alz and egg, including password-protected and split ones. Nothing is overwritten, and it tells you first if there are programs inside.' },
       { icon: 'check', title: 'Make this for me: send an idea, see what happens', text: 'Click Make this for me at the bottom left and tell us what’s inconvenient or missing. No sign-up, no email. The developer reads it and decides, you see the result in the same window, and Foldy lets you know once your idea is in the version you use. On a PC that’s never online, scan a QR code with your phone and email it.' },
       { icon: 'check', title: 'Compress, one question at a time', text: 'Right-click and choose Compress. Foldy asks only about a password, splitting and where to save. It measures the best number of parallel tasks for your PC once, now or later, whenever you have time. Tick the files and folders you want in one list. It also tells you what to watch for when emailing programs.' },

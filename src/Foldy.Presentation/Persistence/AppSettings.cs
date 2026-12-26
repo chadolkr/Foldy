@@ -57,6 +57,9 @@ public sealed record AppSettings
     /// <summary>폴더 설명을 적을 때 마지막에 고른 하는 일 (FolderFields.Roles의 id, 1.34.0).</summary>
     public string? NoteRole { get; init; }
 
+    /// <summary>새 기능의 New 표시 기록 (Foldy.Core.Tour.NewFeature, 1.35.0).</summary>
+    public string? NewFeature { get; init; }
+
     /// <summary>빠른 검색 단축키를 다른 프로그램을 쓰는 중에도 받는다 (기본 켬). 끄면 Foldy 창 안에서만.</summary>
     public bool QuickSearchGlobal { get; init; } = true;
 

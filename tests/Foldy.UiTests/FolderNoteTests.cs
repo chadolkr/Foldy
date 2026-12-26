@@ -12,9 +12,19 @@ public sealed class FolderNoteTests
     public void A_description_is_written_shown_and_found_again()
     {
         using var app = FoldyApp.Start();
-        Menu(app, "정리하기", "폴더 설명 적기…");
+        // 아직 하나도 없으면 모아 보기에서 바로 시작할 수 있다
+        Menu(app, "찾기", "설명 적은 폴더 모아 보기…");
+        var empty = app.FindWindow("설명 적은 폴더");
+        ById(app, empty, "NotesStart").AsButton().IsEnabled.Should().BeTrue();
+        app.Find("닫기", empty).AsButton().Invoke();
+        Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
+
+        // 늘 보이는 단추: 넓으면 위치 옆, 시험 화면처럼 좁으면 아래 단추 줄에 있다
+        Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NoteButton").Or(app.By.ByAutomationId("ActDescribe"))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsButton().Invoke();
         var editor = app.FindWindow("설명 편집 - sample");
         ById(app, editor, "NoteTitle").AsTextBox().Text = "하늘카페 로고";
+        ById(app, editor, "NoteMore").Patterns.Toggle.Pattern.Toggle();
         app.Find("디자이너·사진·영상", editor).Click();
         app.Find("고객·거래처", editor, 5).Should().NotBeNull();
         Retry.WhileNull(() => editor.FindFirstDescendant(app.By.ByName("고객·거래처").And(app.By.ByControlType(ControlType.Edit))), TimeSpan.FromSeconds(10), ignoreException: true)
@@ -38,6 +48,25 @@ public sealed class FolderNoteTests
         Retry.WhileFalse(() => Rows(app, win) == 1, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue("태그로 찾는다");
         app.Find("폴더 열기", win).AsButton().Invoke();
         Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
+    }
+
+    /// <summary>왼쪽 메뉴 첫 번째 New: 쓰는 법을 보고 그 자리에서 해 본다 (사용자 2026-12-27).</summary>
+    [Fact]
+    public void New_is_first_in_the_menu_and_leads_to_trying_it()
+    {
+        using var app = FoldyApp.Start();
+        var item = ById(app, app.Main, "NewButton");
+        item.BoundingRectangle.Top.Should().BeLessThan(app.Find("무엇이든 찾기").BoundingRectangle.Top, "메뉴의 첫 번째여야 한다");
+        item.AsButton().Invoke();
+        var win = app.FindWindow("New: 새로 생긴 기능");
+        app.Find("이렇게 써요", win).Should().NotBeNull();
+        app.Find("이럴 때 좋아요", win).Should().NotBeNull();
+        ById(app, win, "NewTry").AsButton().Invoke();
+        var editor = app.FindWindow("설명 편집 - sample");
+        // 소개를 열어 봤으니 맨 위 New는 사라진다
+        Retry.WhileFalse(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NewButton")) is null, TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result.Should().BeTrue("한 번 보면 사라져야 한다");
+        editor.Close();
     }
 
     private static int Rows(FoldyApp app, Window win) =>

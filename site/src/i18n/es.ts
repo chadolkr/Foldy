@@ -43,12 +43,12 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.34: descripciones de carpeta según tu trabajo",
-    eyebrow: 'Foldy 1.34.0',
+    badge: "Nuevo en la 1.35: escribe una línea en tu carpeta",
+    eyebrow: 'Foldy 1.35.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
-      { icon: 'check', title: 'Describe tus carpetas según tu trabajo', text: 'Haz clic derecho en una carpeta → [Editar la descripción de la carpeta] y elige oficina, diseño, sector público, consultoría y más: verás los campos adecuados. El estado, la fecha límite y las etiquetas se ven en la lista. Míralas todas por fecha o cópialas como tabla para Excel.' },
+      { icon: 'check', title: 'Escribe una línea en tu carpeta', text: 'Pulsa [Describir] junto a la ubicación. Foldy solo pregunta qué es, cómo va y para cuándo es. Rellena uno y se verá en la lista y arriba en la carpeta. En [New], lo primero del menú izquierdo, verás cómo se usa. Con [Añadir más] aparecen campos para oficina, diseño, sector público y otros trabajos, y puedes ver todas tus carpetas por fecha límite.' },
       { icon: 'check', title: 'Extraer archivos comprimidos', text: 'Haz clic derecho en el archivo y elige dónde dejarlo. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos. No sobrescribe nada y avisa antes si hay programas dentro.' },
       { icon: 'check', title: 'Hazme esto: envía una idea y mira qué pasa', text: 'Pulsa Hazme esto, abajo a la izquierda, y cuéntanos qué te resulta incómodo o qué falta. Sin registro ni correo. El desarrollador la lee y decide, ves el resultado en la misma ventana y Foldy te avisa cuando tu idea esté en la versión que usas. Si el PC no tiene Internet, escanea un código QR con el móvil y envíala por correo.' },
       { icon: 'check', title: 'Comprimir, paso a paso', text: 'Haz clic derecho y elige Comprimir. Foldy solo pregunta por la contraseña, la división y el lugar. Mide una vez cuántas tareas en paralelo convienen a tu PC, ahora o cuando tengas tiempo. Marca en una sola lista los archivos y carpetas que quieras. También avisa de qué tener en cuenta al enviar programas por correo.' },

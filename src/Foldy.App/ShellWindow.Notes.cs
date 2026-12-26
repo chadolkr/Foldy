@@ -45,12 +45,82 @@ public partial class ShellWindow
         }
 
         Notes.Touch(folder);
+        SetNew(New with { Used = true });
         ShowStatus(Loc.T("note.saved"));
+    }
+
+    /// <summary>지금 연 폴더 가운데 설명을 적을 수 있는 것.</summary>
+    private string? DescribableHere =>
+        Shell.ActivePane.ActiveFolder?.Path is { Length: > 0 } p && !PathUtil.IsSftp(p) && Path.IsPathFullyQualified(p) ? p : null;
+
+    /// <summary>왼쪽 메뉴 맨 위 [New]: 새 기능의 쓰는 법과 쓸 데.</summary>
+    private void OpenNew()
+    {
+        var here = DescribableHere;
+        var w = new NewWindow(here is not null) { Owner = this };
+        ThemeManager.Attach(w);
+        SetNew(New with { Opened = true });
+        w.ShowDialog();
+        if (w.Choice == NewChoice.Try && here is not null)
+        {
+            DescribeFolder(here);
+        }
+        else if (w.Choice == NewChoice.All)
+        {
+            OpenFolderNotes();
+        }
+    }
+
+    private Foldy.Core.Tour.NewFeature New =>
+        Foldy.Core.Tour.NewFeature.Read(_settings.NewFeature, NewWindow.Feature, DateOnly.FromDateTime(DateTime.Today));
+
+    private void SetNew(Foldy.Core.Tour.NewFeature now)
+    {
+        if (_settings.NewFeature != now.Save())
+        {
+            _settings = _settings with { NewFeature = now.Save() };
+            SaveSettings();
+        }
+
+        ShowNew();
+    }
+
+    /// <summary>New를 붙이거나 뗀다: 왼쪽 메뉴 맨 위, 위치 옆 단추, [정리하기] 메뉴.</summary>
+    private void ShowNew()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var now = New;
+        NewButton.Visibility = now.ShowAtTop(today) ? Visibility.Visible : Visibility.Collapsed;
+        var inPlace = now.ShowInPlace(today);
+        DescribeNew.Visibility = inPlace ? Visibility.Visible : Visibility.Collapsed;
+        LeftPane.NoteIsNew = RightPane.NoteIsNew = inPlace;
+    }
+
+    /// <summary>
+    /// 켤 때 [New]를 세 번만 부드럽게 반짝인다 (사용자 2026-12-27 "New 가 반짝거리면 관심을 갖을까?").
+    /// 한 번 눌러 본 뒤에는 하지 않고, Windows에서 움직임을 껐으면 배지만 보인다. 5초를 넘기지 않는다 (WCAG 2.2.2).
+    /// </summary>
+    private void TwinkleNew()
+    {
+        if (NewButton.Visibility != Visibility.Visible || !SystemParameters.ClientAreaAnimation || _docOut is { Length: > 0 })
+        {
+            return;
+        }
+
+        NewFace.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.25, TimeSpan.FromMilliseconds(600))
+        {
+            BeginTime = TimeSpan.FromSeconds(1),
+            AutoReverse = true,
+            RepeatBehavior = new System.Windows.Media.Animation.RepeatBehavior(3),
+            EasingFunction = new System.Windows.Media.Animation.SineEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut },
+            FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop,
+        });
     }
 
     private void OpenFolderNotes()
     {
-        var w = new FolderNotesWindow(Notes.Notes, CollectNotesAsync, p => OpenInPane(Shell.ActivePane, p, newTab: false), DescribeFolder) { Owner = this };
+        var here = DescribableHere;
+        var w = new FolderNotesWindow(Notes.Notes, CollectNotesAsync, p => OpenInPane(Shell.ActivePane, p, newTab: false), DescribeFolder, here: here) { Owner = this };
         ThemeManager.Attach(w);
         w.ShowDialog();
     }

@@ -314,14 +314,18 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 ## Describe your folders
 
-A folder name rarely tells you how far the work got or who was in charge. Right-click a folder → **Edit folder description…**, pick your kind of work, and you get the boxes that fit it. What you write shows up right in the folder list and at the top of the folder.
+A folder name rarely tells you how far the work got or who was in charge. Open the folder and press **Describe** next to its location. Foldy asks just three things: what it is, how far along it is, and when it is due. Filling in one is enough. What you write shows up right in the folder list and at the top of the folder.
+
+![The small window that opens when you press Describe](images/en/folder-note-new.png)
 
 ![Descriptions in the list and at the top of a folder](images/en/folder-note-list.png)
 
 <details>
 <summary>Show details</summary>
 
-**Boxes for each kind of work**
+**When you want to write more**
+
+In the same window, press **Add more** and pick your kind of work to get the boxes that fit it.
 
 ![Pick your work and describe the folder](images/en/folder-note-edit.png)
 
@@ -334,6 +338,9 @@ A folder name rarely tells you how far the work got or who was in charge. Right-
 | Legal and tax | Client, number, status, due date, keep until | Find folders by case number or date |
 | Research | Number, person in charge, status, who may see it, keep until | Note when and how the data was collected |
 
+- You can also see how to use it under **New**, at the top of the left menu.
+- In a narrow window only the pencil shows, or the button moves to the row below. You can also right-click a folder → **Edit folder description…**.
+- When you open a folder with several files named "final" or "v2", Foldy asks once whether to note which one is really final.
 - You don't have to fill in everything. Picking just a status is enough to show it in the list. Foldy remembers your kind of work for the next folder.
 - Write the due date the way you like, such as `2026-12-31`. Within 7 days, or once it's late, a red mark appears next to the folder name. Set the status to "Done" and it goes away.
 - Click a suggested tag to add it, or type your own, separated by commas.
@@ -568,13 +575,16 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 
 **Left menu** (top to bottom)
 
-- **Four buttons at the top**: Find anything, Free up space, Tidy Desktop·Downloads·folders, Make folders from a template.
+- **New**: shows how to use what's new and what it is good for, and lets you try it right away. It goes away once you open it; to see it again, press **?** below → **New: how to use what's new**. New also marks the place where the feature really is, until you use it once. Both go away after two weeks.
+- **The four buttons below it**: Find anything, Free up space, Tidy Desktop·Downloads·folders, Make folders from a template.
 - **Favorites**: the pin button next to the title pins the current folder.
 - **Recent folders**: Desktop, Downloads, Documents, Pictures and Videos are always at the top, then the 5 folders you opened last. Folders moved to OneDrive open at their real place. If you use OneDrive, its folder appears here too, with a cloud. Online-only files have a small cloud on their icon and are downloaded only when you open them.
 - **Drives**: name, usage bar (red above 90%), free space, and whether it's ready to find.
 - **Tools** in four groups: Find · Tidy · Protect · Connect.
 - **Recycle Bin**, and at the very bottom Settings (**Ctrl+,**), Help (**F1**) and More (⋯).
 - The top button (**Ctrl+Shift+B**) folds the menu down to icons.
+
+![The window that opens from New at the top of the left menu](images/en/new.png)
 
 **One pane** (top to bottom)
 

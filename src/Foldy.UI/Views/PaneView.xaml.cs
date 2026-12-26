@@ -97,6 +97,7 @@ public partial class PaneView : UserControl
         };
         PreviewMouseDown += OnPreviewMouseDown;
         GotKeyboardFocus += (_, _) => Activate();
+        SizeChanged += (_, _) => PlaceNote();
         _busyTimer.Tick += (_, _) => UpdateBusy();
         Scroller.ScrollChanged += (_, _) =>
         {
@@ -1205,11 +1206,45 @@ public partial class PaneView : UserControl
         return chips;
     }
 
+    /// <summary>[설명 적기]에 New를 붙일지.</summary>
+    public bool NoteIsNew
+    {
+        get => _noteIsNew;
+        set
+        {
+            _noteIsNew = value;
+            PlaceNote();
+        }
+    }
+
+    private bool _noteIsNew;
+    private bool _canNote;
+
+    /// <summary>창 하나가 이보다 넓으면 위치 옆 [설명 적기]에 글도 보인다. 좁으면 위치 줄이 먼저라 연필만.</summary>
+    private const double NoteTextWidth = 760;
+
+    /// <summary>이보다 좁으면 위치 옆에 자리가 없어 아래 단추 줄로 옮긴다 (위치 줄의 직접 적는 빈칸까지 가려진다).</summary>
+    private const double NoteBesideWidth = 620;
+
+    private void PlaceNote()
+    {
+        static Visibility If(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
+        var beside = ActualWidth >= NoteBesideWidth;
+        NoteBtn.Visibility = If(_canNote && beside);
+        NoteBtnText.Visibility = If(ActualWidth >= NoteTextWidth);
+        NoteBtnNew.Visibility = If(_noteIsNew);
+        ActDescribe.Visibility = If(_canNote && !beside);
+        ActDescribeNew.Visibility = If(_canNote && !beside && _noteIsNew);
+    }
+
     /// <summary>지금 폴더에 설명이 있으면 위쪽에 한 줄로. 처음에는 뒤에서 읽고, 다 읽으면 <c>Notes.Changed</c>로 다시 온다.</summary>
     private void UpdateNoteBar()
     {
         var path = _tab?.Path;
-        var note = path is { Length: > 2 } && _host is not null && !Foldy.Presentation.Navigation.PathUtil.IsSftp(path) && Path.IsPathFullyQualified(path) ? _host.Notes.Peek(path) : null;
+        var canNote = path is { Length: > 2 } && _host is not null && !Foldy.Presentation.Navigation.PathUtil.IsSftp(path) && Path.IsPathFullyQualified(path);
+        _canNote = canNote;
+        PlaceNote();
+        var note = canNote ? _host!.Notes.Peek(path!) : null;
         if (note is null)
         {
             NoteBar.Visibility = Visibility.Collapsed;
