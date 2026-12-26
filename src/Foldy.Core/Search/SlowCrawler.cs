@@ -540,10 +540,34 @@ public sealed class CrawlStore(string file)
         return new CrawlEntry(p[0], p[1] == "1", size, new DateTime(ticks, DateTimeKind.Utc));
     }
 
+    /// <summary>찾기가 예전 목록을 다 읽기를 기다리는 최대 시간.</summary>
+    private static readonly TimeSpan MoveWait = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// 찾기나 이름 색인이 예전 목록을 읽는 중이면 Windows가 바꿔 넣기를 거절한다(지우기를 허락하고 열었어도 "권한 없음", 2026-12-26 확인).
+    /// 읽기는 곧 끝나므로 잠깐씩 기다려 다시 한다. 끝내 안 되면 예전처럼 알리고, 다음번에 끊긴 곳부터 이어서 한다.
+    /// </summary>
+    private static void MoveIn(string from, string to)
+    {
+        var waited = Stopwatch.StartNew();
+        while (true)
+        {
+            try
+            {
+                File.Move(from, to, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && waited.Elapsed < MoveWait && File.Exists(from))
+            {
+                Thread.Sleep(50);
+            }
+        }
+    }
+
     /// <summary>다 모은 목록을 한 번에 바꿔 넣는다 (찾는 도중이어도 안전하게).</summary>
     internal void Replace(string tempFile, long count, long since = long.MaxValue)
     {
-        File.Move(tempFile, FilePath, overwrite: true);
+        MoveIn(tempFile, FilePath);
         Count = count;
         ClearDelta(since);
         if (Volatile.Read(ref _index) is not null)
