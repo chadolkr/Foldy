@@ -15,6 +15,7 @@
   <ItemGroup>
     <!-- Markdown 파서 (BSD-2-Clause, GPL-3.0 호환). 설계서 5.9 -->
     <PackageReference Include="Markdig" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Foldy.UI.Tests" />
