@@ -62,7 +62,7 @@ public partial class ShellWindow
         {
             _settings = _settings with { NewSeen = NewWindow.Feature };
             SaveSettings();
-            MarkNew();
+            NewFace.BeginAnimation(OpacityProperty, null);
         }
 
         w.ShowDialog();
@@ -76,21 +76,9 @@ public partial class ShellWindow
         }
     }
 
-    /// <summary>아직 안 본 새 기능이 있으면 [New]를 굵고 색 있게.</summary>
-    private void MarkNew()
-    {
-        var unseen = _settings.NewSeen != NewWindow.Feature;
-        NewLabel.FontWeight = unseen ? FontWeights.Bold : FontWeights.Normal;
-        NewLabel.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, unseen ? "Brush.Accent" : "Brush.Text");
-        if (!unseen)
-        {
-            NewFace.BeginAnimation(OpacityProperty, null);
-        }
-    }
-
     /// <summary>
     /// 켤 때 [New]를 세 번만 부드럽게 반짝인다 (사용자 2026-12-27 "New 가 반짝거리면 관심을 갖을까?").
-    /// 한 번 눌러 본 뒤에는 하지 않고, Windows에서 움직임을 껐으면 색으로만 알린다. 5초를 넘기지 않는다 (WCAG 2.2.2).
+    /// 한 번 눌러 본 뒤에는 하지 않고, Windows에서 움직임을 껐으면 배지만 보인다. 5초를 넘기지 않는다 (WCAG 2.2.2).
     /// </summary>
     private void TwinkleNew()
     {

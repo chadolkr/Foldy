@@ -177,7 +177,6 @@ public partial class ShellWindow : Window, IPaneHost
         RightPane.TreeWidth = session.RightTreeWidth;
         SidebarExpanded = session.Window is null ? SystemParameters.PrimaryScreenWidth >= 1400 : session.SidebarExpanded;
         UpdatePinnedEmpty();
-        MarkNew();
         Loaded += (_, _) => TwinkleNew();
         Shell.Restore(session, home);
         LeftPane.SelectionInfoChanged += (_, _) => UpdateSelectionText();

@@ -575,7 +575,7 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 
 **Left menu** (top to bottom)
 
-- **New**: shows how to use what's new and what it is good for, and lets you try it right away. Until you open it, it is colored and twinkles three times when Foldy starts.
+- **New**: shows how to use what's new and what it is good for, and lets you try it right away. Until you open it, it twinkles three times when Foldy starts.
 - **The four buttons below it**: Find anything, Free up space, Tidy Desktop·Downloads·folders, Make folders from a template.
 - **Favorites**: the pin button next to the title pins the current folder.
 - **Recent folders**: Desktop, Downloads, Documents, Pictures and Videos are always at the top, then the 5 folders you opened last. Folders moved to OneDrive open at their real place. If you use OneDrive, its folder appears here too, with a cloud. Online-only files have a small cloud on their icon and are downloaded only when you open them.

@@ -575,7 +575,7 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 
 **Menú izquierdo** (de arriba abajo)
 
-- **New**: muestra cómo se usan las novedades y para qué sirven, y le deja probarlas al momento. Hasta que lo abra, aparece en color y parpadea tres veces al iniciar Foldy.
+- **New**: muestra cómo se usan las novedades y para qué sirven, y le deja probarlas al momento. Hasta que lo abra, parpadea tres veces al iniciar Foldy.
 - **Los cuatro botones de debajo**: Buscar cualquier cosa, Liberar espacio, Ordenar Escritorio·Descargas·carpetas, Crear carpetas con una plantilla.
 - **Favoritos**: la chincheta junto al título fija la carpeta actual.
 - **Carpetas recientes**: Escritorio, Descargas, Documentos, Imágenes y Vídeos siempre arriba, y luego las 5 últimas que abrió. Las carpetas movidas a OneDrive se abren en su sitio real. Si usas OneDrive, su carpeta también aparece aquí, con una nube. Los archivos que solo están en línea llevan una pequeña nube en el icono y se descargan solo al abrirlos.
