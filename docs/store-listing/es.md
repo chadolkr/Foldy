@@ -95,6 +95,7 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 1.35.0
 • Botón Describir: siempre junto a la ubicación. Solo pregunta qué es, cómo va y para cuándo es.
+• New, lo primero del menú izquierdo: mira cómo se usan las novedades y pruébalas.
 • Responsable, etiquetas y notas están en [Añadir más].
 • Si hay varios archivos llamados "final" o "v2", Foldy pregunta una vez si quieres anotar cuál es el definitivo.
 • Corregido que las listas de archivos nuevas a veces llegaran tarde a la búsqueda.

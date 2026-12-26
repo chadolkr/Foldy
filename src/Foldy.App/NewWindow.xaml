@@ -1,0 +1,70 @@
+<Window x:Class="Foldy.App.NewWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Foldy.UI.Localization;assembly=Foldy.UI"
+        Title="{loc:T new.win}" Width="720" SizeToContent="Height" MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{DynamicResource Font.UI}" FontSize="15"
+        TextOptions.TextFormattingMode="Ideal" SnapsToDevicePixels="True" UseLayoutRounding="True">
+  <Window.Resources>
+    <ResourceDictionary Source="pack://application:,,,/Foldy.UI;component/Templates/TemplateResources.xaml" />
+    <Style x:Key="Line" TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style x:Key="Head" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,16,0,8" />
+    </Style>
+  </Window.Resources>
+  <!-- 왼쪽 메뉴 맨 위 New (사용자 2026-12-27): 새로 생긴 기능 하나를 쓰는 법과 쓸 데로 보여 주고, 읽은 자리에서 바로 해 본다.
+       기능 변경판을 낼 때 이 창의 글(new.*)과 그림, NewWindow.Feature를 새 기능으로 바꾼다. -->
+  <DockPanel Margin="22,18">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <Button DockPanel.Dock="Right" Content="{loc:T common.close}" MinWidth="90" MinHeight="40" IsCancel="True" VerticalAlignment="Top" />
+      <WrapPanel>
+        <Button x:Name="TryButton" Content="{loc:T note.win.start}" Style="{StaticResource Tpl.Primary}" MinHeight="40" Margin="0,0,8,4" Click="OnTry" AutomationProperties.AutomationId="NewTry" />
+        <Button Content="{loc:T new.all}" MinHeight="40" Padding="14,2" Margin="0,0,8,4" Click="OnAll" AutomationProperties.AutomationId="NewAll" />
+      </WrapPanel>
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel Margin="0,0,8,0">
+        <TextBlock Text="{loc:T tour.note.t}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T new.why}" Style="{StaticResource Line}" Margin="0,6,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
+
+        <TextBlock Text="{loc:T new.how}" Style="{StaticResource Head}" />
+        <TextBlock Text="{loc:T new.how1}" Style="{StaticResource Line}" />
+        <TextBlock Text="{loc:T new.how2}" Style="{StaticResource Line}" />
+        <TextBlock Text="{loc:T new.how3}" Style="{StaticResource Line}" />
+        <Border x:Name="PictureFrame" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius}" Margin="0,4,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
+          <Image x:Name="Picture" MaxHeight="230" Stretch="Uniform" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="{loc:T new.pic}" />
+        </Border>
+
+        <TextBlock Text="{loc:T new.use}" Style="{StaticResource Head}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TextBlock Grid.Row="0" Text="{loc:T note.r.office}" FontWeight="SemiBold" Margin="0,0,16,8" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:T new.use.office}" Style="{StaticResource Line}" />
+          <TextBlock Grid.Row="1" Text="{loc:T note.r.designer}" FontWeight="SemiBold" Margin="0,0,16,8" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:T new.use.designer}" Style="{StaticResource Line}" />
+          <TextBlock Grid.Row="2" Text="{loc:T note.r.public}" FontWeight="SemiBold" Margin="0,0,16,8" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:T new.use.public}" Style="{StaticResource Line}" />
+          <TextBlock Grid.Row="3" Text="{loc:T note.r.consultant}" FontWeight="SemiBold" Margin="0,0,16,8" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:T new.use.consultant}" Style="{StaticResource Line}" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

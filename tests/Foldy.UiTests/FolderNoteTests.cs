@@ -49,6 +49,21 @@ public sealed class FolderNoteTests
         Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
     }
 
+    /// <summary>왼쪽 메뉴 첫 번째 New: 쓰는 법을 보고 그 자리에서 해 본다 (사용자 2026-12-27).</summary>
+    [Fact]
+    public void New_is_first_in_the_menu_and_leads_to_trying_it()
+    {
+        using var app = FoldyApp.Start();
+        var item = ById(app, app.Main, "NewButton");
+        item.BoundingRectangle.Top.Should().BeLessThan(app.Find("무엇이든 찾기").BoundingRectangle.Top, "메뉴의 첫 번째여야 한다");
+        item.AsButton().Invoke();
+        var win = app.FindWindow("New: 새로 생긴 기능");
+        app.Find("이렇게 써요", win).Should().NotBeNull();
+        app.Find("이럴 때 좋아요", win).Should().NotBeNull();
+        ById(app, win, "NewTry").AsButton().Invoke();
+        app.FindWindow("설명 편집 - sample").Close();
+    }
+
     private static int Rows(FoldyApp app, Window win) =>
         ById(app, win, "NotesList").FindAllDescendants(app.By.ByControlType(ControlType.ListItem)).Length;
 

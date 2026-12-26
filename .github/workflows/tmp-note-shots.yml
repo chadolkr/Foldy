@@ -37,7 +37,10 @@ jobs:
           foreach ($l in '${{ matrix.lang }}') {
             $o = Join-Path $env:RUNNER_TEMP "s-$l"
             ./build/doc-screenshots.ps1 -Out $o -Lang $l -Strict
-            foreach ($n in 'folder-note-new','folder-note-edit','folder-note-list','folder-notes','main') {
+            $h = Get-ChildItem src/Foldy.App/bin -Recurse -Directory -Filter images | Where-Object { $_.Parent.Name -eq 'help' }
+            foreach ($d in $h) { $t = if ($l -eq 'ko') { $d.FullName } else { Join-Path $d.FullName $l }; Copy-Item (Join-Path $o 'folder-note-new.png') $t; Write-Host "copied to $t" }
+            ./build/doc-screenshots.ps1 -Out $o -Lang $l -Strict
+            foreach ($n in 'folder-note-new','new','folder-note-edit','folder-note-list','folder-notes','main') {
               $f = Join-Path $o "$n.png"
               if (Test-Path $f) { $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f)); Write-Host "@@BEGIN $l $n"; for ($i=0; $i -lt $b.Length; $i+=4000) { Write-Host ("@@" + $b.Substring($i, [Math]::Min(4000, $b.Length-$i))) }; Write-Host "@@END" }
               $j = Join-Path $o "$n.focus.json"

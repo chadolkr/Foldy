@@ -338,6 +338,7 @@ En la misma ventana, pulse **Añadir más** y elija su tipo de trabajo para ver 
 | Derecho e impuestos | Cliente, número, estado, fecha límite, conservar hasta | Buscar por número de caso o fecha |
 | Investigación | Número, responsable, estado, quién puede verlo, conservar hasta | Anotar cuándo y cómo se recogieron los datos |
 
+- También puede ver cómo se usa en **New**, arriba del menú izquierdo.
 - Si la ventana es estrecha, la palabra **Describir** se oculta y solo se ve el lápiz. También puede hacer clic derecho en una carpeta → **Editar la descripción de la carpeta…**.
 - Al abrir una carpeta con varios archivos llamados "final" o "v2", Foldy pregunta una sola vez si quiere anotar cuál es el definitivo.
 - No hace falta rellenarlo todo. Con elegir un estado ya se ve en la lista. Foldy recuerda su tipo de trabajo para la próxima carpeta.
@@ -574,13 +575,16 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 
 **Menú izquierdo** (de arriba abajo)
 
-- **Cuatro botones arriba**: Buscar cualquier cosa, Liberar espacio, Ordenar Escritorio·Descargas·carpetas, Crear carpetas con una plantilla.
+- **New**: muestra cómo se usan las novedades y para qué sirven, y le deja probarlas al momento. Hasta que lo abra, aparece en color y parpadea tres veces al iniciar Foldy.
+- **Los cuatro botones de debajo**: Buscar cualquier cosa, Liberar espacio, Ordenar Escritorio·Descargas·carpetas, Crear carpetas con una plantilla.
 - **Favoritos**: la chincheta junto al título fija la carpeta actual.
 - **Carpetas recientes**: Escritorio, Descargas, Documentos, Imágenes y Vídeos siempre arriba, y luego las 5 últimas que abrió. Las carpetas movidas a OneDrive se abren en su sitio real. Si usas OneDrive, su carpeta también aparece aquí, con una nube. Los archivos que solo están en línea llevan una pequeña nube en el icono y se descargan solo al abrirlos.
 - **Unidades**: nombre, barra de uso (roja por encima del 90 %), espacio libre y si está lista para buscar.
 - **Herramientas** en cuatro grupos: Buscar · Ordenar · Proteger · Conectar.
 - **Papelera**, y abajo del todo Ajustes (**Ctrl+,**), Ayuda (**F1**) y Más (⋯).
 - El botón de arriba (**Ctrl+Shift+B**) pliega el menú a solo iconos.
+
+![La ventana que se abre desde New, arriba del menú izquierdo](images/es/new.png)
 
 **Un panel** (de arriba abajo)
 

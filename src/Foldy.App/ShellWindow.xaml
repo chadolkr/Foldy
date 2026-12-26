@@ -144,6 +144,13 @@
 
         <ScrollViewer x:Name="SidebarScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" ScrollChanged="OnSidebarScrollChanged">
           <StackPanel>
+            <!-- 새 기능의 쓰는 법과 쓸 데 (사용자 2026-12-27: 메뉴 첫 번째에). 아직 안 본 새 기능이 있으면 굵고 색이 있다 -->
+            <Button x:Name="NewButton" Style="{DynamicResource Foldy.SideItem}" Tag="app.new" Click="OnGroupMenuItem" ToolTip="{loc:T new.tip}" AutomationProperties.Name="{loc:T new.menu}" AutomationProperties.HelpText="{loc:T new.tip}">
+              <StackPanel x:Name="NewFace" Orientation="Horizontal">
+                <TextBlock Style="{StaticResource SideIcon}" Text="&#xE82F;" Foreground="{DynamicResource Brush.Accent}" />
+                <TextBlock x:Name="NewLabel" Style="{StaticResource SideName}" Text="{loc:T new.menu}" />
+              </StackPanel>
+            </Button>
             <!-- 대표 기능 넷: 한 번에 닿게 맨 위에 (사용자 2026-11-21, 조사 "Foldy 대표 기능 고르기"). 나머지는 아래 도구 묶음에 -->
             <Button Style="{DynamicResource Foldy.SideItem}" Tag="app.quickSearch" Click="OnGroupMenuItem" ToolTip="{loc:T side.find.tip}" AutomationProperties.Name="{loc:T side.find}">
               <StackPanel Orientation="Horizontal">

@@ -78,6 +78,25 @@ NOTES = [
     # 폴더를 열었을 때의 한 줄
     ("note.bar.edit", "설명 고치기", "Edit description", "Editar descripción", "説明を直す", "修改说明"),
 
+    # 왼쪽 메뉴 맨 위 New (1.35.0)
+    ("new.menu", "New", "New", "New", "New", "New"),
+    ("new.tip", "새로 생긴 기능: 쓰는 법과 쓸 데", "What's new: how to use it and what for", "Novedades: cómo se usa y para qué", "新しい機能: 使い方と使いみち", "新功能：怎么用、有什么用"),
+    ("sw.c.new", "New: 새 기능 쓰는 법", "New: how to use what's new", "New: cómo usar las novedades", "New: 新しい機能の使い方", "New：新功能怎么用"),
+    ("qi.app.new", "새 기능 새로 생긴 기능 바뀐 점 사용법 쓰는 법 활용법", "what's new new features changes how to use tips", "novedades funciones nuevas cambios cómo usar consejos", "新機能 新しい機能 変更点 使い方 活用", "新功能 更新内容 变化 使用方法 用法"),
+    ("new.win", "New: 새로 생긴 기능", "New: what's new", "New: novedades", "New: 新しい機能", "New：新功能"),
+    ("new.why", "나중에 열어도 무슨 폴더인지, 어디까지 했는지 바로 알 수 있어요.", "Open it months later and you still know what it is and how far you got.", "Aunque la abras meses después, sabrás qué es y hasta dónde llegaste.", "あとで開いても、何のフォルダーか、どこまで進んだかがすぐ分かります。", "以后再打开，也能马上知道这是什么、做到了哪一步。"),
+    ("new.how", "이렇게 써요", "How to use it", "Cómo se usa", "使い方", "怎么用"),
+    ("new.how1", "1. 폴더를 열고, 폴더 위치 옆의 [설명 적기]를 눌러요. 창이 좁으면 연필 그림만 보여요.", "1. Open a folder and press [Describe] next to its location. In a narrow window you only see the pencil.", "1. Abre una carpeta y pulsa [Describir] junto a la ubicación. Si la ventana es estrecha, solo verás el lápiz.", "1. フォルダーを開き、場所の横の［説明を書く］を押します。ウィンドウが狭いと鉛筆だけが見えます。", "1. 打开文件夹，点位置旁的［写说明］。窗口较窄时只显示铅笔。"),
+    ("new.how2", "2. 무엇인지, 어디까지 했는지, 언제까지인지 적어요. 하나만 적어도 돼요.", "2. Write what it is, how far along it is, and when it is due. Just one is fine.", "2. Escribe qué es, cómo va y para cuándo es. Con uno basta.", "2. 何のフォルダーか、どこまで進んだか、いつまでかを書きます。一つだけでも大丈夫です。", "2. 写下这是什么、进行到哪一步、什么时候截止。只写一项也可以。"),
+    ("new.how3", "3. 저장하면 폴더 목록과 폴더 맨 위에 보여요. 마감이 7일 안이면 빨갛게 알려 줘요.", "3. Save, and it shows in the folder list and at the top of the folder. A due date within 7 days turns red.", "3. Al guardar, se ve en la lista y arriba en la carpeta. Si vence en 7 días o menos, sale en rojo.", "3. 保存すると、フォルダーの一覧といちばん上に出ます。締め切りが 7 日以内だと赤く表示されます。", "3. 保存后，会显示在文件夹列表和文件夹最上方。7 天内截止的会显示为红色。"),
+    ("new.pic", "설명 적기를 누르면 나오는 창", "The window that opens when you press Describe", "La ventana que se abre al pulsar Describir", "「説明を書く」を押すと出る画面", "点“写说明”后出现的窗口"),
+    ("new.use", "이럴 때 좋아요", "When it helps", "Cuándo ayuda", "こんなときに便利", "什么时候有用"),
+    ("new.use.office", "담당자와 마감일을 적어 두면, 모아 보기에서 엑셀용 표로 복사해 인계 목록으로 써요.", "Note the person and due date, then copy them all as a table for Excel when you hand work over.", "Anota el responsable y la fecha, y cópialo todo como tabla para Excel al traspasar el trabajo.", "担当者と締め切りを書いておけば、一覧から Excel 用の表をコピーして引き継ぎに使えます。", "写下负责人和截止日期，交接时可以一起复制为 Excel 表格。"),
+    ("new.use.designer", "'최종', '진짜최종' 가운데 어느 것이 진짜인지 적어 둬요.", "Note which of 'final' and 'final2' is the real one.", "Anota cuál es el definitivo entre 'final' y 'final2'.", "「最終」と「最終2」のどちらが本物かを書いておきます。", "注明“最终”和“最终2”哪个才是真正的最终版。"),
+    ("new.use.public", "업무마다 보관 기한과 공개 범위를 적어 두면 다음 담당자가 헤매지 않아요.", "Note how long to keep each task's files and who may see them, so the next person isn't lost.", "Anota cuánto conservar cada asunto y quién puede verlo, para que la siguiente persona no se pierda.", "業務ごとに保管期限と公開範囲を書いておけば、次の担当者が迷いません。", "为每项工作写下保管期限和公开范围，接手的人就不会迷茫。"),
+    ("new.use.consultant", "고객 이름을 적어 두면, Ctrl+Space에서 그 이름으로 지난 일을 찾아요.", "Note the client, then press Ctrl+Space and type the name to find past work.", "Anota el cliente; luego pulsa Ctrl+Space y escribe el nombre para encontrar trabajos anteriores.", "顧客名を書いておけば、Ctrl+Space でその名前から過去の仕事を探せます。", "写下客户名，之后按 Ctrl+Space 输入名字就能找到以前的工作。"),
+    ("new.all", "설명 적은 폴더 모아 보기", "See described folders", "Ver carpetas con descripción", "説明を書いたフォルダーを見る", "查看有说明的文件夹"),
+
     # 모아 보기
     ("sw.c.folderNotes", "설명 적은 폴더 모아 보기…", "Folders with descriptions…", "Carpetas con descripción…", "説明を書いたフォルダーの一覧…", "查看有说明的文件夹…"),
     ("qi.folder.notes", "설명 적은 폴더 태그로 찾기 마감일 마감 가까운 폴더 담당자 고객 진행 중 폴더 목록 인계 목록", "folders with descriptions find by tag due date deadline client owner in progress handover list", "carpetas con descripción buscar por etiqueta fecha límite cliente responsable en curso lista de traspaso", "説明を書いたフォルダー タグで探す 締め切り 顧客 担当者 進行中 引き継ぎ一覧", "有说明的文件夹 按标签查找 截止日期 客户 负责人 进行中 交接清单"),

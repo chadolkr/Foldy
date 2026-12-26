@@ -48,9 +48,70 @@ public partial class ShellWindow
         ShowStatus(Loc.T("note.saved"));
     }
 
+    /// <summary>지금 연 폴더 가운데 설명을 적을 수 있는 것.</summary>
+    private string? DescribableHere =>
+        Shell.ActivePane.ActiveFolder?.Path is { Length: > 0 } p && !PathUtil.IsSftp(p) && Path.IsPathFullyQualified(p) ? p : null;
+
+    /// <summary>왼쪽 메뉴 맨 위 [New]: 새 기능의 쓰는 법과 쓸 데.</summary>
+    private void OpenNew()
+    {
+        var here = DescribableHere;
+        var w = new NewWindow(here is not null) { Owner = this };
+        ThemeManager.Attach(w);
+        if (_settings.NewSeen != NewWindow.Feature)
+        {
+            _settings = _settings with { NewSeen = NewWindow.Feature };
+            SaveSettings();
+            MarkNew();
+        }
+
+        w.ShowDialog();
+        if (w.Choice == NewChoice.Try && here is not null)
+        {
+            DescribeFolder(here);
+        }
+        else if (w.Choice == NewChoice.All)
+        {
+            OpenFolderNotes();
+        }
+    }
+
+    /// <summary>아직 안 본 새 기능이 있으면 [New]를 굵고 색 있게.</summary>
+    private void MarkNew()
+    {
+        var unseen = _settings.NewSeen != NewWindow.Feature;
+        NewLabel.FontWeight = unseen ? FontWeights.Bold : FontWeights.Normal;
+        NewLabel.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, unseen ? "Brush.Accent" : "Brush.Text");
+        if (!unseen)
+        {
+            NewFace.BeginAnimation(OpacityProperty, null);
+        }
+    }
+
+    /// <summary>
+    /// 켤 때 [New]를 세 번만 부드럽게 반짝인다 (사용자 2026-12-27 "New 가 반짝거리면 관심을 갖을까?").
+    /// 한 번 눌러 본 뒤에는 하지 않고, Windows에서 움직임을 껐으면 색으로만 알린다. 5초를 넘기지 않는다 (WCAG 2.2.2).
+    /// </summary>
+    private void TwinkleNew()
+    {
+        if (_settings.NewSeen == NewWindow.Feature || !SystemParameters.ClientAreaAnimation || _docOut is { Length: > 0 })
+        {
+            return;
+        }
+
+        NewFace.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(1, 0.25, TimeSpan.FromMilliseconds(600))
+        {
+            BeginTime = TimeSpan.FromSeconds(1),
+            AutoReverse = true,
+            RepeatBehavior = new System.Windows.Media.Animation.RepeatBehavior(3),
+            EasingFunction = new System.Windows.Media.Animation.SineEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut },
+            FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop,
+        });
+    }
+
     private void OpenFolderNotes()
     {
-        var here = Shell.ActivePane.ActiveFolder?.Path is { Length: > 0 } p0 && !PathUtil.IsSftp(p0) && Path.IsPathFullyQualified(p0) ? p0 : null;
+        var here = DescribableHere;
         var w = new FolderNotesWindow(Notes.Notes, CollectNotesAsync, p => OpenInPane(Shell.ActivePane, p, newTab: false), DescribeFolder, here: here) { Owner = this };
         ThemeManager.Attach(w);
         w.ShowDialog();

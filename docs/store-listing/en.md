@@ -95,6 +95,7 @@ It is off by default, read-only when on, and only works inside this computer.
 
 1.35.0
 • Describe button: always next to the folder location. It asks just three things: what it is, how far along it is, and when it is due.
+• New, first in the left menu: see how to use what’s new and try it right away.
 • Person, tags and notes are under [Add more].
 • If a folder has several files named "final" or "v2", Foldy asks once whether to note which one is final.
 • Fixed newly collected file lists sometimes reaching search late.

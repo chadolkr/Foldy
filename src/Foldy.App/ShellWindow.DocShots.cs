@@ -679,6 +679,9 @@ public partial class ShellWindow
             var first = DocOpen(new Foldy.UI.Templates.DescriptionEditorWindow { DataContext = small });
             await DocShotDialogAsync("folder-note-new", first, 800);
             first.Close();
+            var news = DocOpen(new NewWindow(canTry: true)); // 왼쪽 메뉴 맨 위 New
+            await DocShotDialogAsync("new", news, 800);
+            news.Close();
             var ed = new Foldy.Presentation.Templates.DescriptionEditorViewModel(Notes.Service, logo, "designer");
             ed.Load();
             var edit = DocOpen(new Foldy.UI.Templates.DescriptionEditorWindow { DataContext = ed });
