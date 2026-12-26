@@ -19,7 +19,9 @@ public sealed class FolderNoteTests
         app.Find("고객·거래처", editor, 5).Should().NotBeNull();
         Retry.WhileNull(() => editor.FindFirstDescendant(app.By.ByName("고객·거래처").And(app.By.ByControlType(ControlType.Edit))), TimeSpan.FromSeconds(10), ignoreException: true)
             .Result!.AsTextBox().Text = "하늘카페";
-        app.Find("납품", editor).AsButton().Invoke();
+        // 목록 안 단추는 같은 이름의 항목(DataItem)이 감싸고 있어 종류까지 맞춰 찾는다
+        Retry.WhileNull(() => editor.FindFirstDescendant(app.By.ByName("납품").And(app.By.ByControlType(ControlType.Button))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsButton().Invoke();
         app.Find("저장", editor).AsButton().Invoke();
 
         // 지금 연 폴더의 위쪽 한 줄
