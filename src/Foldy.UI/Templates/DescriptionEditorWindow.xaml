@@ -87,12 +87,12 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <StackPanel Width="208" Margin="0,0,12,6">
+            <StackPanel Width="204" Margin="0,0,12,6">
               <TextBlock Text="{Binding Label}" Style="{StaticResource Tpl.Section}" Margin="0,0,0,4" />
               <Grid>
                 <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
                          AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding Hint}" />
-                <TextBlock Text="{Binding Hint}" ToolTip="{Binding Hint}" IsHitTestVisible="False" Margin="9,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                <TextBlock Text="{Binding Hint}" ToolTip="{Binding Hint}" IsHitTestVisible="False" Margin="15,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource Brush.TextSecondary}" Visibility="{Binding Value, Converter={StaticResource InverseBoolVis}}" />
               </Grid>
               <TextBlock Text="{Binding Echo}" Style="{StaticResource Tpl.Secondary}" FontSize="12" Margin="2,2,0,0"
@@ -112,7 +112,7 @@
       </Grid.ColumnDefinitions>
       <TextBox Style="{StaticResource Tpl.Input}" Text="{Binding Body, UpdateSourceTrigger=PropertyChanged, Delay=200}"
                AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
-               VerticalScrollBarVisibility="Auto" FontFamily="{DynamicResource Font.Mono}" AutomationProperties.Name="{Binding MemoHint}" AutomationProperties.AutomationId="NoteMemo" />
+               VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{Binding MemoHint}" AutomationProperties.AutomationId="NoteMemo" />
       <Border Grid.Column="2" Style="{StaticResource Tpl.Card}" Padding="8">
         <FlowDocumentScrollViewer t:SimpleMarkdown.Text="{Binding Body}" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False" />
       </Border>

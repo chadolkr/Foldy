@@ -49,10 +49,10 @@ public static partial class FolderFields
     public static readonly IReadOnlyList<FieldDef> All =
     [
         new(Status, FieldKind.Status),
+        new(Due, FieldKind.Date), // 한 줄이 잘려도 마감은 보이게 앞에
         new("client"),
         new("number"),
         new("owner"),
-        new(Due, FieldKind.Date),
         new("final"),
         new("rights"),
         new("access"),

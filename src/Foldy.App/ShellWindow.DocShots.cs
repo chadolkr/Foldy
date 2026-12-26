@@ -684,6 +684,7 @@ public partial class ShellWindow
 
             DocFolderTab(left);
             DocFolderTab(right);
+            var (active, wasLeft, wasRight) = (Shell.ActivePane, left.ActiveFolder?.Path, right.ActiveFolder?.Path);
             DocWide(leftOnly: false);
             await DocGoAsync(left, work, null);
             await DocGoAsync(right, logo, null);
@@ -694,6 +695,11 @@ public partial class ShellWindow
             var win = DocOpen(new FolderNotesWindow(known, _ => Task.FromResult(known), _ => { }, (_, _) => { }));
             await DocShotDialogAsync("folder-notes", win, 800);
             win.Close();
+
+            // 다음 장면(빠른 검색 등)은 앞 장면의 폴더에서 찾는다
+            await DocGoAsync(left, wasLeft ?? DocShotsSandbox.Documents(r), null);
+            await DocGoAsync(right, wasRight ?? DocShotsSandbox.Trip(r), null);
+            DocActivate(active);
         });
 
         await DocSceneAsync("memo", async () =>

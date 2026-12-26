@@ -17,7 +17,7 @@
       <Grid>
         <TextBox x:Name="Query" Style="{StaticResource Tpl.Input}" MinHeight="38" FontSize="16" TextChanged="OnQueryChanged" PreviewKeyDown="OnQueryKey"
                  AutomationProperties.Name="{loc:T note.win.find}" AutomationProperties.AutomationId="NotesQuery" />
-        <TextBlock x:Name="QueryHint" Text="{loc:T note.win.find}" IsHitTestVisible="False" Margin="10,0" VerticalAlignment="Center" FontSize="16"
+        <TextBlock x:Name="QueryHint" Text="{loc:T note.win.find}" IsHitTestVisible="False" Margin="15,0" VerticalAlignment="Center" FontSize="16"
                    TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextSecondary}" />
       </Grid>
       <WrapPanel x:Name="Chips" Margin="0,10,0,4" />

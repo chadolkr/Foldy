@@ -69,6 +69,7 @@ public sealed record FolderNote(string Folder, FolderDescription Description)
 public sealed class FolderNoteBook(string knownPath, JsonFolderNoteStore local)
 {
     private const int MaxKnown = 5000;
+    private const long MaxBytes = 1024 * 1024;
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly Lock _gate = new();
     private readonly FolderDescriptionService _service = new(local);
@@ -95,7 +96,7 @@ public sealed class FolderNoteBook(string knownPath, JsonFolderNoteStore local)
         FolderNote? note = null;
         try
         {
-            if (!CloudFiles.IsOnlineOnly(Path.Combine(folder, FolderDescription.FileName)) && _service.Read(folder).Description is { } d)
+            if (IsSafe(new FileInfo(Path.Combine(folder, FolderDescription.FileName))) && _service.Read(folder).Description is { } d)
             {
                 note = new FolderNote(folder, d);
             }
@@ -111,6 +112,13 @@ public sealed class FolderNoteBook(string knownPath, JsonFolderNoteStore local)
 
         return note;
     }
+
+    /// <summary>
+    /// 폴더를 보기만 해도 읽으므로 조심한다: 온라인에만 있는 파일은 내려받지 않고, 다른 곳(예: 모르는 서버)을 가리키는 링크는 따라가지 않으며,
+    /// 이름만 같은 아주 큰 파일은 읽지 않는다. 파일이 없으면 true (이 PC에만 적은 설명을 본다).
+    /// </summary>
+    private static bool IsSafe(FileInfo f) =>
+        !f.Exists || (f.Length <= MaxBytes && !CloudFiles.IsOnlineOnly(f.FullName) && !CloudFiles.IsLink(f.FullName, f.Attributes));
 
     /// <summary>
     /// 목록 한 줄에 쓸 설명: 알고 있는 것을 바로 돌려주고, 없거나 오래됐으면 뒤에서 읽는다. 화면 스레드에서 디스크를 읽지 않는다.

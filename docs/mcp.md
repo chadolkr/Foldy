@@ -67,7 +67,7 @@ Claude 같은 AI 앱이 Foldy를 통해 사용자 PC의 파일을 찾고 폴더�
 | `find_files` | 이름에 낱말이 든 파일·폴더 찾기 (색인 → 천천히 모은 목록 → 폴더 직접 훑기) | `query`(꼭), `folder`, `limit`(기본 50, 최대 500) |
 | `list_folder` | 폴더 안 보기 (숨김 파일은 Foldy 설정을 따름) | `path`(꼭), `limit`(기본 200, 최대 2000) |
 | `folder_sizes` | 하위 폴더·파일을 큰 순서로 (색인 드라이브) | `path`(꼭), `limit`(기본 30) |
-| `read_folder_note` | 폴더 설명(.folder_description.md 또는 이 PC 저장) | `path`(꼭) |
+| `read_folder_note` | 폴더 설명(.folder_description.md 또는 이 PC 저장): 제목, 상태·고객·담당자·마감일 같은 칸, 태그, 메모 | `path`(꼭) |
 | `get_file_tags` | 파일 상태 태그 | `paths`(꼭, 목록) |
 | `drive_status` | 드라이브·남은 공간·색인 상태 | 없음 |
 

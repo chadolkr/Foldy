@@ -57,6 +57,7 @@ Capturas de pantalla, una guía completa y las novedades de cada versión.
 • Mira sin abrir: F3 muestra fotos, documentos, PDF y código. Las notas (.md) se ven con buen formato.
 • Las unidades de red lentas y las memorias USB no lo bloquean. Primero aparece la lista.
 • Equivocarse no pasa nada: los archivos sobrescritos al copiar se guardan aparte 7 días.
+• Descripciones de carpeta: elige tu tipo de trabajo y verás los campos adecuados. El estado, la fecha límite y las etiquetas se ven en la lista.
 • Comprimir: Foldy pregunta por la contraseña, la división y el lugar, paso a paso, y trabaja a la mejor velocidad para tu PC.
 • Extraer: abre archivos zip, 7z, rar, alz, egg y tar, también con contraseña o divididos.
 • Notas con contraseña y cajas fuertes que bloquean varios archivos juntos.
@@ -92,6 +93,12 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.34.0
+• Descripciones de carpeta: clic derecho en una carpeta y elige tu trabajo (oficina, diseño, sector público, consultoría y más) para ver los campos adecuados.
+• El estado, la fecha límite y las etiquetas se ven en la lista y arriba en la carpeta.
+• Carpetas con descripción: por fecha límite, con búsqueda por cliente, persona o #etiqueta, y copia como tabla para Excel.
+• Ctrl+Space también encuentra carpetas por cliente o etiqueta.
+
 1.33.1
 • NAVER WORKS Drive: corregido que algunos archivos nuevos no aparecieran al buscar; las vistas previas ya no descargan archivos.
 • Extraer: corregidos la marca «descargado de Internet» que a veces faltaba, algunos egg que no se abrían y las fechas de sus archivos.
@@ -101,16 +108,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 • Hazme esto: un botón nuevo abajo del menú izquierdo. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
 • Mira en la misma ventana qué pasó con tus ideas. Foldy te avisa cuando tu idea esté en la versión que usas.
 • ¿PC sin Internet? Escanea un código QR con el móvil y envía la idea por correo.
-
-1.32.0
-• Comprimir: clic derecho → Comprimir. Foldy pregunta por la contraseña, la división y el lugar, paso a paso. Con contraseña también se ocultan los nombres.
-• Mide una vez cuántas tareas en paralelo convienen a tu PC. Antes pregunta si hacerlo ahora o después.
-• También avisa de qué tener en cuenta al enviar programas por correo.
-• Plantilla para la administración pública: una carpeta por tarea, dividida por años; para traspasarla basta con entregar una carpeta.
-• El asistente de carpetas la recomienda si eliges trabajo de la administración pública.
-
-1.31.1
-• Corregido: eliminar con permisos de administrador podía acabar en error aunque hubiera funcionado, y cerrar la pestaña de un documento mientras se cargaba, o cerrar Foldy, podía causar un error.
 
 ## Características del producto (una por línea)
 

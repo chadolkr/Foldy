@@ -6,6 +6,10 @@ permissions:
   contents: read
 jobs:
   shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ko, en, es, ja, zh-Hans]
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -26,20 +30,13 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
       - shell: pwsh
         run: ./build.ps1 -SkipTests
-      - name: note tests
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          dotnet test --project tests/Foldy.Templates.Tests -c Release --no-build
-          dotnet test --project tests/Foldy.UiTests -c Release --no-build --filter-class Foldy.UiTests.FolderNoteTests
-          dotnet test --project tests/Foldy.UiTests -c Release --no-build --filter-class Foldy.UiTests.CutTextTests
       - name: shots
         shell: pwsh
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force
-          foreach ($l in 'ko','en','es','ja','zh-Hans') {
+          foreach ($l in '${{ matrix.lang }}') {
             $o = Join-Path $env:RUNNER_TEMP "s-$l"
-            ./build/doc-screenshots.ps1 -Out $o -Lang $l
+            ./build/doc-screenshots.ps1 -Out $o -Lang $l -Strict
             foreach ($n in 'folder-note-edit','folder-note-list','folder-notes') {
               $f = Join-Path $o "$n.png"
               if (Test-Path $f) { $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f)); Write-Host "@@BEGIN $l $n"; for ($i=0; $i -lt $b.Length; $i+=4000) { Write-Host ("@@" + $b.Substring($i, [Math]::Min(4000, $b.Length-$i))) }; Write-Host "@@END" }

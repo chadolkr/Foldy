@@ -146,6 +146,15 @@ public class FolderNoteTests
     }
 
     [Fact]
+    public void Browsing_never_reads_a_huge_file_with_the_same_name()
+    {
+        using var tmp = new TempDir();
+        var folder = Directory.CreateDirectory(tmp["a"]).FullName;
+        File.WriteAllText(Path.Combine(folder, FolderDescription.FileName), "# " + new string('x', 2 * 1024 * 1024));
+        new FolderNoteBook(tmp["known.json"], new JsonFolderNoteStore(tmp["notes.json"])).Read(folder).Should().BeNull();
+    }
+
+    [Fact]
     public async Task Peek_reads_in_the_background_and_tells_when_it_is_ready()
     {
         using var tmp = new TempDir();

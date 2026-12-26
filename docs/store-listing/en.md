@@ -57,6 +57,7 @@ See screenshots, a full guide and what changed in each version.
 • Look without opening: F3 previews photos, documents, PDFs and code. Notes (.md) are shown nicely formatted.
 • Slow network drives and USB sticks don't freeze it. The list shows up first.
 • Mistakes are OK: files overwritten while copying are kept aside for 7 days.
+• Folder descriptions: pick your kind of work and get fitting boxes. Status, due date and tags show right in the folder list.
 • Compress: Foldy asks about a password, splitting and where to save, one at a time, and works at the best speed for your PC.
 • Extract: opens zip, 7z, rar, alz, egg and tar archives, including password-protected and split ones.
 • Password-locked notes, and vaults that lock several files together.
@@ -92,6 +93,12 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.34.0
+• Folder descriptions: right-click a folder and pick your kind of work (office, design, public service, consulting and more) to get fitting boxes.
+• Status, due date and tags show right in the folder list and at the top of the folder.
+• Folders with descriptions: see them by due date, search by client, person or #tag, and copy them as a table for Excel.
+• Ctrl+Space also finds folders by client or tag.
+
 1.33.1
 • NAVER WORKS Drive: fixed new files sometimes missing from search, and previews no longer download files.
 • Extract: fixed the "downloaded from the internet" mark sometimes missing on extracted files, some egg files made with maximum compression not opening, and wrong dates on files from egg.
@@ -101,16 +108,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • Make this for me: a new button at the bottom of the left menu. Tell us what's inconvenient or missing, no sign-up needed.
 • See what happened to your ideas in the same window. Foldy tells you once your idea is in the version you use.
 • PC never online? Scan a QR code with your phone to email the idea.
-
-1.32.0
-• Compress: right-click → Compress. Foldy asks about a password, splitting and where to save, one at a time. With a password, file names are hidden too.
-• It measures the best number of parallel tasks for your PC once. It asks first, so you can do it now or later.
-• It also tells you what to watch for when emailing programs.
-• Government work template: one folder per duty, split by year, so handing over means passing on just one folder.
-• The folder wizard recommends it when you choose government or public office work.
-
-1.31.1
-• Fixed: deleting with administrator rights could end in an error even though it had worked, and closing a document tab while it was loading, or closing Foldy, could cause an error.
 
 ## Product features (one per line)
 

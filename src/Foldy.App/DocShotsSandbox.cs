@@ -74,6 +74,11 @@ internal static class DocShotsSandbox
         }
 
         Add("demo.note1", T("demo.note1.body"), Tag("designer", 0), ("status", "review"), ("client", T("demo.note1.client")), ("due", Due(5)));
+        foreach (var (name, kb) in ((string, int)[])[("logo_v1.ai", 840), ("logo_v2.ai", 912), ("sign.pdf", 236)])
+        {
+            File.WriteAllBytes(Path.Combine(work, T("demo.note1.name"), name), new byte[kb * 1024]);
+        }
+
         Add("demo.note2", "", Tag("public", 0), ("status", "active"), ("number", "2026-014"), ("due", Due(40)));
         Add("demo.note3", "", Tag("consultant", 3), ("status", "done"), ("due", Due(-20)));
         return work;
