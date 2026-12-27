@@ -23,6 +23,11 @@ public sealed class FolderNoteTests
         Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NoteButton").Or(app.By.ByAutomationId("ActDescribe"))), TimeSpan.FromSeconds(10), ignoreException: true)
             .Result!.AsButton().Invoke();
         var editor = app.FindWindow("설명 편집 - sample");
+        // 어느 폴더에 적는지 창 안 맨 위에 드라이브부터 크게 보인다
+        var name = ById(app, editor, "NoteFolder");
+        Path.IsPathFullyQualified(name.Name).Should().BeTrue("C:\\app처럼 드라이브부터 보여야 한다");
+        name.Name.Should().EndWith(@"\sample");
+        name.BoundingRectangle.Bottom.Should().BeLessThan(ById(app, editor, "NoteTitle").BoundingRectangle.Top);
         ById(app, editor, "NoteTitle").AsTextBox().Text = "하늘카페 로고";
         ById(app, editor, "NoteMore").Patterns.Toggle.Pattern.Toggle();
         app.Find("디자이너·사진·영상", editor).Click();

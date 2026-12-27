@@ -314,7 +314,7 @@ Ordene una carpeta revuelta por tipo, por fecha o con un método como PARA. Prim
 
 ## Describir sus carpetas
 
-El nombre de una carpeta rara vez dice hasta dónde llegó el trabajo o quién lo llevaba. Abra la carpeta y pulse **Describir**, junto a la ubicación. Foldy solo pregunta tres cosas: qué es, cómo va y para cuándo es. Basta con rellenar una. Lo que escriba se ve en la lista de carpetas y arriba, al abrir la carpeta.
+El nombre de una carpeta rara vez dice hasta dónde llegó el trabajo o quién lo llevaba. Abra la carpeta y pulse **Describir**, junto a la ubicación. La ubicación completa de la carpeta, como `C:\app`, se ve en grande arriba y Foldy solo pregunta tres cosas: qué es, cómo va y para cuándo es. Basta con rellenar una. Lo que escriba se ve en la lista de carpetas y arriba, al abrir la carpeta.
 
 ![La ventana pequeña que se abre al pulsar Describir](images/es/folder-note-new.png)
 

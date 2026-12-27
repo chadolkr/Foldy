@@ -93,6 +93,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.35.1
+• La ventana de descripción muestra en grande arriba la ubicación completa, como C:\app.
+
 1.35.0
 • Botón Describir: siempre junto a la ubicación. Solo pregunta qué es, cómo va y para cuándo es.
 • New, lo primero del menú izquierdo: mira cómo se usan las novedades y pruébalas.

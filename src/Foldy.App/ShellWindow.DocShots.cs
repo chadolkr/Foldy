@@ -672,7 +672,7 @@ public partial class ShellWindow
             var folders = Directory.GetDirectories(work);
             var logo = Path.Combine(work, Foldy.Core.Localization.Loc.T("demo.note1.name"));
             // 처음 보는 작은 창: 세 가지만
-            var small = new Foldy.Presentation.Templates.DescriptionEditorViewModel(Notes.Service, Path.Combine(work, Foldy.Core.Localization.Loc.T("cmd.newFolder")), "designer");
+            var small = new Foldy.Presentation.Templates.DescriptionEditorViewModel(Notes.Service, logo, "designer"); // Load하지 않아 세 칸만 보인다
             small.Title = Foldy.Core.Localization.Loc.T("demo.note1.title");
             small.Statuses[1].IsSelected = true;
             small.Due.Value = Foldy.Core.Descriptions.FolderFields.FormatDate(DateOnly.FromDateTime(DateTime.Today).AddDays(5));
