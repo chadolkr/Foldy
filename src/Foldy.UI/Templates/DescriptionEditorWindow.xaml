@@ -22,6 +22,14 @@
     <!-- 처음에는 세 가지만 묻는다: 무엇인지, 어디까지 했는지, 언제까지인지 (1.35.0, 사용자 "사용법을 쉽게 알 수 있고 활용할 수 있어야하는데").
          나머지(하는 일마다 다른 칸, 태그, 메모)는 [더 적기] 안에. 저장되는 모양은 같다 -->
     <StackPanel>
+      <!-- 어느 폴더에 적는지 드라이브부터 전체를 크게 (1.35.1, 사용자 "폴더를 드라이브명과 함께 full로 표시하자. C:\app").
+           두 줄까지는 전체를, 더 길면 가운데를 …로 줄이되 드라이브와 끝 폴더 이름(굵게)은 늘 보인다. 전체는 마우스를 올리면 (ShowFolder) -->
+      <DockPanel x:Name="FolderRow" Margin="0,0,0,14" SizeChanged="OnFolderRowSized">
+        <TextBlock DockPanel.Dock="Left" Text="&#xE8B7;" FontFamily="{DynamicResource Font.Icon}" FontSize="26" Margin="0,1,10,0" VerticalAlignment="Top"
+                   Foreground="{DynamicResource Brush.Accent}" />
+        <TextBlock x:Name="FolderText" ToolTip="{Binding Folder}" FontSize="22" TextWrapping="Wrap" VerticalAlignment="Center"
+                   AutomationProperties.Name="{Binding Folder}" AutomationProperties.AutomationId="NoteFolder" AutomationProperties.HeadingLevel="Level1" />
+      </DockPanel>
       <TextBlock Text="{loc:T note.q.what}" Style="{StaticResource Tpl.Section}" FontSize="15" Margin="0,0,0,4" />
       <Grid>
         <TextBox x:Name="TitleBox" Style="{StaticResource Tpl.Input}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"

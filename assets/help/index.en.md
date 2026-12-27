@@ -314,7 +314,7 @@ Ever tried a method like PARA and got stuck making the folders? Click **[Templat
 
 ## Describe your folders
 
-A folder name rarely tells you how far the work got or who was in charge. Open the folder and press **Describe** next to its location. Foldy asks just three things: what it is, how far along it is, and when it is due. Filling in one is enough. What you write shows up right in the folder list and at the top of the folder.
+A folder name rarely tells you how far the work got or who was in charge. Open the folder and press **Describe** next to its location. The full folder location, such as `C:\app`, shows large at the top, and Foldy asks just three things: what it is, how far along it is, and when it is due. Filling in one is enough. What you write shows up right in the folder list and at the top of the folder.
 
 ![The small window that opens when you press Describe](images/en/folder-note-new.png)
 

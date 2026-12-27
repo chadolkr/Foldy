@@ -93,6 +93,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.35.1
+• The description window now shows the full folder location, such as C:\app, large at the top.
+
 1.35.0
 • Describe button: always next to the folder location. It asks just three things: what it is, how far along it is, and when it is due.
 • New, first in the left menu: see how to use what’s new and try it right away.

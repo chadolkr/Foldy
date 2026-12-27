@@ -1,5 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using Foldy.Presentation.Navigation;
 using Foldy.Presentation.Templates;
 
 namespace Foldy.UI.Templates;
@@ -12,13 +15,14 @@ public partial class DescriptionEditorWindow : Window
 {
     private const double SmallWidth = 700;
     private const double BigWidth = 920;
-    private const double BigHeight = 760;
+    private const double BigHeight = 830;
 
     public DescriptionEditorWindow()
     {
         InitializeComponent();
         DataContextChanged += (_, e) =>
         {
+            ShowFolder(SmallWidth - 60);
             if (e.OldValue is INotifyPropertyChanged old)
             {
                 old.PropertyChanged -= OnModelChanged;
@@ -31,6 +35,43 @@ public partial class DescriptionEditorWindow : Window
             }
         };
         Loaded += (_, _) => TitleBox.Focus(); // 바로 첫 칸부터 적게
+    }
+
+    private void OnFolderRowSized(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged)
+        {
+            ShowFolder(e.NewSize.Width);
+        }
+    }
+
+    /// <summary>폴더 위치를 두 줄 안에 들어가는 만큼 보인다. 드라이브와 끝 폴더 이름은 늘 남는다.</summary>
+    private void ShowFolder(double rowWidth)
+    {
+        if (DataContext is not DescriptionEditorViewModel { Folder: { Length: > 0 } folder })
+        {
+            return;
+        }
+
+        var room = Math.Max(120, rowWidth - 40); // 폴더 그림 자리를 뺀 폭
+        var probe = new TextBlock { FontFamily = FontFamily, FontSize = FolderText.FontSize, TextWrapping = TextWrapping.Wrap };
+        double Height(string before, string last)
+        {
+            Fill(probe, before, last);
+            probe.Measure(new Size(room, double.PositiveInfinity));
+            return probe.DesiredSize.Height;
+        }
+
+        var twoLines = (Height("", "가A") * 2) + 1;
+        var text = PathShortener.Fit(folder, t => Height(t.Before, t.Last) <= twoLines);
+        Fill(FolderText, text.Before, text.Last);
+    }
+
+    private static void Fill(TextBlock block, string before, string last)
+    {
+        block.Inlines.Clear();
+        block.Inlines.Add(new Run(before));
+        block.Inlines.Add(new Run(last) { FontWeight = FontWeights.Bold });
     }
 
     private void OnModelChanged(object? sender, PropertyChangedEventArgs e)

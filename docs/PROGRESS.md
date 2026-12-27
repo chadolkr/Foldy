@@ -2,6 +2,7 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
+- 2026-12-28 (1.35.1 준비): 설명 적는 창 맨 위에 폴더 전체 위치(`DescriptionEditorWindow`). DECISIONS.md 같은 날짜 항목.
 - 2026-12-27 (1.35.0 준비): 폴더 설명을 찾기 쉽게(`PaneView` NoteBtn, `DescriptionEditorViewModel.ShowMore`, `DiscoveryRule.Describe`, 짧은 소개 tour.note), New 표시(`NewFeature`, `NewBadge`, `NewWindow`, `ShellWindow.ShowNew`). DECISIONS.md 같은 날짜 항목.
 - 2026-12-26 (1.34.0 준비): 직업에 맞춘 폴더 설명(`FolderFields`, `FolderNoteBook`, `FolderNotesWindow`, `ShellWindow.Notes.cs`, `PaneView` NoteBar). 번역 build/i18n/cs_strings_notes.py. DECISIONS.md 같은 날짜 항목.
 - 2026-12-26 (1.33.1 준비): 진짜 알집 egg로 시험하고 고침(engine/vendor/unegg 사본, `wall_clock`). DECISIONS.md 같은 날짜 항목.
