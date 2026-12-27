@@ -27,7 +27,7 @@ public sealed class PathShortenerTests
     [Fact]
     public void A_shared_folder_keeps_the_server_and_share()
     {
-        const string path = @"\\server\share\일\로고";
+        const string path = @"\\server\share\업무자료\로고";
         Assert.Equal(path, Fit(path, 100));
         Assert.Equal(@"\\server\share\…\로고", Fit(path, 20));
     }
