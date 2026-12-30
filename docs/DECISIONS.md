@@ -3,9 +3,9 @@
 정한 것을 짧게 남긴다: 날짜, 무엇을, 왜, 다른 안. 최근 것이 위.
 
 ## 2026-12-30 · Store에 낸 버전의 MSI는 사이트에서 내리지 않고, 함께 넣는 파일도 모두 서명
-- **있었던 일**: 12월 24일에 낸 1.29.0이 12월 29일 심사에서 반려됐다. 메일과 제출 API에는 이유가 없고 Partner Center의 심사 의견에서만 볼 수 있다. 아래 두 가지는 실행 기록과 MSI를 직접 살펴 찾은 것이고, 반려 이유라고 확인된 것은 아니다.
-- **찾은 것 1**: pages.yml이 최근 3개 릴리스의 MSI만 올려서, 심사 중이던 1.29.0의 MSI가 낸 지 20시간 만에(1.32.0이 나온 12월 25일 06:59 UTC) 사이트에서 사라졌다. 심사는 그 주소에서 MSI를 받는다([심사 과정](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msi/app-certification-process)). 공개돼 있던 1.25.4의 MSI도 12월 23일부터 없었다.
-- **찾은 것 2**: MSI 안의 exe·dll 가운데 함께 넣는 공개 라이브러리는 서명이 없었다(1.29.0은 427개 중 15개, 1.35.1은 430개 중 17개). [Store 정책](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies) 10.2.9는 모든 실행 파일의 서명을 요구한다. 다만 1.25.4도 15개가 서명 없이 통과했다.
+- **있었던 일**: 12월 24일에 낸 1.29.0이 12월 29일 심사에서 반려됐다. 메일과 제출 API에는 이유가 없고 Partner Center의 심사 보고서에서만 볼 수 있다. 보고서의 지적은 하나다: 10.3.4 App Is Testable, "The installer URL shows 404"(Store에서 설치 실패).
+- **반려된 까닭**: pages.yml이 최근 3개 릴리스의 MSI만 올려서, 심사 중이던 1.29.0의 MSI가 낸 지 20시간 만에(1.32.0이 나온 12월 25일 06:59 UTC) 사이트에서 사라졌다. 심사는 그 주소에서 MSI를 받는다([심사 과정](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msi/app-certification-process)). 공개돼 있던 1.25.4의 MSI도 12월 23일부터 없었다.
+- **함께 찾은 것**(보고서에는 없음): MSI 안의 exe·dll 가운데 함께 넣는 공개 라이브러리는 서명이 없었다(1.29.0은 427개 중 15개, 1.35.1은 430개 중 17개). [Store 정책](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies) 10.2.9는 모든 실행 파일의 서명을 요구한다. 다만 1.25.4도 15개가 서명 없이 통과했다.
 - **결정**: 사이트에는 최근 3개 릴리스와 Store에 최근에 낸 4개 버전을 올린다(`build/store/site-msi-tags.sh`). 하나에 약 80MB라 많아야 600MB쯤으로 GitHub Pages 한도(1GB) 안이다. 서명은 payload의 exe·dll 가운데 서명이 없는 것 모두에 한다(다음 릴리스부터).
 - **다른 안**: 최근 10개를 올리기 — 한도에 가깝고, 릴리스가 잦으면 또 사라진다. 낸 버전을 저장소 변수에 적기 — 기본 토큰으로는 변수를 쓸 수 없어 권한이 더 든다.
 
