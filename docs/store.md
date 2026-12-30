@@ -126,6 +126,6 @@
 ## Store MSI 판 (Foldy Desktop, 2026-12-02)
 
 Store의 "MSI 또는 EXE 앱" 제품 **Foldy Desktop**은 서명된 모든 사용자용 MSI를 쓴다(Certum 서명, docs/certum-signing.md).
-Store는 다른 곳으로 넘기지 않는 버전 고정 주소를 요구해서, pages.yml이 최근 3개 릴리스의 MSI를 사이트에 함께 올린다:
+Store는 다른 곳으로 넘기지 않는 버전 고정 주소를 요구해서, pages.yml이 서명된 MSI를 사이트에 함께 올린다. 올리는 버전은 최근 3개 릴리스와 Store에 최근에 낸 4개 버전(공개 중·심사 중)이다(`build/store/site-msi-tags.sh`). Store가 이 주소에서 MSI를 받으므로, 공개 중이거나 심사 중인 버전은 새 릴리스가 여러 번 나와도 내리지 않는다:
 `https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi`. 설치 매개 변수 `/quiet /norestart`.
 새 버전이 나오면 store.yml이 패키지 URL을 새 주소로 바꿔 제출한다(2026-12-05부터 자동, 위 맨 앞 글). 설치된 Foldy의 업데이트 자체는 앱이 update.json으로 한다.

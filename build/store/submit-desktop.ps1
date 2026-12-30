@@ -1,7 +1,7 @@
 <#
   Microsoft Store의 "Foldy Desktop"(MSI 또는 EXE 앱, Store ID XP8M2DSPH17Z14)에 새 버전을 낸다 (.github/workflows/store.yml이 부른다).
   이 제품은 패키지를 올리지 않고, 사이트에 올려 둔 서명된 MSI 주소를 Store에 알려 준다 (docs/store.md "Foldy Desktop").
-    https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi  (pages.yml이 최근 3개 릴리스를 올린다)
+    https://chadolkr.github.io/Foldy/download/v<버전>/Foldy-<버전>-x64.msi  (pages.yml이 최근 릴리스와 Store에 낸 버전을 올린다: site-msi-tags.sh)
   Microsoft Store submission API for MSI or EXE app: https://learn.microsoft.com/windows/apps/publish/store-submission-api
 
   -Mode status  : 아무것도 바꾸지 않고 Store에 올린 MSI 주소(버전)와 진행 중인 제출만 찍는다.

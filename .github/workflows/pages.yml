@@ -10,12 +10,14 @@ on:
       - 'docs/images/**'
       - 'assets/icons/**'
       - '.github/workflows/pages.yml'
+      - 'build/store/site-msi-tags.sh'
   release:
     types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read   # Store에 낸 버전을 지난 Store 실행에서 찾는다 (build/store/site-msi-tags.sh)
   pages: write
   id-token: write
 
@@ -45,14 +47,16 @@ jobs:
           PUBLIC_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           PUBLIC_BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
       # Store "MSI 또는 EXE 앱" 제품(Foldy Desktop)은 다른 곳으로 넘기지 않는 고정 주소에서 MSI를 받는다.
-      # GitHub 릴리스 다운로드는 넘기는 주소라 쓸 수 없어서, 최근 3개 릴리스의 서명된 MSI를 사이트에 함께 올린다.
+      # GitHub 릴리스 다운로드는 넘기는 주소라 쓸 수 없어서, 서명된 MSI를 사이트에 함께 올린다.
+      # 최근 3개 릴리스와, Store에 공개됐거나 심사 중인 버전을 올린다. 심사 중인 버전의 MSI가 사라지면 Store가 받지 못한다.
       # 주소: https://chadolkr.github.io/Foldy/download/v1.2.3/Foldy-1.2.3-x64.msi (docs/store.md)
       - name: Signed MSI for Microsoft Store
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          for tag in $(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=3" --jq '.[] | select(.draft | not) | .tag_name'); do
+          tags="$(bash ../build/store/site-msi-tags.sh)"
+          for tag in $tags; do
             ver="${tag#v}"
             name="Foldy-${ver}-x64.msi"
             dir="dist/download/${tag}"
