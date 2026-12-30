@@ -6,7 +6,7 @@ Foldy의 exe·dll·MSI는 **Certum 오픈소스 코드 서명 인증서**(Simply
 ## CI (release.yml)
 
 1. `Certum SimplySign login` — `dismine/windows-app-signing-setup-action`(SHA 고정)이 SimplySign Desktop을 설치하고 자동 로그인
-2. `Certum sign payload` — `dist/Foldy-Setup/payload`의 `foldy*.exe/dll`만 서명(이미 서명된 .NET 파일은 건너뜀), setup zip 다시 만들기
+2. `Certum sign payload` — `dist/Foldy-Setup/payload`의 exe·dll 가운데 서명이 없는 것을 모두 서명(함께 넣는 공개 라이브러리 포함, 이미 서명된 .NET 파일은 건너뜀), setup zip 다시 만들기
 3. MSI·MSIX를 서명된 payload로 만든다
 4. `Certum sign MSI` — 두 MSI(모든 사용자·나만 설치) 서명, 그 뒤 update.json 해시 계산
 
