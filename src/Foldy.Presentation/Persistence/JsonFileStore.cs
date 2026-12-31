@@ -66,4 +66,10 @@ public static class JsonFileStore
             File.Move(tmp, path);
         }
     }
+
+    /// <summary>
+    /// 이 형식을 읽고 쓰는 준비(형식을 알아보고 번역하는 일)를 미리 해 둔다. 파일은 건드리지 않는다. 처음 한 번이 0.1초 가까이 걸려,
+    /// 켜는 동안 뒤에서 부른다 (Foldy.App StartupWarm).
+    /// </summary>
+    public static void Warm<T>(T sample) => JsonSerializer.Deserialize<T>(JsonSerializer.SerializeToUtf8Bytes(sample, Options), Options);
 }

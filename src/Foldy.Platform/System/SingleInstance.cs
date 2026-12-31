@@ -40,11 +40,30 @@ public sealed partial class SingleInstance : IDisposable
     /// </summary>
     public static SingleInstance Acquire(string key = "Foldy")
     {
-        var session = System.Diagnostics.Process.GetCurrentProcess().SessionId;
-        var name = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key}.{session}.{UserHash(Environment.UserName):x8}");
-        var marker = new EventWaitHandle(false, EventResetMode.ManualReset, @"Local\" + name + ".instance", out var createdNew);
+        var name = NameOf(key);
+        var marker = new EventWaitHandle(false, EventResetMode.ManualReset, MarkerOf(name), out var createdNew);
         return new SingleInstance(marker, createdNew, name + ".activate");
     }
+
+    /// <summary>이미 떠 있는 Foldy가 있는가. 자리를 잡지 않고 보기만 한다 (켜는 준비를 할지 정할 때).</summary>
+    public static bool IsRunning(string key = "Foldy")
+    {
+        if (!EventWaitHandle.TryOpenExisting(MarkerOf(NameOf(key)), out var existing))
+        {
+            return false;
+        }
+
+        existing.Dispose();
+        return true;
+    }
+
+    private static string NameOf(string key)
+    {
+        var session = System.Diagnostics.Process.GetCurrentProcess().SessionId;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{key}.{session}.{UserHash(Environment.UserName):x8}");
+    }
+
+    private static string MarkerOf(string name) => @"Local\" + name + ".instance";
 
     /// <summary>
     /// 사용자 이름의 짧은 고정 해시 (FNV-1a 32비트, 대문자 UTF-8). 단축키 도우미(engine/foldy-hotkey, user_hash)와 같은 값이어야 한다.

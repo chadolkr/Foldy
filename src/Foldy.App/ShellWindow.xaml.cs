@@ -60,7 +60,9 @@ public partial class ShellWindow : Window, IPaneHost
 
     public ShellWindow()
     {
+        Diagnostics.StartupTrace.Mark("shell.begin");
         InitializeComponent();
+        Diagnostics.StartupTrace.Mark("shell.xaml");
         _hadSettings = File.Exists(_settingsPath); // 설정이 이미 있으면 처음 설치가 아니라 업데이트 (묻지 않고 알리기만)
         _settings = AppSettings.Migrate(JsonFileStore.Load(_settingsPath, () => new AppSettings()));
         Foldy.UI.Markdown.MarkdownView.WriteInFoldy = path =>
@@ -127,6 +129,7 @@ public partial class ShellWindow : Window, IPaneHost
             FreeUpSpace = root => OpenAnalysis(root), // 공간이 모자라 멈춘 작업의 [공간 늘리기]
         };
 
+        Diagnostics.StartupTrace.Mark("shell.services");
         // Store(MSIX) 판은 Microsoft Store가 업데이트한다: 자체 업데이트(AppUpdater·서비스)는 쓰지 않는다 (docs/store.md)
         _updater = Foldy.Platform.SystemInfo.AppPackage.IsPackaged ? new StoreUpdateSource()
             : TestUpdateSource.FromEnvironment() is { } fake ? fake // 시험: 가짜 새 버전으로 "새 버전이 있어요" 창 확인 (UpdatePromptTests)
@@ -165,11 +168,13 @@ public partial class ShellWindow : Window, IPaneHost
             App.ApplyScale(w);
         };
 
+        Diagnostics.StartupTrace.Mark("shell.quick");
         var session = JsonFileStore.Load(_sessionPath, () => new SessionState());
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         RestorePlacement(session);
         LeftPane.Attach(this, Shell.Left);
         RightPane.Attach(this, Shell.Right);
+        Diagnostics.StartupTrace.Mark("shell.attach");
         Shell.ShowHint = text => Foldy.UI.Controls.CursorHint.ShowWhereLooking(text, this); // 안 되는 이유는 마우스 포인터 바로 아래에 (디자인 원칙 11)
         InitSinglePane();
         // 두 패널 모두 왼쪽에 폴더 트리, 오른쪽에 파일 목록 (Ctrl+B로 숨기기, 가운데 선을 끌어 너비 조절)
@@ -180,6 +185,7 @@ public partial class ShellWindow : Window, IPaneHost
         SetNew(New); // 처음 보인 날을 적어 둔다
         Loaded += (_, _) => TwinkleNew();
         Shell.Restore(session, home);
+        Diagnostics.StartupTrace.Mark("shell.restore");
         LeftPane.SelectionInfoChanged += (_, _) => UpdateSelectionText();
         RightPane.SelectionInfoChanged += (_, _) => UpdateSelectionText();
 
@@ -192,6 +198,7 @@ public partial class ShellWindow : Window, IPaneHost
 
         BuildCommands();
         UpdateRecycleBinInfo();
+        Diagnostics.StartupTrace.Mark("shell.commands");
         new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => UpdateRecycleBinInfo(), Dispatcher).Start();
         Shell.Jobs.CollectionChanged += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, UpdateRecycleBinInfo);
         Diagnostics.DiagnosticMode.Apply(_settings.DiagnosticUntil);

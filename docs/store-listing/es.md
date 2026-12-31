@@ -93,6 +93,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.35.2
+• Foldy se abre más rápido.
+
 1.35.1
 • La ventana de descripción muestra en grande arriba la ubicación completa, como C:\app.
 

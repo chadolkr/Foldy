@@ -191,8 +191,10 @@ public sealed class SingleInstanceTests
     public async Task Only_the_first_owns_and_args_reach_it()
     {
         var key = Key();
+        SingleInstance.IsRunning(key).Should().BeFalse();
         using var first = SingleInstance.Acquire(key);
         first.IsFirst.Should().BeTrue();
+        SingleInstance.IsRunning(key).Should().BeTrue();
         using var got = new ManualResetEventSlim();
         string[]? received = null;
         first.StartServer(a =>

@@ -30,6 +30,15 @@ public partial class App : Application
             ? over
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Foldy");
 
+    /// <summary>단일 인스턴스를 세는 이름. 데이터 폴더를 따로 쓰는 실행(UI 자동 테스트 등)은 평소 쓰는 Foldy와 섞이지 않게 따로 하나로 센다.</summary>
+    private static string InstanceKey =>
+        Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is { Length: > 0 } dd
+            ? "Foldy-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dd.ToUpperInvariant())))[..12]
+            : "Foldy";
+
+    /// <summary>창을 만들기 전, 가장 먼저: 켜는 동안 할 일의 일부를 뒤에서 미리 시작한다.</summary>
+    static App() => Diagnostics.StartupWarm.Begin(DataDir, InstanceKey);
+
     public static AppOptions Options { get; private set; } = new();
 
     /// <summary>
@@ -42,6 +51,7 @@ public partial class App : Application
     private static void ApplyLanguage()
     {
         string? setting = null;
+        Task.WaitAny(Diagnostics.StartupWarm.Settings); // 실패해도 예외 없이: 아래에서 다시 읽는다
         try
         {
             var path = Path.Combine(DataDir, "settings.json");
@@ -73,6 +83,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        Diagnostics.StartupTrace.Mark("onStartup");
         if (e.Args.Contains("--mcp", StringComparer.OrdinalIgnoreCase))
         {
             // AI 앱이 띄운 MCP 서버: 창·로그인 확인·관리자 해제 없이 stdin/stdout으로만 (docs/mcp.md)
@@ -102,6 +113,7 @@ public partial class App : Application
         var args = Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is { Length: > 0 } ? e.Args : Diagnostics.Deelevate.RestoreArgs(e.Args);
         Options = AppOptions.Parse(args);
         ApplyLanguage();
+        Diagnostics.StartupTrace.Mark("language");
         if (Options.DocShots is not null || Options.IsCapture)
         {
             Foldy.UI.Views.PaneView.FollowCurrentFolderInTree = false; // 문서 그림에 이 PC의 실제 폴더 이름이 찍히지 않게
@@ -142,17 +154,14 @@ public partial class App : Application
             .WriteTo.Sink(new Diagnostics.ErrorReportSink())
             .CreateLogger();
         Log.Information("Foldy {Version} 시작, 인자: {Args}", typeof(App).Assembly.GetName().Version, args);
+        Diagnostics.StartupTrace.Mark("log");
 
         // 단일 인스턴스: 이미 Foldy가 떠 있으면 그 창을 앞으로 가져오고(경로 인자는 새 탭), 이 프로세스는 끝낸다.
         // 벤치·스크린샷 같은 시험 실행은 따로 뜬다. 앞의 Foldy가 3초 안에 답하지 않으면 그냥 새로 띄운다.
         var normalRun = !(Options.IsBench || Options.Synthetic || Options.ListWpf || Options.IsCapture);
         if (normalRun)
         {
-            // 데이터 폴더를 따로 쓰는 실행(UI 자동 테스트 등)은 평소 쓰는 Foldy와 섞이지 않게 따로 하나로 센다
-            var key = Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is { Length: > 0 } dd
-                ? "Foldy-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dd.ToUpperInvariant())))[..12]
-                : "Foldy";
-            _instance = Foldy.Platform.SystemInfo.SingleInstance.Acquire(key);
+            _instance = Foldy.Platform.SystemInfo.SingleInstance.Acquire(InstanceKey);
             if (!_instance.IsFirst)
             {
                 if (_instance.TrySendToFirst(ForwardArgs(args), TimeSpan.FromSeconds(3)))
@@ -168,6 +177,7 @@ public partial class App : Application
             }
         }
 
+        Diagnostics.StartupTrace.Mark("single");
         // 전역 예외: 로그를 남기고 앱은 살린다 (탭 단위 복구는 M1).
         // 크래시 리포트는 디스크에만 남기고, 다음 실행 때 동의를 받아 보낸다 (docs/bug-reporting.md).
         CrashReporting.Initialize(DataDir, typeof(App).Assembly);
@@ -206,10 +216,12 @@ public partial class App : Application
             }
         }
 
+        Diagnostics.StartupTrace.Mark("hooks");
         _stallDetector = new UiStallDetector(Dispatcher, TimeSpan.FromMilliseconds(200));
         var settings = Foldy.Presentation.Persistence.AppSettings.Migrate(Foldy.Presentation.Persistence.JsonFileStore.Load(Path.Combine(DataDir, "settings.json"), () => new Foldy.Presentation.Persistence.AppSettings()));
         var theme = Options.ThemeGiven ? Options.Theme : Enum.TryParse<Foldy.UI.Theming.FoldyTheme>(settings.Theme, ignoreCase: true, out var t) ? t : Foldy.UI.Theming.FoldyTheme.System;
         Foldy.UI.Theming.ThemeManager.Initialize(this, theme);
+        Diagnostics.StartupTrace.Mark("theme");
         if (!Options.IsBench && Options.Screenshot is null)
         {
             Diagnostics.IconRefresh.OnceForVersion(DataDir, typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0");
@@ -225,6 +237,7 @@ public partial class App : Application
         else
         {
             var main = new ShellWindow();
+            Diagnostics.StartupTrace.Mark("shell");
             if (Options.Gather && !Options.BenchShell)
             {
                 // 단축키 도우미가 주기마다 띄웠다: 창 없이 느린 드라이브 목록만 다시 모으고 끝난다
@@ -237,7 +250,9 @@ public partial class App : Application
             }
             else
             {
+                Diagnostics.StartupTrace.Watch(main);
                 main.Show();
+                Diagnostics.StartupTrace.Mark("shown");
             }
 
             if (Options.BenchShell)
