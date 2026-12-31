@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
@@ -26,25 +27,29 @@ jobs:
       - name: publish
         shell: pwsh
         run: |
-          dotnet publish src/Foldy.App/Foldy.App.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o out/a
-          if ($LASTEXITCODE) { exit 1 }
-      - name: released version
-        shell: pwsh
-        continue-on-error: true
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          gh release download v1.35.1 -R chadolkr/Foldy -p '*setup.zip' -D rel
-          Expand-Archive (Get-ChildItem rel/*.zip | Select-Object -First 1) rel/x
-          $exe = (Get-ChildItem rel/x -Recurse -Filter Foldy.exe | Select-Object -First 1).FullName
-          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\rd"
-          1..8 | ForEach-Object { Start-Process $exe '--bench-shell','--out',"$env:RUNNER_TEMP\r$_.json" -Wait; $r = Get-Content "$env:RUNNER_TEMP\r$_.json" -Raw | ConvertFrom-Json; "{0} first paint {1} interactive {2}" -f $_, $r.startup.firstPaintMs, $r.startup.interactiveMs }
+          git worktree add ../base f8839be138ce6279ac9246bf4ef20a139b5ebf39
+          New-Item -ItemType Directory ../base/engine/target/release -Force | Out-Null
+          Copy-Item engine/target/release/*.exe, engine/target/release/*.dll ../base/engine/target/release
+          $o = '-c','Release','-r','win-x64','--self-contained','true','-p:PublishReadyToRun=true'
+          $here = (Get-Location).Path
+          $jobs = @(
+            Start-ThreadJob { Set-Location $using:here/../base; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -o $using:here/out/base; "exit $LASTEXITCODE" }
+            Start-ThreadJob { Set-Location $using:here; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -o $using:here/out/new; "exit $LASTEXITCODE"; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -p:PublishReadyToRunComposite=true -o $using:here/out/comp; "exit $LASTEXITCODE" }
+          )
+          $jobs | Receive-Job -Wait | Select-String 'exit|error|warn' 
+          foreach ($d in 'base','new','comp') { $z = "$env:RUNNER_TEMP/$d.zip"; Compress-Archive out/$d/* $z; "$d {0:N1} MB zip {1:N1} MB" -f ((Get-ChildItem out/$d -Recurse | Measure-Object Length -Sum).Sum/1MB), ((Get-Item $z).Length/1MB) }
+          Get-ChildItem out/comp | Sort-Object Length -Desc | Select-Object -First 12 Name, Length | Out-String
       - name: measure
         shell: pwsh
-        run: ./build/startup-check.ps1 -Exe out/a/Foldy.exe -Runs 8 -EnvSets '', 'DOTNET_TieredPGO=0', 'DOTNET_TieredCompilation=0'
-      - name: jit list
+        run: ./build/startup-check.ps1 -Exe out/base/Foldy.exe, out/new/Foldy.exe, out/comp/Foldy.exe -Runs 8
+      - name: trace
         shell: pwsh
         run: |
-          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\jd"; $env:FOLDY_JIT_LIST = '1'; $env:FOLDY_STARTUP_TRACE = "$env:RUNNER_TEMP\t.json"
-          1..2 | ForEach-Object { Start-Process out/a/Foldy.exe -Wait }
-          $l = Get-Content "$env:RUNNER_TEMP\t.json.jit.txt"; $l.Count
-          $l | Select-Object -First 1500 | ForEach-Object { $_.Substring(0, [math]::Min(230, $_.Length)) }
+          dotnet tool install -g dotnet-trace | Out-Null
+          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\jd"; $env:FOLDY_STARTUP_TRACE = "$env:RUNNER_TEMP\t.json"
+          Start-Process out/new/Foldy.exe -Wait
+          dotnet-trace collect --profile dotnet-sampled-thread-time --format Speedscope -o "$env:RUNNER_TEMP\t.nettrace" -- (Resolve-Path out/new/Foldy.exe).Path | Out-Null
+          Get-ChildItem $env:RUNNER_TEMP -Filter t.*
+          Get-Content "$env:RUNNER_TEMP\t.json"
+          $env:PYTHONIOENCODING = 'utf-8'
+          python tools/tmp/flame.py "$env:RUNNER_TEMP\t.speedscope.json" 9

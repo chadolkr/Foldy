@@ -111,6 +111,26 @@ public static class Loc
             return new Dictionary<string, string>(StringComparer.Ordinal);
         }
 
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(s) ?? new Dictionary<string, string>(StringComparer.Ordinal);
+        var bytes = new byte[s.Length];
+        s.ReadExactly(bytes);
+        return Parse(bytes);
+    }
+
+    /// <summary>
+    /// 키 → 글 한 겹짜리 JSON을 읽는다. 켤 때마다 맨 처음 하는 일이라 JsonSerializer(반사로 형식을 알아보느라 늦게 데워진다) 대신 바로 읽는다.
+    /// </summary>
+    internal static Dictionary<string, string> Parse(ReadOnlySpan<byte> json)
+    {
+        var table = new Dictionary<string, string>(4096, StringComparer.Ordinal);
+        var r = new Utf8JsonReader(json);
+        r.Read(); // {
+        while (r.Read() && r.TokenType == JsonTokenType.PropertyName)
+        {
+            var key = r.GetString()!;
+            r.Read();
+            table[key] = r.GetString() ?? "";
+        }
+
+        return table;
     }
 }
