@@ -93,6 +93,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.35.2
+• Foldy opens faster.
+
 1.35.1
 • The description window now shows the full folder location, such as C:\app, large at the top.
 
