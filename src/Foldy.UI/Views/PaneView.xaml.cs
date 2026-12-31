@@ -42,7 +42,7 @@ public partial class PaneView : UserControl
     public PaneView()
     {
         InitializeComponent();
-        ApplySystemTerminalIcons();
+        _ = ApplySystemTerminalIconsAsync();
         Loaded += (_, _) => UpdateTreeButton();
         SizeChanged += (_, _) => FitToolbar();
         _folderColumns.AddRange([
@@ -683,22 +683,20 @@ public partial class PaneView : UserControl
     }
 
     /// <summary>터미널 버튼을 Windows 원래 아이콘으로 (cmd·PowerShell 실행 파일 아이콘, 관리자는 UAC 방패를 겹침). 못 얻으면 글꼴 아이콘 유지.</summary>
-    private void ApplySystemTerminalIcons()
+    private async Task ApplySystemTerminalIconsAsync()
     {
-        var ps = Foldy.Platform.Shell.Terminals.Pwsh() is { } p && !p.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase)
-            ? p
-            : Foldy.Platform.Shell.Terminals.WindowsPowerShell();
-        if (Foldy.UI.Shell.SystemToolIcons.Content(Foldy.Platform.Shell.Terminals.Cmd(), admin: false) is { } cmd)
+        var icons = await Foldy.UI.Shell.SystemToolIcons.Terminals.Value; // 아이콘 읽기는 뒤에서: 창이 그만큼 늦게 뜨지 않게
+        if (Foldy.UI.Shell.SystemToolIcons.Content(icons.Cmd) is { } cmd)
         {
             CmdBtn.Content = cmd;
         }
 
-        if (Foldy.UI.Shell.SystemToolIcons.Content(ps, admin: false) is { } psIcon)
+        if (Foldy.UI.Shell.SystemToolIcons.Content(icons.PowerShell) is { } ps)
         {
-            PsBtn.Content = psIcon;
+            PsBtn.Content = ps;
         }
 
-        if (Foldy.UI.Shell.SystemToolIcons.Content(ps, admin: true) is { } admin)
+        if (Foldy.UI.Shell.SystemToolIcons.Content(icons.PowerShell, icons.Shield) is { } admin)
         {
             AdminBtn.Content = admin;
         }

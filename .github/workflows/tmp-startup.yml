@@ -41,15 +41,18 @@ jobs:
           Get-ChildItem out/comp | Sort-Object Length -Desc | Select-Object -First 12 Name, Length | Out-String
       - name: measure
         shell: pwsh
-        run: ./build/startup-check.ps1 -Exe out/base/Foldy.exe, out/new/Foldy.exe, out/comp/Foldy.exe -Runs 8
-      - name: trace
+        run: |
+          ./build/startup-check.ps1 -Exe out/base/Foldy.exe, out/new/Foldy.exe, out/comp/Foldy.exe -Runs 6 -EnvSets '', 'FOLDY_NO_MCJ=1'
+      - name: handoff keeps profile
         shell: pwsh
         run: |
-          dotnet tool install -g dotnet-trace | Out-Null
-          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\jd"; $env:FOLDY_STARTUP_TRACE = "$env:RUNNER_TEMP\t.json"
-          Start-Process out/new/Foldy.exe -Wait
-          dotnet-trace collect --profile dotnet-sampled-thread-time --format Speedscope -o "$env:RUNNER_TEMP\t.nettrace" -- (Resolve-Path out/new/Foldy.exe).Path | Out-Null
-          Get-ChildItem $env:RUNNER_TEMP -Filter t.*
-          Get-Content "$env:RUNNER_TEMP\t.json"
-          $env:PYTHONIOENCODING = 'utf-8'
-          python tools/tmp/flame.py "$env:RUNNER_TEMP\t.speedscope.json" 9
+          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\hd"
+          $p = "$env:FOLDY_DATA_DIR\startup\startup.profile"
+          function S($t) { "$t {0}" -f $(if (Test-Path $p) { $f = Get-Item $p; "$($f.Length) $($f.LastWriteTime.ToString('HH:mm:ss.fff'))" } else { 'none' }) }
+          $a = Start-Process out/new/Foldy.exe -PassThru; Start-Sleep 8; S 'running 8s'
+          Start-Process out/new/Foldy.exe -Wait; S 'after handoff'
+          Start-Sleep 20; S 'running 30s'
+          Start-Process out/new/Foldy.exe -Wait; S 'after handoff 2'
+          $a.CloseMainWindow(); Start-Sleep 5; $a.HasExited; S 'after close'
+          Stop-Process -Id $a.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 1; S 'after kill'
+          Get-Content "$env:FOLDY_DATA_DIR\logs\*.log"

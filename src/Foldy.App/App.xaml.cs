@@ -30,6 +30,9 @@ public partial class App : Application
             ? over
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Foldy");
 
+    /// <summary>창을 만들기 전, 가장 먼저: 켜는 동안 할 일의 일부를 뒤에서 미리 시작한다.</summary>
+    static App() => Diagnostics.StartupWarm.Begin(DataDir);
+
     public static AppOptions Options { get; private set; } = new();
 
     /// <summary>
@@ -42,6 +45,7 @@ public partial class App : Application
     private static void ApplyLanguage()
     {
         string? setting = null;
+        Diagnostics.StartupWarm.Settings.Wait();
         try
         {
             var path = Path.Combine(DataDir, "settings.json");
