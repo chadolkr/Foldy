@@ -1,0 +1,50 @@
+name: tmp-startup
+on:
+  push:
+    branches: [claude/project-thread-djtkyr]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            engine/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock') }}
+      - name: engine
+        shell: pwsh
+        run: cd engine; cargo build --release --locked
+      - name: publish
+        shell: pwsh
+        run: |
+          dotnet publish src/Foldy.App/Foldy.App.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -o out/a
+          if ($LASTEXITCODE) { exit 1 }
+      - name: released version
+        shell: pwsh
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download v1.35.1 -R chadolkr/Foldy -p '*setup.zip' -D rel
+          Expand-Archive (Get-ChildItem rel/*.zip | Select-Object -First 1) rel/x
+          $exe = (Get-ChildItem rel/x -Recurse -Filter Foldy.exe | Select-Object -First 1).FullName
+          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\rd"
+          1..8 | ForEach-Object { Start-Process $exe '--bench-shell','--out',"$env:RUNNER_TEMP\r$_.json" -Wait; $r = Get-Content "$env:RUNNER_TEMP\r$_.json" -Raw | ConvertFrom-Json; "{0} first paint {1} interactive {2}" -f $_, $r.startup.firstPaintMs, $r.startup.interactiveMs }
+      - name: measure
+        shell: pwsh
+        run: ./build/startup-check.ps1 -Exe out/a/Foldy.exe -Runs 8 -EnvSets '', 'DOTNET_TieredPGO=0', 'DOTNET_TieredCompilation=0'
+      - name: jit list
+        shell: pwsh
+        run: |
+          $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\jd"; $env:FOLDY_JIT_LIST = '1'; $env:FOLDY_STARTUP_TRACE = "$env:RUNNER_TEMP\t.json"
+          1..2 | ForEach-Object { Start-Process out/a/Foldy.exe -Wait }
+          $l = Get-Content "$env:RUNNER_TEMP\t.json.jit.txt"; $l.Count
+          $l | Select-Object -First 1500 | ForEach-Object { $_.Substring(0, [math]::Min(230, $_.Length)) }
