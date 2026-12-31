@@ -9,6 +9,18 @@ namespace Foldy.Core.Tests;
 public sealed partial class LocalizationTests
 {
     [Fact]
+    public void Fast_reader_gives_the_same_table_as_the_json_library()
+    {
+        foreach (var lang in Loc.Languages)
+        {
+            using var s = typeof(Loc).Assembly.GetManifestResourceStream("Foldy.I18n." + lang.Code + ".json")!;
+            var expected = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(s)!;
+            Loc.Table(lang.Code).Should().HaveCount(expected.Count);
+            expected.Should().OnlyContain(kv => Loc.Table(lang.Code)[kv.Key] == kv.Value, lang.Code);
+        }
+    }
+
+    [Fact]
     public void Every_language_has_every_key_and_the_same_placeholders()
     {
         var en = Loc.Table("en");

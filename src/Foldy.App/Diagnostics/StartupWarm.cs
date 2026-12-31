@@ -18,7 +18,7 @@ internal static class StartupWarm
     /// <summary>설정을 읽을 준비. 화면 언어를 정할 때 기다린다 (따로 또 하지 않게).</summary>
     public static Task Settings { get; private set; } = Task.CompletedTask;
 
-    public static void Begin(string dataDir)
+    public static void Begin(string dataDir, string instanceKey)
     {
         // 창 없이 일하는 실행(--mcp, --file-op, --gather …)은 켜는 모습이 달라 기록을 섞지 않는다
         if (Environment.GetCommandLineArgs().Skip(1).Any(a => a.StartsWith("--", StringComparison.Ordinal)))
@@ -26,13 +26,19 @@ internal static class StartupWarm
             return;
         }
 
-        if (Environment.GetEnvironmentVariable("FOLDY_NO_MCJ") != "1")
         try
         {
+            // 이미 떠 있는 Foldy에 넘기고 바로 끝날 실행이 기록을 시작하면, 끝날 때 반쪽짜리 기록으로 덮어쓴다 (재 보니 177KB → 67KB)
+            if (Foldy.Platform.SystemInfo.SingleInstance.IsRunning(instanceKey))
+            {
+                return;
+            }
+
             var dir = Path.Combine(dataDir, "startup");
             Directory.CreateDirectory(dir);
             ProfileOptimization.SetProfileRoot(dir);
-            ProfileOptimization.StartProfile("startup.profile");
+            // 관리자로 시작되면 일반 권한으로 다시 띄우고 바로 끝난다(Deelevate): 그 기록도 섞이지 않게 따로
+            ProfileOptimization.StartProfile(Environment.IsPrivilegedProcess ? "startup-admin.profile" : "startup.profile");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

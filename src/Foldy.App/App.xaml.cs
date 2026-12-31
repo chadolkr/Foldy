@@ -30,8 +30,14 @@ public partial class App : Application
             ? over
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Foldy");
 
+    /// <summary>단일 인스턴스를 세는 이름. 데이터 폴더를 따로 쓰는 실행(UI 자동 테스트 등)은 평소 쓰는 Foldy와 섞이지 않게 따로 하나로 센다.</summary>
+    private static string InstanceKey =>
+        Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is { Length: > 0 } dd
+            ? "Foldy-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dd.ToUpperInvariant())))[..12]
+            : "Foldy";
+
     /// <summary>창을 만들기 전, 가장 먼저: 켜는 동안 할 일의 일부를 뒤에서 미리 시작한다.</summary>
-    static App() => Diagnostics.StartupWarm.Begin(DataDir);
+    static App() => Diagnostics.StartupWarm.Begin(DataDir, InstanceKey);
 
     public static AppOptions Options { get; private set; } = new();
 
@@ -45,7 +51,7 @@ public partial class App : Application
     private static void ApplyLanguage()
     {
         string? setting = null;
-        Diagnostics.StartupWarm.Settings.Wait();
+        Task.WaitAny(Diagnostics.StartupWarm.Settings); // 실패해도 예외 없이: 아래에서 다시 읽는다
         try
         {
             var path = Path.Combine(DataDir, "settings.json");
@@ -77,7 +83,6 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        Diagnostics.JitList.Start();
         Diagnostics.StartupTrace.Mark("onStartup");
         if (e.Args.Contains("--mcp", StringComparer.OrdinalIgnoreCase))
         {
@@ -156,11 +161,7 @@ public partial class App : Application
         var normalRun = !(Options.IsBench || Options.Synthetic || Options.ListWpf || Options.IsCapture);
         if (normalRun)
         {
-            // 데이터 폴더를 따로 쓰는 실행(UI 자동 테스트 등)은 평소 쓰는 Foldy와 섞이지 않게 따로 하나로 센다
-            var key = Environment.GetEnvironmentVariable("FOLDY_DATA_DIR") is { Length: > 0 } dd
-                ? "Foldy-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dd.ToUpperInvariant())))[..12]
-                : "Foldy";
-            _instance = Foldy.Platform.SystemInfo.SingleInstance.Acquire(key);
+            _instance = Foldy.Platform.SystemInfo.SingleInstance.Acquire(InstanceKey);
             if (!_instance.IsFirst)
             {
                 if (_instance.TrySendToFirst(ForwardArgs(args), TimeSpan.FromSeconds(3)))
@@ -237,7 +238,6 @@ public partial class App : Application
         {
             var main = new ShellWindow();
             Diagnostics.StartupTrace.Mark("shell");
-            Diagnostics.StartupTrace.Watch(main);
             if (Options.Gather && !Options.BenchShell)
             {
                 // 단축키 도우미가 주기마다 띄웠다: 창 없이 느린 드라이브 목록만 다시 모으고 끝난다
@@ -250,6 +250,7 @@ public partial class App : Application
             }
             else
             {
+                Diagnostics.StartupTrace.Watch(main);
                 main.Show();
                 Diagnostics.StartupTrace.Mark("shown");
             }

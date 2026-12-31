@@ -34,25 +34,19 @@ jobs:
           $here = (Get-Location).Path
           $jobs = @(
             Start-ThreadJob { Set-Location $using:here/../base; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -o $using:here/out/base; "exit $LASTEXITCODE" }
-            Start-ThreadJob { Set-Location $using:here; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -o $using:here/out/new; "exit $LASTEXITCODE"; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -p:PublishReadyToRunComposite=true -o $using:here/out/comp; "exit $LASTEXITCODE" }
+            Start-ThreadJob { Set-Location $using:here; dotnet publish src/Foldy.App/Foldy.App.csproj @using:o -o $using:here/out/new; "exit $LASTEXITCODE" }
           )
           $jobs | Receive-Job -Wait | Select-String 'exit|error|warn' 
-          foreach ($d in 'base','new','comp') { $z = "$env:RUNNER_TEMP/$d.zip"; Compress-Archive out/$d/* $z; "$d {0:N1} MB zip {1:N1} MB" -f ((Get-ChildItem out/$d -Recurse | Measure-Object Length -Sum).Sum/1MB), ((Get-Item $z).Length/1MB) }
-          Get-ChildItem out/comp | Sort-Object Length -Desc | Select-Object -First 12 Name, Length | Out-String
       - name: measure
         shell: pwsh
-        run: |
-          ./build/startup-check.ps1 -Exe out/base/Foldy.exe, out/new/Foldy.exe, out/comp/Foldy.exe -Runs 6 -EnvSets '', 'FOLDY_NO_MCJ=1'
+        run: ./build/startup-check.ps1 -Exe out/base/Foldy.exe, out/new/Foldy.exe -Runs 12
       - name: handoff keeps profile
         shell: pwsh
         run: |
           $env:FOLDY_DATA_DIR = "$env:RUNNER_TEMP\hd"
-          $p = "$env:FOLDY_DATA_DIR\startup\startup.profile"
-          function S($t) { "$t {0}" -f $(if (Test-Path $p) { $f = Get-Item $p; "$($f.Length) $($f.LastWriteTime.ToString('HH:mm:ss.fff'))" } else { 'none' }) }
-          $a = Start-Process out/new/Foldy.exe -PassThru; Start-Sleep 8; S 'running 8s'
+          $env:FOLDY_LANGUAGE = 'ko'
+          function S($t) { Get-ChildItem "$env:FOLDY_DATA_DIR\startup" | ForEach-Object { "$t $($_.Name) $($_.Length) $($_.LastWriteTime.ToString('HH:mm:ss.fff'))" } }
+          $a = Start-Process out/new/Foldy.exe -PassThru; Start-Sleep 20; S 'running 20s'
           Start-Process out/new/Foldy.exe -Wait; S 'after handoff'
-          Start-Sleep 20; S 'running 30s'
-          Start-Process out/new/Foldy.exe -Wait; S 'after handoff 2'
-          $a.CloseMainWindow(); Start-Sleep 5; $a.HasExited; S 'after close'
-          Stop-Process -Id $a.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 1; S 'after kill'
+          Stop-Process -Id $a.Id -Force
           Get-Content "$env:FOLDY_DATA_DIR\logs\*.log"

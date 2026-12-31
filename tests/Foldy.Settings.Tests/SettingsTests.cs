@@ -6,6 +6,28 @@ using Foldy.Presentation.Update;
 
 namespace Foldy.Settings.Tests;
 
+public class JsonFileStoreWarmTests
+{
+    [Fact]
+    public void Warming_does_not_change_what_is_read_later()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "foldy-warm-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            JsonFileStore.Warm(new AppSettings { Theme = "dark", Animations = false });
+            File.WriteAllText(path, """{ "density": "compact" }""");
+            var s = JsonFileStore.Load(path, () => new AppSettings { Density = "fallback" });
+            s.Density.Should().Be("compact");
+            s.Theme.Should().Be("system");
+            s.Animations.Should().BeTrue("파일에 없는 값은 기본값 그대로");
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+}
+
 public class KeyGestureTests
 {
     [Theory]

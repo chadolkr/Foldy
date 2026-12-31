@@ -58,7 +58,6 @@ internal static class StartupTrace
         if (Environment.GetEnvironmentVariable("FOLDY_STARTUP_TRACE") is { Length: > 0 } path)
         {
             File.WriteAllText(path, JsonSerializer.Serialize(Steps));
-            JitList.Write(path + ".jit.txt");
             Application.Current.Shutdown(0);
         }
     }
