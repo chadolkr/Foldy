@@ -39,14 +39,14 @@ try {
     }
 
     foreach ($c in $cases) {
-        $runs = $all[$c.Name]
-        if (-not $runs) { throw "결과가 없습니다: $($c.Name)" }
+        $seen = $all[$c.Name]
+        if (-not $seen) { throw "결과가 없습니다: $($c.Name)" }
         Write-Host ''
-        Write-Host "$($c.Name) ($($runs.Count)번)"
+        Write-Host "$($c.Name) ($($seen.Count)번)"
         $before = 0
-        $runs[0] | ForEach-Object {
+        $seen[0] | ForEach-Object {
             $step = $_.Name
-            $rows = $runs | ForEach-Object { $_ | Where-Object Name -eq $step | Select-Object -First 1 }
+            $rows = $seen | ForEach-Object { $_ | Where-Object Name -eq $step | Select-Object -First 1 }
             $ms = Median $rows.Ms
             [pscustomobject]@{ Step = $step; Ms = [math]::Round($ms); Took = [math]::Round($ms - $before); Jitted = (Median $rows.Jitted); JitMs = [math]::Round((Median $rows.JitMs)) }
             $before = $ms
