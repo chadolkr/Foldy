@@ -213,7 +213,7 @@ const es: Dictionary = {
         { id: "codeql", title: "El código se revisa automáticamente", text: "El analizador de seguridad de GitHub (CodeQL) busca puntos débiles en cada cambio y cada semana. Se bloquean las piezas (bibliotecas) con problemas conocidos.", link: "Ver los análisis" },
         { id: "scorecard", title: "Una puntuación de seguridad pública", text: "La Open Source Security Foundation (OpenSSF) puntúa lo bien que se gestiona el proyecto y lo muestra a todos.", link: "Ver la puntuación" },
         { id: "review", title: "Revisión de seguridad antes de publicar", text: "Antes de la versión 0.9 se revisaron aparte el código y la seguridad, y se corrigió todo lo encontrado. La revisión es pública.", link: "Leer la revisión" },
-        { id: "network", title: "Todas las conexiones a internet, a la vista", text: "Solo la búsqueda de actualizaciones (GitHub) y los informes de errores de quien los active. Nada más, salvo las conexiones SFTP o Git que tú mismo abras.", link: "Ver la lista" },
+        { id: "network", title: "Todas las conexiones a internet, a la vista", text: "Solo la búsqueda de actualizaciones (GitHub), los informes de errores de quien los active y las ideas que envíes tú mismo con Hazme esto. Nada más, salvo las conexiones SFTP o Git que tú mismo abras.", link: "Ver la lista" },
       ],
       more: "Cómo comprobar que tu descarga es auténtica",
     },

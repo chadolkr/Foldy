@@ -93,6 +93,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.35.3
+• Updated the built-in 7-Zip used for extracting archives to the latest version with security fixes.
+
 1.35.2
 • Foldy opens faster.
 
@@ -111,12 +114,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • Status, due date and tags show right in the folder list and at the top of the folder.
 • Folders with descriptions: see them by due date, search by client, person or #tag, and copy them as a table for Excel.
 • Ctrl+Space also finds folders by client or tag.
-
-1.33.0
-• Extract: right-click an archive → Extract. Opens zip, 7z, rar, alz and egg, even with a password or split, and never overwrites your files.
-• Make this for me: a new button at the bottom of the left menu. Tell us what's inconvenient or missing, no sign-up needed.
-• See what happened to your ideas in the same window. Foldy tells you once your idea is in the version you use.
-• PC never online? Scan a QR code with your phone to email the idea.
 
 ## Product features (one per line)
 

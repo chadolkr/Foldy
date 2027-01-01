@@ -9,7 +9,7 @@ namespace Foldy.Core.Tests;
 /// <summary>압축하기 (1.32.0): 만든 파일을 .NET과 7-Zip으로 다시 풀어 원래와 같은지 본다.</summary>
 public sealed class CompressTests : IDisposable
 {
-    private const string Hash7za = "35d4d69d7cd6cb44558f208c3b1334268013f9daf82d2dda848893a1c30c59c2";
+    private const string Hash7za = "b23235958aa072e60e5d380c0f5bd695541dd9f22b822f7b4d33d4b290ba19cd";
 
     private readonly string _root = Path.Combine(Path.GetTempPath(), "foldy-zip-" + Guid.NewGuid().ToString("N"));
 

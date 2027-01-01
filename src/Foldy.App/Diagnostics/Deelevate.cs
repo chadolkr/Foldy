@@ -27,7 +27,10 @@ internal static class Deelevate
             return args;
         }
 
-        if (Foldy.Core.Diagnostics.RelaunchArgs.Take(MarkerPath, DateTime.UtcNow) is { } handed)
+        // 시험·캡처 실행은 다시 띄우지 않으므로 여기 적힐 일이 없다. 임시 폴더의 파일은 누구나(이 사용자의 다른 프로그램) 적을 수 있어서,
+        // 관리자로 켠 Foldy가 그런 인자로 아무 곳에나 결과 파일을 쓰게 되지 않도록 받지 않는다 (2027-01-01 정기 점검)
+        if (Foldy.Core.Diagnostics.RelaunchArgs.Take(MarkerPath, DateTime.UtcNow) is { } handed
+            && AppOptions.Parse(handed) is { IsBench: false, IsCapture: false })
         {
             Log.Information("일반 권한으로 다시 뜸: 처음 받은 인자 {Args}로 이어서", (object)handed);
             return handed;

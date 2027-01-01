@@ -356,7 +356,8 @@ public static partial class Extractor
     {
         OperationCanceledException => new ExtractResult(ExtractEnd.Stopped, null),
         ArchiveException a => new ExtractResult(a.End, null, a.Message),
-        InvalidDataException => new ExtractResult(ExtractEnd.Broken, null, ex.Message),
+        // OverflowException: 적힌 크기를 더하면 셀 수 없이 큰, 일부러 망가뜨린 파일 (2027-01-01 정기 점검). FormatException: 크기가 숫자 범위를 벗어남
+        InvalidDataException or OverflowException or FormatException => new ExtractResult(ExtractEnd.Broken, null, ex.Message),
         AggregateException { InnerException: { } inner } => Explain(inner, folder),
         // ERROR_HANDLE_DISK_FULL(39), ERROR_DISK_FULL(112). 7-Zip은 글로만 알리므로 남은 공간도 본다
         IOException when (ex.HResult & 0xFFFF) is 39 or 112 || (folder is not null && DiskSpace.Probe(folder) is { Free: < DiskSpace.Slack }) => new ExtractResult(ExtractEnd.Full, null, ex.Message),

@@ -23,7 +23,7 @@ internal static class Unpacker
             if (p is ["F", var size, var name])
             {
                 files++;
-                bytes += long.Parse(size, CultureInfo.InvariantCulture);
+                bytes = checked(bytes + long.Parse(size, CultureInfo.InvariantCulture)); // 넘치면 망가진 파일로 본다 (Extractor.Explain)
                 if (CompressScan.IsMailBlocked(name))
                 {
                     runnable.Add(name[(name.LastIndexOfAny(['/', '\\']) + 1)..]);

@@ -213,7 +213,7 @@ const en: Dictionary = {
         { id: "codeql", title: "The code is checked automatically", text: "GitHub's security scanner (CodeQL) looks for weak spots on every change and every week. Parts (libraries) with known problems are blocked.", link: "See the scan records" },
         { id: "scorecard", title: "A public security score", text: "The Open Source Security Foundation (OpenSSF) scores how safely the project is run and shows the score to everyone.", link: "See the score" },
         { id: "review", title: "Security review before release", text: "The code and its security were reviewed separately before version 0.9, and every issue found was fixed. The review is public.", link: "Read the review" },
-        { id: "network", title: "Every internet connection is listed", text: "Only update checks (GitHub) and crash reports for people who turn them on. Nothing else, except SFTP or Git connections you start yourself.", link: "See the list" },
+        { id: "network", title: "Every internet connection is listed", text: "Only update checks (GitHub), crash reports for people who turn them on, and ideas you send yourself with Make this for me. Nothing else, except SFTP or Git connections you start yourself.", link: "See the list" },
       ],
       more: "How to check that your download is genuine",
     },
