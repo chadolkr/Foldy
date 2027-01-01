@@ -353,6 +353,15 @@ En la misma ventana, pulse **Añadir más** y elija su tipo de trabajo para ver 
 - **Copiar como tabla para Excel** y pegar: ya tiene una lista de traspaso o de avance.
 - En **Ctrl+Space**, al escribir un cliente o una etiqueta también sale la carpeta.
 
+**Crear un índice de carpetas para el traspaso**
+
+Abra la carpeta que va a traspasar y elija **Buscar**, a la izquierda → **Crear índice de carpetas…**. Las carpetas de dentro salen numeradas 1, 1.1, etc., con su descripción, responsable, estado, fecha límite y plazo de conservación.
+
+- Elija cuántos niveles incluir, de 1 a 3. Las carpetas sin descripción muestran "(sin descripción)".
+- **Copiar para un documento** y Ctrl+V en su informe de traspaso: aparece como tabla.
+- **Guardar como archivo…** y elija Word (DOCX), Excel (XLSX), texto (TXT), Markdown (MD) o Hangul (HWPX). No hace falta una suite ofimática.
+- Solo se incluyen los nombres de las carpetas y sus descripciones, no los archivos. Las carpetas ocultas no salen y solo se listan las primeras 1.000.
+
 **Conviene saber**
 
 - La descripción se guarda en un archivo oculto, `.folder_description.md`, dentro de la carpeta. Si copia o mueve la carpeta, va con ella. Si borra ese archivo, la descripción desaparece.

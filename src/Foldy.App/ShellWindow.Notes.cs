@@ -45,7 +45,6 @@ public partial class ShellWindow
         }
 
         Notes.Touch(folder);
-        SetNew(New with { Used = true });
         ShowStatus(Loc.T("note.saved"));
     }
 
@@ -63,7 +62,7 @@ public partial class ShellWindow
         w.ShowDialog();
         if (w.Choice == NewChoice.Try && here is not null)
         {
-            DescribeFolder(here);
+            OpenFolderOutline();
         }
         else if (w.Choice == NewChoice.All)
         {
@@ -85,15 +84,13 @@ public partial class ShellWindow
         ShowNew();
     }
 
-    /// <summary>New를 붙이거나 뗀다: 왼쪽 메뉴 맨 위, 위치 옆 단추, [정리하기] 메뉴.</summary>
+    /// <summary>New를 붙이거나 뗀다: 왼쪽 메뉴 맨 위, [찾기] 메뉴의 폴더 목차.</summary>
     private void ShowNew()
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
         var now = New;
         NewButton.Visibility = now.ShowAtTop(today) ? Visibility.Visible : Visibility.Collapsed;
-        var inPlace = now.ShowInPlace(today);
-        DescribeNew.Visibility = inPlace ? Visibility.Visible : Visibility.Collapsed;
-        LeftPane.NoteIsNew = RightPane.NoteIsNew = inPlace;
+        OutlineNew.Visibility = now.ShowInPlace(today) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -121,6 +118,21 @@ public partial class ShellWindow
     {
         var here = DescribableHere;
         var w = new FolderNotesWindow(Notes.Notes, CollectNotesAsync, p => OpenInPane(Shell.ActivePane, p, newTab: false), DescribeFolder, here: here) { Owner = this };
+        ThemeManager.Attach(w);
+        w.ShowDialog();
+    }
+
+    /// <summary>인수인계용 폴더 목차 (1.36.0): 지금 연 폴더부터 보여 준다.</summary>
+    private void OpenFolderOutline()
+    {
+        if (DescribableHere is not { } here)
+        {
+            Shell.Hint(Loc.T("outline.need"));
+            return;
+        }
+
+        SetNew(New with { Used = true });
+        var w = new FolderOutlineWindow(here, Notes.Read, RevealInFoldy) { Owner = this };
         ThemeManager.Attach(w);
         w.ShowDialog();
     }

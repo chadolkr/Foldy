@@ -707,6 +707,10 @@ public partial class ShellWindow
             var win = DocOpen(new FolderNotesWindow(known, _ => Task.FromResult(known), _ => { }, (_, _) => { }));
             await DocShotDialogAsync("folder-notes", win, 800);
             win.Close();
+            var outline = DocOpen(new FolderOutlineWindow(work, Notes.Read, _ => { })); // 인수인계용 폴더 목차 (1.36.0)
+            await Task.Delay(500);
+            await DocShotDialogAsync("folder-outline", outline, 800);
+            outline.Close();
 
             // 다음 장면(빠른 검색 등)은 앞 장면의 폴더와 탭에서 찾는다
             await DocGoAsync(left, wasLeft ?? DocShotsSandbox.Documents(r), null);

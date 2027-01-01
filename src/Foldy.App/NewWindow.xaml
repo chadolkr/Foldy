@@ -30,13 +30,13 @@
     <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
       <Button DockPanel.Dock="Right" Content="{loc:T common.close}" MinWidth="90" MinHeight="40" IsCancel="True" VerticalAlignment="Top" />
       <WrapPanel>
-        <Button x:Name="TryButton" Content="{loc:T note.win.start}" Style="{StaticResource Tpl.Primary}" MinHeight="40" Margin="0,0,8,4" Click="OnTry" AutomationProperties.AutomationId="NewTry" />
+        <Button x:Name="TryButton" Content="{loc:T new.try}" Style="{StaticResource Tpl.Primary}" MinHeight="40" Margin="0,0,8,4" Click="OnTry" AutomationProperties.AutomationId="NewTry" />
         <Button Content="{loc:T new.all}" MinHeight="40" Padding="14,2" Margin="0,0,8,4" Click="OnAll" AutomationProperties.AutomationId="NewAll" />
       </WrapPanel>
     </DockPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
       <StackPanel Margin="0,0,8,0">
-        <TextBlock Text="{loc:T tour.note.t}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:T new.title}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
         <TextBlock Text="{loc:T new.why}" Style="{StaticResource Line}" Margin="0,6,0,0" Foreground="{DynamicResource Brush.TextSecondary}" />
 
         <TextBlock Text="{loc:T new.how}" Style="{StaticResource Head}" />
@@ -57,16 +57,13 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <TextBlock Grid.Row="0" Text="{loc:T note.r.office}" FontWeight="SemiBold" Margin="0,0,16,8" />
           <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:T new.use.office}" Style="{StaticResource Line}" />
-          <TextBlock Grid.Row="1" Text="{loc:T note.r.designer}" FontWeight="SemiBold" Margin="0,0,16,8" />
-          <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:T new.use.designer}" Style="{StaticResource Line}" />
-          <TextBlock Grid.Row="2" Text="{loc:T note.r.public}" FontWeight="SemiBold" Margin="0,0,16,8" />
-          <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:T new.use.public}" Style="{StaticResource Line}" />
-          <TextBlock Grid.Row="3" Text="{loc:T note.r.consultant}" FontWeight="SemiBold" Margin="0,0,16,8" />
-          <TextBlock Grid.Row="3" Grid.Column="1" Text="{loc:T new.use.consultant}" Style="{StaticResource Line}" />
+          <TextBlock Grid.Row="1" Text="{loc:T note.r.public}" FontWeight="SemiBold" Margin="0,0,16,8" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:T new.use.public}" Style="{StaticResource Line}" />
+          <TextBlock Grid.Row="2" Text="{loc:T note.r.consultant}" FontWeight="SemiBold" Margin="0,0,16,8" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:T new.use.consultant}" Style="{StaticResource Line}" />
         </Grid>
       </StackPanel>
     </ScrollViewer>

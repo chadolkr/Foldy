@@ -43,11 +43,12 @@ const en: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "New in 1.35: write a line on your folder",
-    eyebrow: 'Foldy 1.35.0',
+    badge: "New in 1.36: a folder index for handover",
+    eyebrow: 'Foldy 1.36.0',
     title: 'What’s new lately',
     lead: 'Since 1.0 we have kept polishing Foldy through daily use. If you already use it, it updates to the latest version on its own.',
     items: [
+      { icon: 'check', title: 'A folder index for handover', text: 'Choose [Find] on the left, then [Make a folder index]. Folders are numbered, with their description, person and status in one table. Copy it into your handover notes, or save it as Word, Excel, text, Markdown or Hangul (HWPX). It works even on a PC without an office suite.' },
       { icon: 'check', title: 'Write a line on your folder', text: 'Press [Describe] next to the folder location. Foldy asks just three things: what it is, how far along it is, and when it is due. Fill in one and it shows in the folder list and at the top of the folder. [New], first in the left menu, shows how. [Add more] gives you boxes for office, design, public service and other work, and you can see all your folders by due date.' },
       { icon: 'check', title: 'Extract archives', text: 'Right-click an archive and choose where to put it. It opens zip, 7z, rar, alz and egg, including password-protected and split ones. Nothing is overwritten, and it tells you first if there are programs inside.' },
       { icon: 'check', title: 'Make this for me: send an idea, see what happens', text: 'Click Make this for me at the bottom left and tell us what’s inconvenient or missing. No sign-up, no email. The developer reads it and decides, you see the result in the same window, and Foldy lets you know once your idea is in the version you use. On a PC that’s never online, scan a QR code with your phone and email it.' },

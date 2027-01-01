@@ -93,6 +93,11 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.36.0
+• Índice de carpetas: en [Buscar], a la izquierda. Las carpetas salen numeradas, con su descripción, responsable y estado en una tabla.
+• Cópialo en tu informe de traspaso o guárdalo como Word, Excel, texto, Markdown o Hangul (HWPX).
+• Corregido: ahora se ve la descripción editada en una carpeta de solo lectura.
+
 1.35.3
 • 7-Zip, que Foldy usa para extraer archivos, actualizado a la última versión con correcciones de seguridad.
 
