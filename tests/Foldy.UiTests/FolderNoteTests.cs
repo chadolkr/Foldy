@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
 using FlaUI.Core.Tools;
@@ -53,6 +55,60 @@ public sealed class FolderNoteTests
         Retry.WhileFalse(() => Rows(app, win) == 1, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue("태그로 찾는다");
         app.Find("폴더 열기", win).AsButton().Invoke();
         Retry.WhileFalse(() => app.Main.ModalWindows.Length == 0, TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue();
+    }
+
+    /// <summary>
+    /// 무엇이든 찾기에서 설명으로 폴더를 찾는다 (사용자 2027-01-01 "직접 테스트해봐"): 앞사람이 적어 둔 설명과,
+    /// 읽기만 되는 폴더(권한이 읽기뿐인 공용 드라이브처럼)에 내가 적은 설명 모두.
+    /// </summary>
+    [Fact]
+    public void Quick_search_finds_folders_by_what_their_descriptions_say()
+    {
+        using var app = FoldyApp.Start(prepare: a =>
+        {
+            var old = Directory.CreateDirectory(Path.Combine(a.Sample, "2026-07")).FullName;
+            File.WriteAllText(Path.Combine(old, ".folder_description.md"), "---\ntitle: 청년지원 사업\nowner: 김민수\ntags: [인계]\n---\n최종 명단은 명단_v3 파일\n");
+            DenyWriting(a.Sample);
+        });
+
+        // 읽기만 되는 폴더에 적기: 폴더에는 아무것도 생기지 않고 이 PC에만 남는다
+        Retry.WhileNull(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NoteButton").Or(app.By.ByAutomationId("ActDescribe"))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsButton().Invoke();
+        var editor = app.FindWindow("설명 편집 - sample");
+        ById(app, editor, "NoteTitle").AsTextBox().Text = "공용 지침 모음";
+        app.Find("저장", editor).AsButton().Invoke();
+        Retry.WhileFalse(() => File.Exists(Path.Combine(app.DataDir, "folder_notes.json")), TimeSpan.FromSeconds(10)).Result.Should().BeTrue("이 PC에만 저장한다");
+        Directory.GetFiles(app.Sample).Select(Path.GetFileName).Should().Equal("메모.txt");
+
+        app.Find("무엇이든 찾기").AsButton().Invoke();
+        var qs = app.FindWindow("Foldy 빠른 검색");
+        void Shows(string query, string folder, bool yes = true)
+        {
+            qs.FindFirstDescendant(app.By.ByControlType(ControlType.Edit))!.AsTextBox().Text = query;
+            // 폴더 이름 줄과 설명 줄이 함께 있어야 설명으로 찾은 것이다
+            bool There() => qs.FindFirstDescendant(app.By.ByName(folder).And(app.By.ByControlType(ControlType.Text))) is not null;
+            Retry.WhileFalse(() => There() == yes, TimeSpan.FromSeconds(15), ignoreException: true).Result.Should().BeTrue($"'{query}' → {folder} {(yes ? "나와야" : "안 나와야")} 한다");
+        }
+
+        Shows("김민수", "2026-07"); // 담당자
+        Shows("없는낱말", "2026-07", yes: false);
+        Shows("청년지원", "2026-07"); // 제목
+        Shows("없는낱말", "2026-07", yes: false);
+        Shows("김민수 최종", "2026-07"); // 담당자와 메모의 낱말 둘
+        Shows("없는낱말", "2026-07", yes: false);
+        Shows("#인계", "2026-07"); // 태그
+        Shows("공용 지침", "sample"); // 읽기만 되는 폴더에 적은 것
+        qs.Close();
+    }
+
+    /// <summary>이 폴더에 새 파일을 만들지 못하게 한다 (읽기는 된다). 지우는 권한은 그대로라 시험 뒤에 치울 수 있다.</summary>
+    private static void DenyWriting(string folder)
+    {
+        var dir = new DirectoryInfo(folder);
+        var acl = dir.GetAccessControl();
+        using var me = WindowsIdentity.GetCurrent();
+        acl.AddAccessRule(new FileSystemAccessRule(me.User!, FileSystemRights.CreateFiles | FileSystemRights.CreateDirectories, AccessControlType.Deny));
+        dir.SetAccessControl(acl);
     }
 
     /// <summary>왼쪽 메뉴 첫 번째 New: 쓰는 법을 보고 그 자리에서 해 본다 (사용자 2026-12-27).</summary>
