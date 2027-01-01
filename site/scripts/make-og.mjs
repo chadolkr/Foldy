@@ -15,7 +15,7 @@ const shot = dataUri('../../docs/images/main.png');
 const pick = (file) => {
   const src = readFileSync(here(`../src/i18n/${file}.ts`), 'utf8');
   const hero = src.slice(src.indexOf('hero: {'));
-  const get = (k) => JSON.parse(`"${hero.match(new RegExp(`${k}: '((?:[^'\\\\]|\\\\.)*)'`))[1].replace(/"/g, '\\"')}"`);
+  const get = (k) => hero.match(new RegExp(`${k}: (['"])((?:\\\\.|(?!\\1)[^\\\\])*)\\1`))[2].replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c));
   return { title: get('title'), sub: get('sub'), lang: src.match(/lang: '([^']+)'/)[1] };
 };
 const langs = { ko: 'ko', en: 'en', es: 'es', ja: 'ja', 'zh-cn': 'zh-cn' };
@@ -31,7 +31,7 @@ for (const [path, file] of Object.entries(langs)) {
   await page.setContent(`<!doctype html><html lang="${lang}"><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:#f7f6f3;font-family:${font},sans-serif;color:#1d1b18">
     <div style="position:absolute;left:72px;top:72px;width:620px">
       <div style="display:flex;align-items:center;gap:16px;font-size:40px;font-weight:800"><img src="${icon}" width="72" height="72">Foldy</div>
-      <div style="margin-top:44px;font-size:${size}px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;word-break:${lang === 'ko' ? 'keep-all' : 'normal'}">${title.replace('\n', '<br>')}</div>
+      <div style="margin-top:44px;font-size:${size}px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;word-break:${lang === 'ko' ? 'keep-all' : 'normal'}">${title.replaceAll('\n', '<br>')}</div>
       <div style="margin-top:24px;font-size:28px;font-weight:600;color:#c75f00">${sub}</div>
       <div style="margin-top:28px;font-size:22px;color:#57524a">Windows 10 · 11 · GPL-3.0</div>
     </div>
