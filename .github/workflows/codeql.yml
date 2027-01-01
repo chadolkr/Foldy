@@ -37,6 +37,10 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
+          # 시험 코드의 가짜 데이터를 "코드에 박힌 암호 값"으로 잘못 알린다(2027-01-01에 12건 확인). 제품에 들어가지 않는 Rust 시험 파일만 뺀다
+          config: |
+            paths-ignore:
+              - 'engine/**/tests.rs'
 
       - uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:

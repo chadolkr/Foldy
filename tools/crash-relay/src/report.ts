@@ -100,10 +100,10 @@ export async function crashSignature(report: Pick<CrashReport, "exceptionType" |
 }
 
 export function normalizeFrame(frame: string): string {
-  return frame
-    .trim()
+  const line = frame.trim();
+  const path = line.search(/\sin\s/); // " in <path>\File.cs:line 42" 앞까지만
+  return (path < 0 ? line : line.slice(0, path).trimEnd())
     .replace(/^at\s+/, "")
-    .replace(/\s+in\s+.*$/, "") // " in <path>\File.cs:line 42"
     .replace(/\+<>c__DisplayClass\d+_\d+/g, "")
     .replace(/<(\w+)>b__\d+_\d+/g, "<$1>lambda")
     .replace(/<(\w+)>d__\d+/g, "<$1>async");

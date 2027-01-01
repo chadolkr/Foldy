@@ -15,9 +15,7 @@ on:
     types: [completed]
     branches: [main]
 
-permissions:
-  contents: write   # 태그 만들기
-  actions: write    # release.yml 실행
+permissions: {}
 
 concurrency:
   group: auto-release
@@ -33,6 +31,9 @@ jobs:
       vars.AUTO_RELEASE != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write   # 태그 만들기
+      actions: write    # release.yml 실행
     steps:
       # 코드를 받지 않는다(남의 코드를 권한 있는 곳에서 돌리지 않게). 버전 한 줄만 API로 읽는다.
       - name: Tag and release if the version is new
