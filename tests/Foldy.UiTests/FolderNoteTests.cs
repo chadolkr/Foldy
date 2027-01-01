@@ -158,8 +158,10 @@ public sealed class FolderNoteTests
         var box = Retry.WhileNull(() => win.FindFirstDescendant(app.By.ByAutomationId("1001").And(app.By.ByControlType(ControlType.Edit))), TimeSpan.FromSeconds(15), ignoreException: true).Result;
         box.Should().NotBeNull("저장할 곳을 묻는 창이 떠야 한다");
         box!.AsTextBox().Text = target;
-        FlaUI.Core.Input.Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RETURN);
-        Retry.WhileFalse(() => File.Exists(target) && new FileInfo(target).Length > 1000, TimeSpan.FromSeconds(15)).Result.Should().BeTrue("한글 파일이 저장돼야 한다");
+        // Enter는 초점이 있는 곳으로 가므로 저장 창의 [저장] 단추(번호 1)를 누른다
+        Retry.WhileNull(() => win.FindFirstDescendant(app.By.ByAutomationId("1").And(app.By.ByControlType(ControlType.Button))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsButton().Invoke();
+        Retry.WhileFalse(() => File.Exists(target) && new FileInfo(target).Length > 1000, TimeSpan.FromSeconds(15)).Result.Should().BeTrue($"한글 파일이 저장돼야 한다 (화면 안내: {ById(app, win, "OutlineResult").Name}, 저장 창: {win.ModalWindows.Length})\n{FoldyApp.LogTail(app.DataDir)}");
         win.Close();
     }
 
