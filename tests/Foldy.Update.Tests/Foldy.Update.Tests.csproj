@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\src\Foldy.App\Diagnostics\MixedInstall.cs" Link="MixedInstall.cs" />
     <ProjectReference Include="..\..\src\Foldy.Presentation\Foldy.Presentation.csproj" />
   </ItemGroup>
 </Project>

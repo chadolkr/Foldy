@@ -674,6 +674,7 @@ Foldy consigue las versiones nuevas por sí solo. Cuando hay una lista, aparece 
 
 - Comprueba 5 segundos después de iniciarse y cada 6 horas. Solo instala tras comprobar que la hizo Foldy (firma digital).
 - Mientras se instala, dos niños juegan al baloncesto en una ventanita que se cierra cuando se abre el nuevo Foldy.
+- Si abres Foldy mientras se actualiza, avisa "Foldy se está actualizando" y se cierra solo. Vuelve a abrirlo en un momento.
 - Funciona tras proxies de empresa usando la configuración de Windows tal cual.
 - Para comprobar ya: Más (⋯) → **Buscar actualizaciones…**. Si falla, verá el motivo.
 - Los ajustes y las listas para buscar se conservan tras actualizar.
