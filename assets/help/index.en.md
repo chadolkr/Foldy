@@ -353,6 +353,15 @@ In the same window, press **Add more** and pick your kind of work to get the box
 - **Copy as a table for Excel**, then paste: you have a handover or progress list.
 - In **Ctrl+Space**, typing a client or tag finds the folder too.
 
+**Make a folder index for handover**
+
+Open the folder to hand over, then choose **Find** on the left → **Make a folder index…**. The folders inside are numbered 1, 1.1 and so on, with their description, person, status, due date and keep-until beside them.
+
+- Choose how many levels to include, from 1 to 3. Folders without a description show "(no description)".
+- **Copy for a document**, then press Ctrl+V in your handover notes: it appears as a table.
+- **Save as a file…** and choose Word (DOCX), Excel (XLSX), text (TXT), Markdown (MD) or Hangul (HWPX). You don't need an office suite.
+- Only folder names and descriptions are included, not file names or contents. Hidden folders are left out, and only the first 1,000 folders are listed.
+
 **Good to know**
 
 - The description is kept in a hidden file, `.folder_description.md`, inside the folder. Copy or move the folder and it goes along. Delete that file and the description is gone.

@@ -93,6 +93,11 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.36.0
+• Folder index: under [Find] on the left. Folders are numbered, with their description, person and status in one table.
+• Copy it into your handover notes, or save it as Word, Excel, text, Markdown or Hangul (HWPX).
+• Fixed: an edited description in a read-only folder now shows.
+
 1.35.3
 • Updated the built-in 7-Zip used for extracting archives to the latest version with security fixes.
 

@@ -1,0 +1,58 @@
+<Window x:Class="Foldy.App.FolderOutlineWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:Foldy.UI.Localization;assembly=Foldy.UI"
+        Title="{loc:T outline.win}" Width="860" Height="640" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{DynamicResource Font.UI}" FontSize="15"
+        TextOptions.TextFormattingMode="Ideal" SnapsToDevicePixels="True" UseLayoutRounding="True">
+  <Window.Resources>
+    <ResourceDictionary Source="pack://application:,,,/Foldy.UI;component/Templates/TemplateResources.xaml" />
+  </Window.Resources>
+  <!-- 인수인계용 폴더 목차 (1.36.0): 어느 폴더를 몇 단계까지 담을지 고르고, 만들어질 목차를 그대로 보며 복사하거나 저장한다 -->
+  <DockPanel Margin="18,16">
+    <StackPanel DockPanel.Dock="Top">
+      <DockPanel>
+        <Button x:Name="PickButton" DockPanel.Dock="Right" Content="{loc:T outline.pick}" MinHeight="36" Padding="14,2" Margin="12,0,0,0" VerticalAlignment="Top" Click="OnPick" />
+        <TextBlock x:Name="FolderText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.AutomationId="OutlineFolder" />
+      </DockPanel>
+      <TextBlock Text="{loc:T outline.depth}" TextWrapping="Wrap" Margin="2,12,0,6" />
+      <WrapPanel x:Name="Depths" />
+      <TextBlock x:Name="Count" TextWrapping="Wrap" Margin="2,2,0,6" Foreground="{DynamicResource Brush.TextSecondary}" AutomationProperties.AutomationId="OutlineCount" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" Content="{loc:T common.close}" MinWidth="90" MinHeight="36" IsCancel="True" VerticalAlignment="Top" />
+      <StackPanel>
+        <WrapPanel>
+          <Button x:Name="CopyButton" Content="{loc:T outline.copy}" ToolTip="{loc:T outline.copy.tip}" Style="{StaticResource Tpl.Primary}" MinHeight="36" Margin="0,0,8,4" Click="OnCopy" AutomationProperties.AutomationId="OutlineCopy" />
+          <Button x:Name="SaveButton" Content="{loc:T outline.save}" ToolTip="{loc:T outline.save.tip}" MinHeight="36" Padding="14,2" Margin="0,0,8,4" Click="OnSave" AutomationProperties.AutomationId="OutlineSave" />
+          <Button x:Name="ShowButton" Content="{loc:T outline.show}" MinHeight="36" Padding="14,2" Margin="0,0,8,4" Click="OnShow" Visibility="Collapsed" />
+        </WrapPanel>
+        <!-- 결과는 누른 단추 바로 아래에 (디자인 원칙 11) -->
+        <TextBlock x:Name="Result" TextWrapping="Wrap" Margin="2,4,0,0" Visibility="Collapsed" AutomationProperties.AutomationId="OutlineResult" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+    </DockPanel>
+    <Grid>
+      <ListBox x:Name="List" Style="{StaticResource Tpl.ListBox}" AutomationProperties.Name="{loc:T outline.win}" AutomationProperties.AutomationId="OutlineList">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Margin="{Binding Indent}">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Opacity="{Binding Shade}" />
+              <TextBlock Text="{Binding Facts}" TextWrapping="Wrap" Visibility="{Binding Facts, Converter={StaticResource BoolVis}}" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem" BasedOn="{StaticResource Tpl.ListItem}">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+          </Style>
+        </ListBox.ItemContainerStyle>
+      </ListBox>
+      <TextBlock x:Name="Empty" Text="{loc:T outline.empty}" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center"
+                 Foreground="{DynamicResource Brush.TextSecondary}" Visibility="Collapsed" />
+    </Grid>
+  </DockPanel>
+</Window>

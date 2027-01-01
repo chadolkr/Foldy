@@ -21,9 +21,9 @@ internal enum NewChoice
 internal sealed partial class NewWindow : Window
 {
     /// <summary>이 창이 소개하는 기능. 바꾸면 [New]가 다시 눈에 띄게 보인다.</summary>
-    public const string Feature = "folder-notes-1.35";
+    public const string Feature = "folder-outline-1.36";
 
-    private const string PictureName = "folder-note-new.png";
+    private const string PictureName = "folder-outline.png";
 
     public NewWindow(bool canTry)
     {

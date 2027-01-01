@@ -43,11 +43,12 @@ const es: Dictionary = {
   ],
   // 최근 버전 안내 (맨 위 배지 + 바뀐 점). 새 버전이 나오면 고친다.
   news: {
-    badge: "Nuevo en la 1.35: escribe una línea en tu carpeta",
-    eyebrow: 'Foldy 1.35.0',
+    badge: "Nuevo en la 1.36: índice de carpetas para el traspaso",
+    eyebrow: 'Foldy 1.36.0',
     title: 'Novedades recientes',
     lead: 'Desde la 1.0 seguimos puliendo Foldy con el uso diario. Si ya lo usas, se actualiza solo a la última versión.',
     items: [
+      { icon: 'check', title: 'Índice de carpetas para el traspaso', text: 'Elige [Buscar], a la izquierda, y [Crear índice de carpetas]. Las carpetas salen numeradas, con su descripción, responsable y estado en una tabla. Cópialo en tu informe de traspaso o guárdalo como Word, Excel, texto, Markdown o Hangul (HWPX). Funciona aunque el PC no tenga una suite ofimática.' },
       { icon: 'check', title: 'Escribe una línea en tu carpeta', text: 'Pulsa [Describir] junto a la ubicación. Foldy solo pregunta qué es, cómo va y para cuándo es. Rellena uno y se verá en la lista y arriba en la carpeta. En [New], lo primero del menú izquierdo, verás cómo se usa. Con [Añadir más] aparecen campos para oficina, diseño, sector público y otros trabajos, y puedes ver todas tus carpetas por fecha límite.' },
       { icon: 'check', title: 'Extraer archivos comprimidos', text: 'Haz clic derecho en el archivo y elige dónde dejarlo. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos. No sobrescribe nada y avisa antes si hay programas dentro.' },
       { icon: 'check', title: 'Hazme esto: envía una idea y mira qué pasa', text: 'Pulsa Hazme esto, abajo a la izquierda, y cuéntanos qué te resulta incómodo o qué falta. Sin registro ni correo. El desarrollador la lee y decide, ves el resultado en la misma ventana y Foldy te avisa cuando tu idea esté en la versión que usas. Si el PC no tiene Internet, escanea un código QR con el móvil y envíala por correo.' },

@@ -123,11 +123,59 @@ public sealed class FolderNoteTests
         app.Find("이렇게 써요", win).Should().NotBeNull();
         app.Find("이럴 때 좋아요", win).Should().NotBeNull();
         ById(app, win, "NewTry").AsButton().Invoke();
-        var editor = app.FindWindow("설명 편집 - sample");
+        var outline = app.FindWindow("폴더 목차");
         // 소개를 열어 봤으니 맨 위 New는 사라진다
         Retry.WhileFalse(() => app.Main.FindFirstDescendant(app.By.ByAutomationId("NewButton")) is null, TimeSpan.FromSeconds(10), ignoreException: true)
             .Result.Should().BeTrue("한 번 보면 사라져야 한다");
-        editor.Close();
+        outline.Close();
+    }
+
+    /// <summary>폴더 목차 (1.36.0): 지금 연 폴더의 목차가 보이고, 문서용으로 복사되고, 고른 형식으로 저장된다.</summary>
+    [Fact]
+    public void A_folder_index_is_shown_copied_and_saved()
+    {
+        using var app = FoldyApp.Start(prepare: a =>
+        {
+            var old = Directory.CreateDirectory(Path.Combine(a.Sample, "01_사업", "계획")).Parent!.FullName;
+            File.WriteAllText(Path.Combine(old, ".folder_description.md"), "---\ntitle: 청년지원 사업\nowner: 김민수\n---\n");
+        });
+        app.Find("찾기").AsButton().Invoke();
+        Retry.WhileNull(() => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("폴더 목차 만들기…").And(app.By.ByControlType(ControlType.MenuItem))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsMenuItem().Invoke();
+        var win = app.FindWindow("폴더 목차");
+        app.Find("1.1  계획", win).Should().NotBeNull();
+        app.Find("청년지원 사업", win).Should().NotBeNull();
+
+        ById(app, win, "OutlineCopy").AsButton().Invoke();
+        Retry.WhileFalse(() => ById(app, win, "OutlineResult").Name.StartsWith('✓'), TimeSpan.FromSeconds(10), ignoreException: true).Result.Should().BeTrue("복사했다고 알려야 한다");
+        var html = Clip("Html");
+        html.Should().Contain("<table").And.Contain("청년지원 사업").And.Contain("김민수", "한글이 깨지지 않고 표로 들어가야 한다");
+
+        ById(app, win, "OutlineSave").AsButton().Invoke();
+        Retry.WhileNull(() => app.Automation.GetDesktop().FindFirstDescendant(app.By.ByName("한글 문서 (*.hwpx)").And(app.By.ByControlType(ControlType.MenuItem))), TimeSpan.FromSeconds(10), ignoreException: true)
+            .Result!.AsMenuItem().Invoke();
+        var target = Path.Combine(app.DataDir, "목차.hwpx");
+        var box = Retry.WhileNull(() => win.FindFirstDescendant(app.By.ByAutomationId("1001").And(app.By.ByControlType(ControlType.Edit))), TimeSpan.FromSeconds(15), ignoreException: true).Result;
+        box.Should().NotBeNull("저장할 곳을 묻는 창이 떠야 한다");
+        box!.AsTextBox().Text = target;
+        FlaUI.Core.Input.Keyboard.Press(FlaUI.Core.WindowsAPI.VirtualKeyShort.RETURN);
+        Retry.WhileFalse(() => File.Exists(target) && new FileInfo(target).Length > 1000, TimeSpan.FromSeconds(15)).Result.Should().BeTrue("한글 파일이 저장돼야 한다");
+        win.Close();
+    }
+
+    /// <summary>클립보드의 글 (STA 스레드가 필요해 PowerShell로 읽는다).</summary>
+    private static string Clip(string format)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo("powershell.exe", $"-NoProfile -STA -Command \"[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName PresentationCore; [Windows.Clipboard]::GetText('{format}')\"")
+        {
+            RedirectStandardOutput = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            UseShellExecute = false,
+        };
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        var text = p.StandardOutput.ReadToEnd();
+        p.WaitForExit();
+        return text;
     }
 
     private static int Rows(FoldyApp app, Window win) =>

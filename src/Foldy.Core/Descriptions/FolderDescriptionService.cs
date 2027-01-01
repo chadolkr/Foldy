@@ -26,6 +26,9 @@ public interface IFolderNoteStore
 {
     string? GetNote(string folder, FolderIdentity? id);
 
+    /// <summary>이 PC에만 적은 설명을 저장한 때(UTC). 없거나 모르면 null.</summary>
+    DateTime? SavedAt(string folder, FolderIdentity? id);
+
     void SetNote(string folder, FolderIdentity? id, string? markdown);
 }
 
@@ -47,6 +50,9 @@ public sealed class JsonFolderNoteStore(string path) : IFolderNoteStore
         public ulong? FileId { get; set; }
 
         public string Markdown { get; set; } = "";
+
+        /// <summary>적은 때 (1.36.0부터). 폴더 안 설명 파일과 어느 것이 새로운지 견준다.</summary>
+        public DateTime? Saved { get; set; }
     }
 
     /// <summary>이 PC에만 적어 둔 설명이 있는 폴더들.</summary>
@@ -67,6 +73,14 @@ public sealed class JsonFolderNoteStore(string path) : IFolderNoteStore
         {
             var notes = Load();
             return Find(notes, folder, id)?.Markdown;
+        }
+    }
+
+    public DateTime? SavedAt(string folder, FolderIdentity? id)
+    {
+        lock (_gate)
+        {
+            return Find(Load(), folder, id)?.Saved;
         }
     }
 
@@ -95,6 +109,7 @@ public sealed class JsonFolderNoteStore(string path) : IFolderNoteStore
                 n.VolumeSerial = id?.VolumeSerial;
                 n.FileId = id?.FileId;
                 n.Markdown = markdown;
+                n.Saved = DateTime.UtcNow;
             }
 
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!);
@@ -182,7 +197,8 @@ public sealed class FolderDescriptionService(IFolderNoteStore fallback, Func<str
         var file = Path.Combine(folder, FolderDescription.FileName);
         try
         {
-            if (!MustUseLocalStore(folder) && File.Exists(file))
+            // 읽기만 되는 폴더의 설명을 고치면 이 PC에만 남는다. 그것이 폴더 안 파일보다 새로우면 그것을 보인다 (나중에 파일이 바뀌면 파일)
+            if (!MustUseLocalStore(folder) && File.Exists(file) && !(fallback.SavedAt(folder, identify?.Invoke(folder)) > File.GetLastWriteTimeUtc(file)))
             {
                 return new(FolderDescriptionParser.Parse(File.ReadAllText(file, Encoding.UTF8)), DescriptionLocation.File);
             }
@@ -221,6 +237,11 @@ public sealed class FolderDescriptionService(IFolderNoteStore fallback, Func<str
                 if (isNew)
                 {
                     File.SetAttributes(file, File.GetAttributes(file) | FileAttributes.Hidden);
+                }
+
+                if (fallback.GetNote(folder, identify?.Invoke(folder)) is not null)
+                {
+                    fallback.SetNote(folder, identify?.Invoke(folder), null); // 쓸 수 있게 된 폴더: 이 PC에만 있던 옛 설명은 필요 없다
                 }
 
                 return DescriptionLocation.File;
