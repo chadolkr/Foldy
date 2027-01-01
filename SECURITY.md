@@ -77,7 +77,8 @@ gh attestation verify .\Foldy-0.9.37-x64.msi --repo chadolkr/Foldy
 
 1. **업데이트 확인**: GitHub(`api.github.com`, `github.com`)에서 최신 버전 정보와 설치 파일만 받습니다. 사용자 정보는 보내지 않습니다. 설정에서 끌 수 있습니다.
 2. **오류 자동 보고**: 기본 꺼짐. 켠 사람만, 경로·사용자 이름·컴퓨터 이름을 지운 뒤 보냅니다.
-3. **사용자가 직접 쓰는 연결**: SFTP·SSH·Git 서버(내가 적은 주소), 메모 속 인터넷 그림(내가 [불러오기]를 눌렀을 때만), 버그 신고 단추(브라우저에서 내가 직접 제출).
+3. **맹글어줘(의견 보내기)**: [보내기]를 누르면 적은 글, 의견 종류, 앱 버전, 화면 언어만 보냅니다. 보낸 의견이 있으면 어떻게 됐는지 알려고 그 의견의 임의 번호만 하루 두 번쯤 묻습니다. 보낸 적이 없으면 연결하지 않습니다.
+4. **사용자가 직접 쓰는 연결**: SFTP·SSH·Git 서버(내가 적은 주소), 메모 속 인터넷 그림(내가 [불러오기]를 눌렀을 때만), 버그 신고 단추(브라우저에서 내가 직접 제출).
 
 그 밖에는 아무 데도 연결하지 않습니다. 광고·사용 통계·추적은 없습니다. 파일 이름 색인은 내 PC에만 있습니다.
 직접 확인하고 싶다면 Windows의 리소스 모니터(`resmon`) → 네트워크 탭에서 `Foldy.exe`, `foldy-index.exe`의 연결을 볼 수 있습니다.
@@ -123,7 +124,7 @@ The updater only looks at the Releases of `chadolkr/Foldy` (hard-coded). `update
 
 Open source (GPL-3.0) · public release builds · [GitHub attestations](https://github.com/chadolkr/Foldy/attestations) · `SHA256SUMS.txt` · VirusTotal links · [CodeQL](.github/workflows/codeql.yml) (C#, Rust, TypeScript, workflows) · [dependency review](.github/workflows/dependency-review.yml) and [Dependabot](.github/dependabot.yml) · [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/chadolkr/Foldy) · SBOM (`*.spdx.json`) · [independent pre-0.9 security review](docs/reviews/2026-11-19-security-review.md) · [every network connection the app makes](PRIVACY.md).
 
-Network, in short: update checks to GitHub (can be turned off), opt-in crash reports with personal data removed, and connections you start yourself (SFTP/SSH/Git servers you enter, remote images in a note only when you click to load them, the bug-report button in your browser). No ads, analytics or tracking.
+Network, in short: update checks to GitHub (can be turned off), opt-in crash reports with personal data removed, ideas you choose to send (your text, its type, app version and display language; afterwards only their random numbers, about twice a day, to ask for their status), and connections you start yourself (SFTP/SSH/Git servers you enter, remote images in a note only when you click to load them, the bug-report button in your browser). No ads, analytics or tracking.
 
 Code signing: since 1.20.3 the MSI and executables are Authenticode-signed with a Certum open-source certificate. Right-click the installer → Properties → Digital Signatures and look for **Open Source Developer SEONG HYUN CHA**. The certificate is new, so SmartScreen may still show a warning until it builds reputation.
 

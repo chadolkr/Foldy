@@ -93,6 +93,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.35.3
+• 7-Zip, que Foldy usa para extraer archivos, actualizado a la última versión con correcciones de seguridad.
+
 1.35.2
 • Foldy se abre más rápido.
 
@@ -111,12 +114,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 • El estado, la fecha límite y las etiquetas se ven en la lista y arriba en la carpeta.
 • Carpetas con descripción: por fecha límite, con búsqueda por cliente, persona o #etiqueta, y copia como tabla para Excel.
 • Ctrl+Space también encuentra carpetas por cliente o etiqueta.
-
-1.33.0
-• Extraer: clic derecho en el archivo → Extraer. Abre zip, 7z, rar, alz y egg, también con contraseña o divididos, sin sobrescribir nada.
-• Hazme esto: un botón nuevo abajo del menú izquierdo. Cuéntanos qué te resulta incómodo o qué falta, sin registrarte.
-• Mira en la misma ventana qué pasó con tus ideas. Foldy te avisa cuando tu idea esté en la versión que usas.
-• ¿PC sin Internet? Escanea un código QR con el móvil y envía la idea por correo.
 
 ## Características del producto (una por línea)
 

@@ -245,6 +245,43 @@ public sealed class ExtractTests : IDisposable
     }
 
     /// <summary>예전 알집·Windows가 만든 ZIP은 한글 이름을 CP949로 적고 표시를 남기지 않는다.</summary>
+    /// <summary>적힌 크기를 더하면 넘치는 ZIP: 처리하지 못한 오류가 아니라 "망가진 파일"로 알린다 (2027-01-01 정기 점검).</summary>
+    [Fact]
+    public void Impossible_sizes_are_reported_as_broken()
+    {
+        var archive = At("in", "크기.zip");
+        using (var w = new BinaryWriter(File.Create(archive)))
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                w.Write(0x02014b50u); // 가운데 목록: 크기는 ZIP64 칸에 long 최댓값
+                w.Write([45, 0, 45, 0, 0, 0, 8, 0, 0, 0, 0x21, 0, 0, 0, 0, 0]);
+                w.Write(0u);
+                w.Write(uint.MaxValue);
+                w.Write((ushort)1);
+                w.Write((ushort)12);
+                w.Write(new byte[14]);
+                w.Write((byte)('a' + i));
+                w.Write((ushort)1);
+                w.Write((ushort)8);
+                w.Write(long.MaxValue);
+            }
+
+            var size = (uint)w.BaseStream.Position;
+            w.Write(0x06054b50u);
+            w.Write(0u);
+            w.Write((ushort)2);
+            w.Write((ushort)2);
+            w.Write(size);
+            w.Write(0u);
+            w.Write((ushort)0);
+        }
+
+        var (info, problem) = Extractor.Look(archive, null, CancellationToken.None, SevenZa);
+        info.Should().BeNull();
+        problem!.End.Should().Be(ExtractEnd.Broken);
+    }
+
     [Fact]
     public void Old_korean_names_are_read()
     {

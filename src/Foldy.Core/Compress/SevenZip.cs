@@ -99,7 +99,7 @@ internal static partial class SevenZip
                 if (name is not null && !folder)
                 {
                     files++;
-                    bytes += size;
+                    bytes = checked(bytes + size); // 넘치면 망가진 파일로 본다 (Extractor.Explain)
                     if (CompressScan.IsMailBlocked(name))
                     {
                         runnable.Add(name[(name.LastIndexOfAny(['/', '\\']) + 1)..]);
