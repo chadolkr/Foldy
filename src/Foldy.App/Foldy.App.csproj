@@ -5,6 +5,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <AssemblyName>Foldy</AssemblyName>
+    <StartupObject>Foldy.App.EntryPoint</StartupObject>
     <RootNamespace>Foldy.App</RootNamespace>
     <ApplicationIcon>..\..\assets\icons\foldy.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

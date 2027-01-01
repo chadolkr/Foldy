@@ -79,9 +79,45 @@ public partial class App : Application
         }
 
         Foldy.Core.Localization.Loc.Use(setting);
+        Diagnostics.MixedInstallNotice.LanguageChosen = true;
     }
 
     protected override void OnStartup(StartupEventArgs e)
+    {
+        try
+        {
+            Start(e);
+        }
+        catch (Exception ex) when (Diagnostics.MixedInstall.IsCause(ex))
+        {
+            // 그냥 두면 전역 예외 처리기가 삼켜 창 없는 Foldy가 남고, 새 파일로 바꾸는 것도 막는다 (#209)
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                LeaveMixed(ex);
+            }
+            catch (Exception)
+            {
+                // 기록할 dll도 섞였다: 안내만 한다
+            }
+
+            EntryPoint.EndMixed(e.Args);
+        }
+    }
+
+    /// <summary>고칠 버그가 아니므로 오류 신고 없이 기록만 남기고, 다음 실행이 비정상 종료로 보지 않게 한다.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private void LeaveMixed(Exception ex)
+    {
+        Log.Warning("업데이트로 파일이 바뀌는 중에 켜져 끝냅니다: {Reason}", ex.Message);
+        Log.CloseAndFlush();
+        _instance?.Dispose();
+        _runMarker?.Stop();
+    }
+
+    /// <summary>켜는 일. Foldy의 dll을 못 읽는 오류를 <see cref="OnStartup"/>이 잡을 수 있게 따로 둔다.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private void Start(StartupEventArgs e)
     {
         Diagnostics.StartupTrace.Mark("onStartup");
         if (e.Args.Contains("--mcp", StringComparer.OrdinalIgnoreCase))
