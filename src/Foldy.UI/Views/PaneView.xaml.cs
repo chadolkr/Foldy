@@ -2274,36 +2274,25 @@ public partial class PaneView : UserControl
     /// </summary>
     private void OnTreeItemBringIntoView(object sender, RequestBringIntoViewEventArgs e)
     {
-        if (_bringingIntoView || e.TargetObject is not FrameworkElement target || FindScroller(target) is not { } scroller)
+        if (_bringingIntoView || e.TargetObject is not FrameworkElement target)
         {
             return;
         }
 
-        // ScrollViewer는 이 요청을 줄에 세워 자리 잡은 뒤에 처리한다: 여기서 좌표를 재면 옛 자리일 수 있다.
-        // 그래서 요청은 그대로 보내고, 바로 뒤에 "옆 자리는 지금 그대로"를 줄 세운다 (둘 다 그리기 전에 끝나 깜박이지 않는다)
-        var left = scroller.HorizontalOffset;
+        // 보여 달라는 범위가 화면 양옆을 모두 덮으면 WPF는 그 방향으로 움직이지 않는다 (ComputeScrollOffsetWithMinimalScroll).
+        // 지금 좌표를 재거나 뒤에 되돌리는 방법은 안 된다: 가상화된 항목은 아직 자리가 안 잡혔고, WPF가 자리 잡은 뒤 같은 요청을 되풀이한다
+        const double Far = 100_000;
+        var (y, height) = e.TargetRect.IsEmpty ? (0.0, target.RenderSize.Height) : (e.TargetRect.Y, e.TargetRect.Height);
         e.Handled = true;
         _bringingIntoView = true;
         try
         {
-            target.BringIntoView(e.TargetRect);
+            target.BringIntoView(new Rect(-Far, y, 2 * Far, height));
         }
         finally
         {
             _bringingIntoView = false;
         }
-
-        scroller.ScrollToHorizontalOffset(left);
-    }
-
-    private static ScrollViewer? FindScroller(DependencyObject? d)
-    {
-        while (d is not null and not ScrollViewer)
-        {
-            d = VisualTreeHelper.GetParent(d);
-        }
-
-        return d as ScrollViewer;
     }
 
     private bool TreeColumnHidden() => TreeHost.Visibility != Visibility.Visible;
