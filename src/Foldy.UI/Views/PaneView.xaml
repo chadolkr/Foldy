@@ -316,7 +316,7 @@
                     ResizeDirection="Rows" Background="Transparent" Focusable="False" Visibility="Collapsed" />
       <Border x:Name="TreeHost" Grid.RowSpan="3" Style="{DynamicResource Foldy.ListBorder}" Padding="2,6,2,6">
         <Grid>
-        <TreeView x:Name="Tree" BorderThickness="0" Background="Transparent" SelectedItemChanged="OnTreeSelected"
+        <TreeView x:Name="Tree" BorderThickness="0" Background="Transparent" SelectedItemChanged="OnTreeSelected" ScrollViewer.ScrollChanged="OnTreeScrollChanged"
                   AllowDrop="True" DragOver="OnTreeDragOver" DragEnter="OnTreeDragOver" DragLeave="OnFolderDragLeave" Drop="OnTreeDrop"
                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
           <TreeView.ItemContainerStyle>
