@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Foldy.Core.FileSystem;
 using Foldy.Presentation.Services;
+using Foldy.Presentation.Tabs;
 using Foldy.Presentation.Tree;
 
 namespace Foldy.Presentation.Tests;
@@ -138,6 +139,82 @@ public class FolderTreeTests
         root.Children.Select(c => c.Name).Should().Equal("a");
     }
 
+    [Fact]
+    public async Task Deleted_folder_leaves_the_tree_when_the_list_is_read_again()
+    {
+        // 사용자 2027-01-02: "다운로드 폴더에서 폴더를 삭제했는데 왼쪽 트리에는 남아 있다"
+        var fake = new ScriptedProvider(Plain("2026"), Plain("fido_dl"), Plain("Rufus"));
+        var env = new TabEnvironment(fake, new InlineDispatcher());
+        var tree = new FolderTreeViewModel(fake, [new DriveItem(@"X:\", DriveKind.Fixed)]);
+        tree.Follow(env);
+        var root = tree.Roots.Single(r => r.Path == @"X:\");
+        await root.EnsureLoadedAsync();
+        var rufus = root.Children.Single(c => c.Name == "Rufus");
+        rufus.IsExpanded = true;
+
+        var tab = new FolderTabViewModel(env, @"X:\");
+        await tab.RefreshAsync();
+        fake.Entries = [Plain("Rufus"), Plain("새 폴더")];
+        await tab.RefreshAsync();
+
+        root.Children.Select(c => c.Name).Should().Equal("Rufus", "새 폴더");
+        root.Children[0].Should().BeSameAs(rufus, "남은 폴더는 펼친 상태를 지킨다");
+        rufus.IsExpanded.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Synced_list_wins_over_an_older_read_and_ignores_letter_case_of_the_address()
+    {
+        var fake = new ScriptedProvider(Plain("a"), Plain("b")) { Gate = new TaskCompletionSource() };
+        var tree = new FolderTreeViewModel(fake, [new DriveItem(@"X:\", DriveKind.Fixed)]);
+        var root = tree.Roots.Single(r => r.Path == @"X:\");
+        var reading = root.EnsureLoadedAsync();
+        root.IsLoading.Should().BeTrue();
+        tree.Sync(@"x:\", [new FsEntry("b", FsPath.Local(@"x:\b"), FsKind.Folder, 0, null, default, default, FileAttributes.Directory, null)]);
+        fake.Gate.SetResult();
+        await reading;
+        root.Children.Select(c => c.Name).Should().Equal(["b"], "먼저 시작한 읽기의 옛 내용이 되살아나지 않는다");
+        root.IsLoading.Should().BeFalse();
+        root.IsLoaded.Should().BeTrue();
+
+        tree.Sync(@"X:\", []);
+        root.Children.Should().ContainSingle("모두 숨김인 드라이브를 비우지 않는다");
+    }
+
+    [Fact]
+    public async Task Folder_changed_without_a_list_and_folder_expanded_again_are_read_again()
+    {
+        var fake = new ScriptedProvider(Plain("a"), Plain("b"), Plain("c"));
+        var tree = new FolderTreeViewModel(fake, [new DriveItem(@"X:\", DriveKind.Fixed)]);
+        var root = tree.Roots.Single(r => r.Path == @"X:\");
+        root.IsExpanded = true;
+        await root.EnsureLoadedAsync();
+
+        fake.Entries = [Plain("a"), Plain("b")];
+        await tree.ReloadAsync(@"X:\");
+        root.Children.Select(c => c.Name).Should().Equal("a", "b");
+
+        fake.Entries = [Plain("b")];
+        var before = FolderNode.RereadAfter;
+        FolderNode.RereadAfter = TimeSpan.FromSeconds(-1);
+        try
+        {
+            root.IsExpanded = false;
+            root.IsExpanded = true;
+        }
+        finally
+        {
+            FolderNode.RereadAfter = before;
+        }
+
+        for (var i = 0; i < 100 && root.Children.Count > 1; i++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+
+        root.Children.Select(c => c.Name).Should().Equal("b");
+    }
+
     private static FolderNode Drive(IFileSystemProvider p) =>
         new FolderTreeViewModel(p, [new DriveItem(@"X:\", DriveKind.Network)]).Roots.Single(r => r.Path == @"X:\");
 
@@ -152,11 +229,20 @@ public class FolderTreeTests
 
         public bool Fail { get; set; }
 
+        /// <summary>걸면 읽기 시작할 때의 목록을 쥔 채 멈춘다 (취소돼도 늦게 답하는 드라이브).</summary>
+        public TaskCompletionSource? Gate { get; set; }
+
         public ProviderId Id => ProviderId.Local;
 
         public async IAsyncEnumerable<IReadOnlyList<FsEntry>> ListBatchedAsync(FsPath path, [EnumeratorCancellation] CancellationToken ct)
         {
+            var entries = Entries;
             await Task.Yield();
+            if (Gate is { } gate)
+            {
+                await gate.Task;
+            }
+
             if (Fail)
             {
                 throw new IOException("응답 없음");
@@ -164,7 +250,7 @@ public class FolderTreeTests
 
             yield return path.Value.Length > 3
                 ? []
-                : [.. Entries.Select(e => new FsEntry(e.Name, FsPath.Local(path.Value + e.Name), FsKind.Folder, 0, null, default, default, e.Attributes, null))];
+                : [.. entries.Select(e => new FsEntry(e.Name, FsPath.Local(path.Value + e.Name), FsKind.Folder, 0, null, default, default, e.Attributes, null))];
         }
     }
 

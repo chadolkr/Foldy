@@ -93,6 +93,10 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.36.1
+• Fixed: folders you deleted or moved no longer stay in the folder list on the left.
+• If you open Foldy while it is updating, it now tells you.
+
 1.36.0
 • Folder index: under [Find] on the left. Folders are numbered, with their description, person and status in one table.
 • Copy it into your handover notes, or save it as Word, Excel, text, Markdown or Hangul (HWPX).
@@ -113,12 +117,6 @@ It is off by default, read-only when on, and only works inside this computer.
 • Person, tags and notes are under [Add more].
 • If a folder has several files named "final" or "v2", Foldy asks once whether to note which one is final.
 • Fixed newly collected file lists sometimes reaching search late.
-
-1.34.0
-• Folder descriptions: right-click a folder and pick your kind of work (office, design, public service, consulting and more) to get fitting boxes.
-• Status, due date and tags show right in the folder list and at the top of the folder.
-• Folders with descriptions: see them by due date, search by client, person or #tag, and copy them as a table for Excel.
-• Ctrl+Space also finds folders by client or tag.
 
 ## Product features (one per line)
 

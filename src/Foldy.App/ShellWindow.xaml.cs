@@ -237,7 +237,12 @@ public partial class ShellWindow : Window, IPaneHost
 
     public IconCache Icons { get; } = new();
 
-    public FolderTreeViewModel CreateTree() => new(_env.Provider, _drives.GetDrivesFast(), _env.ShowHidden);
+    public FolderTreeViewModel CreateTree()
+    {
+        var tree = new FolderTreeViewModel(_env.Provider, _drives.GetDrivesFast(), _env.ShowHidden);
+        tree.Follow(_env);
+        return tree;
+    }
 
     public FrameworkElement? CreateTabView(TabBase tab, PaneViewModel pane) => tab switch
     {

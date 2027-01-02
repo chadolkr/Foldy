@@ -986,12 +986,19 @@ public sealed partial class ShellViewModel : ObservableObject
         }
 
         var tasks = new List<Task>();
+        var unseen = new HashSet<string>(set, StringComparer.OrdinalIgnoreCase);
         foreach (var pane in new[] { Left, Right })
         {
             if (pane.ActiveTab is FolderTabViewModel t && set.Contains(t.Path))
             {
+                unseen.Remove(t.Path);
                 tasks.Add(t.RefreshAsync(focus));
             }
+        }
+
+        foreach (var f in unseen)
+        {
+            _env.RaiseChangedUnseen(f); // 보는 탭이 없는 폴더도 트리에는 펼쳐져 있을 수 있다
         }
 
         await Task.WhenAll(tasks);

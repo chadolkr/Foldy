@@ -2,6 +2,7 @@
 
 다음에 이어서 작업할 때 이 문서부터 읽는다. 설계: `docs/DESIGN.md`, 디자인 원칙: `docs/DESIGN-PRINCIPLES.md`, 결정: `docs/DECISIONS.md`, 변경: `CHANGELOG.md`, 시험: `docs/TESTING.md`, 리뷰: `docs/reviews/`.
 
+- 2027-01-02 (1.36.1 준비): 폴더 트리가 파일 목록을 따라 바뀌기(`FolderTreeViewModel.Follow`·`Sync`, `TabEnvironment.FoldersListed`·`ChangedUnseen`). DECISIONS.md 같은 날짜 항목.
 - 2027-01-01 (1.36.0 준비): 인수인계용 폴더 목차(`FolderOutline`, `FolderOutlineFile`, `OutlineHwpx`, `OutlineOffice`, `FolderOutlineWindow`), 읽기만 되는 폴더의 설명은 새로운 것을 보이기. New는 이 기능으로 바꿈. DECISIONS.md 같은 날짜 항목.
 - 2027-01-01 (1.35.3 준비): 월간 보안 점검([기록](reviews/2027-01-01-security-check.md)), 함께 넣은 7-Zip 26.07.
 - 2027-01-01 (1.35.2 준비): 켜지는 시간 줄이기(`StartupWarm`, `StartupTrace`, `build/startup-check.ps1`, `Loc.Parse`, `SystemToolIcons.Terminals`). DECISIONS.md 같은 날짜 항목.

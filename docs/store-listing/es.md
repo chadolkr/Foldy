@@ -93,6 +93,10 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.36.1
+• Corregido: las carpetas eliminadas o movidas ya no se quedan en la lista de carpetas de la izquierda.
+• Si abre Foldy mientras se actualiza, ahora se lo indica.
+
 1.36.0
 • Índice de carpetas: en [Buscar], a la izquierda. Las carpetas salen numeradas, con su descripción, responsable y estado en una tabla.
 • Cópialo en tu informe de traspaso o guárdalo como Word, Excel, texto, Markdown o Hangul (HWPX).
@@ -113,12 +117,6 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 • Responsable, etiquetas y notas están en [Añadir más].
 • Si hay varios archivos llamados "final" o "v2", Foldy pregunta una vez si quieres anotar cuál es el definitivo.
 • Corregido que las listas de archivos nuevas a veces llegaran tarde a la búsqueda.
-
-1.34.0
-• Descripciones de carpeta: clic derecho en una carpeta y elige tu trabajo (oficina, diseño, sector público, consultoría y más) para ver los campos adecuados.
-• El estado, la fecha límite y las etiquetas se ven en la lista y arriba en la carpeta.
-• Carpetas con descripción: por fecha límite, con búsqueda por cliente, persona o #etiqueta, y copia como tabla para Excel.
-• Ctrl+Space también encuentra carpetas por cliente o etiqueta.
 
 ## Características del producto (una por línea)
 
