@@ -601,7 +601,7 @@ A la izquierda del todo está el **menú izquierdo** y a su lado **dos paneles**
 2. **Barra de ubicación**: pulse una parte para ir ahí; pulse en vacío o **Ctrl+L** para escribir. Aunque la ventana sea estrecha, el hueco del extremo derecho muestra la ubicación completa, y el botón de copiar que está al lado copia la ruta de la carpeta actual.
 3. **Barra de herramientas**: mostrar u ocultar la lista de carpetas (**Ctrl+B**), atrás·adelante·arriba, cuadro de búsqueda, actualizar, terminal.
 4. **Fila de botones**: Nueva carpeta, Plantilla, Ordenar carpeta, Copiar, Mover, Cambiar nombre, Eliminar, Vista previa. Cada panel tiene la suya, y cada botón actúa en su propio panel. La flecha de Copiar y Mover señala el otro panel. Si el panel es estrecho, algunos botones muestran solo el icono; pase el ratón por encima para ver el nombre.
-5. **Lista de carpetas | Lista de archivos**: la lista de carpetas sigue a la carpeta en la que está. Si elimina o crea una carpeta, se actualiza al momento. Arrastre el borde para cambiar el ancho.
+5. **Lista de carpetas | Lista de archivos**: la lista de carpetas sigue a la carpeta en la que está. Si elimina o crea una carpeta, se actualiza al momento. Siempre se ve desde el borde izquierdo; para ver el final de un nombre largo, mueva la barra de desplazamiento de abajo. Arrastre el borde para cambiar el ancho.
 6. Debajo de los dos paneles: el **panel de tareas** (progreso de copia) y la **barra de estado**.
 
 Para ver un solo panel en grande, use el botón de un panel de la barra. Solo funciona un Foldy a la vez; si lo abre otra vez, la ventana abierta pasa al frente.

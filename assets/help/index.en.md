@@ -601,7 +601,7 @@ On the far left is the **left menu**, and next to it **two panes** side by side.
 2. **Location bar**: click a part to go there; click empty space or press **Ctrl+L** to type. Even when the window is narrow, the blank spot at the right end shows the full location, and the copy button next to it copies the current folder's path.
 3. **Toolbar**: show or hide the folder list (**Ctrl+B**), back·forward·up, search box, refresh, terminal.
 4. **Button row**: New folder, Template, Tidy folder, Copy, Move, Rename, Delete, Preview. Each pane has its own, and a button always acts on the pane it belongs to. The arrow on Copy and Move points to the other pane. In a narrow pane some buttons show only an icon; point at one to see its name.
-5. **Folder list | File list**: the folder list follows the folder you're in. When you delete or create a folder, it updates right away. Drag the edge to change its width.
+5. **Folder list | File list**: the folder list follows the folder you're in. When you delete or create a folder, it updates right away. It always starts at the left edge; to see the end of a long name, move the scroll bar at the bottom. Drag the edge to change its width.
 6. Below the two panes: the **jobs pane** (copy progress) and the **status bar**.
 
 To make one pane big, use the single-pane button in the toolbar. Only one Foldy runs at a time; starting it again brings the open window to the front.
