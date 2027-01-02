@@ -16,8 +16,7 @@ public class TreeSideScrollTests
     [InlineData(true)]
     public void A_long_name_appearing_after_a_vertical_scroll_does_not_jump_to_the_right_end(bool guarded) => Run(guarded, async (tree, scroller) =>
     {
-        var item = (TreeViewItem)tree.Items[30];
-        item.BringIntoView();
+        Bring(tree, 30);
         tree.UpdateLayout();
         scroller.VerticalOffset.Should().BeGreaterThan(0, "위아래로는 따라가야 한다");
         ((TreeViewItem)tree.Items[29]).Header = Long; // 화면 안의 한 줄이 길어진다
@@ -36,7 +35,7 @@ public class TreeSideScrollTests
         var deep = new TreeViewItem { Header = Long };
         parent.Items.Add(deep);
         parent.IsExpanded = true;
-        parent.BringIntoView();
+        Bring(tree, 30);
         tree.UpdateLayout();
         deep.BringIntoView();
         tree.UpdateLayout();
@@ -96,7 +95,7 @@ public class TreeSideScrollTests
         {
             tree.UpdateLayout();
             await Dispatcher.Yield(DispatcherPriority.ContextIdle);
-            await body(tree, Find(tree)!);
+            await body(tree, Find<ScrollViewer>(tree)!);
         }
         finally
         {
@@ -115,16 +114,20 @@ public class TreeSideScrollTests
         return item;
     }
 
-    private static ScrollViewer? Find(DependencyObject d)
+    /// <summary>앱과 같은 길: 가상화된 항목은 아직 화면 나무에 없어 번호로 만들며 보이게 한다.</summary>
+    private static void Bring(TreeView tree, int index) => Find<VirtualizingStackPanel>(tree)!.BringIndexIntoViewPublic(index);
+
+    private static T? Find<T>(DependencyObject d)
+        where T : DependencyObject
     {
-        if (d is ScrollViewer s)
+        if (d is T s)
         {
             return s;
         }
 
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
         {
-            if (Find(VisualTreeHelper.GetChild(d, i)) is { } found)
+            if (Find<T>(VisualTreeHelper.GetChild(d, i)) is { } found)
             {
                 return found;
             }
