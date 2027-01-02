@@ -2266,6 +2266,33 @@ public partial class PaneView : UserControl
     }
 
     private bool _revealing;
+    private bool _bringingVertically;
+
+    /// <summary>
+    /// 트리는 위아래로만 따라간다. WPF는 항목을 보이게 할 때(따라가기·누르기·화살표 키) 옆으로도 밀어서,
+    /// 깊거나 이름이 긴 폴더에서 왼쪽 앞부분이 잘렸다 (2027-01-02 사용자). 옆 자리는 사용자가 스크롤 막대로 옮길 때만 바뀐다.
+    /// </summary>
+    private void OnTreeItemBringIntoView(object sender, RequestBringIntoViewEventArgs e)
+    {
+        if (_bringingVertically || e.TargetObject is not FrameworkElement target || FindPanel(Tree) is not { } panel || !panel.IsAncestorOf(target))
+        {
+            return;
+        }
+
+        // 지금 보이는 가로 범위의 한가운데를 보이게 해 달라고 바꿔 말한다: 이미 보이므로 옆으로는 움직이지 않는다
+        var x = panel.TransformToDescendant(target).Transform(new Point(panel.ActualWidth / 2, 0)).X;
+        var (y, height) = e.TargetRect.IsEmpty ? (0.0, target.RenderSize.Height) : (e.TargetRect.Y, e.TargetRect.Height);
+        e.Handled = true;
+        _bringingVertically = true;
+        try
+        {
+            target.BringIntoView(new Rect(x, y, 1, height));
+        }
+        finally
+        {
+            _bringingVertically = false;
+        }
+    }
 
     private bool TreeColumnHidden() => TreeHost.Visibility != Visibility.Visible;
 

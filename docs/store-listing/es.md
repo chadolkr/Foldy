@@ -93,6 +93,9 @@ Viene desactivado, es de solo lectura cuando lo activas y solo funciona dentro d
 
 ## Novedades de esta versión
 
+1.36.2
+• Corregido: la lista de carpetas de la izquierda ya no se desplaza de lado ni corta el inicio de los nombres.
+
 1.36.1
 • Corregido: las carpetas eliminadas o movidas ya no se quedan en la lista de carpetas de la izquierda.
 • Si abre Foldy mientras se actualiza, ahora se lo indica.

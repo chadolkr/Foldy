@@ -93,6 +93,9 @@ It is off by default, read-only when on, and only works inside this computer.
 
 ## What's new in this version
 
+1.36.2
+• Fixed: the folder list on the left no longer slides sideways and cuts off the start of names.
+
 1.36.1
 • Fixed: folders you deleted or moved no longer stay in the folder list on the left.
 • If you open Foldy while it is updating, it now tells you.

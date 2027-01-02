@@ -321,6 +321,7 @@
                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
           <TreeView.ItemContainerStyle>
             <Style TargetType="TreeViewItem">
+              <EventSetter Event="RequestBringIntoView" Handler="OnTreeItemBringIntoView" />
               <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
               <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
               <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
