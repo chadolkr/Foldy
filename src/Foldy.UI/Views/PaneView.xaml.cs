@@ -2266,7 +2266,7 @@ public partial class PaneView : UserControl
     }
 
     private bool _revealing;
-    private bool _bringingVertically;
+    private bool _bringingIntoView;
 
     /// <summary>
     /// 트리는 위아래로만 따라간다. WPF는 항목을 보이게 할 때(따라가기·누르기·화살표 키) 옆으로도 밀어서,
@@ -2274,24 +2274,36 @@ public partial class PaneView : UserControl
     /// </summary>
     private void OnTreeItemBringIntoView(object sender, RequestBringIntoViewEventArgs e)
     {
-        if (_bringingVertically || e.TargetObject is not FrameworkElement target || FindPanel(Tree) is not { } panel || !panel.IsAncestorOf(target))
+        if (_bringingIntoView || e.TargetObject is not FrameworkElement target || FindScroller(target) is not { } scroller)
         {
             return;
         }
 
-        // 지금 보이는 가로 범위의 한가운데를 보이게 해 달라고 바꿔 말한다: 이미 보이므로 옆으로는 움직이지 않는다
-        var x = panel.TransformToDescendant(target).Transform(new Point(panel.ActualWidth / 2, 0)).X;
-        var (y, height) = e.TargetRect.IsEmpty ? (0.0, target.RenderSize.Height) : (e.TargetRect.Y, e.TargetRect.Height);
+        // ScrollViewer는 이 요청을 줄에 세워 자리 잡은 뒤에 처리한다: 여기서 좌표를 재면 옛 자리일 수 있다.
+        // 그래서 요청은 그대로 보내고, 바로 뒤에 "옆 자리는 지금 그대로"를 줄 세운다 (둘 다 그리기 전에 끝나 깜박이지 않는다)
+        var left = scroller.HorizontalOffset;
         e.Handled = true;
-        _bringingVertically = true;
+        _bringingIntoView = true;
         try
         {
-            target.BringIntoView(new Rect(x, y, 1, height));
+            target.BringIntoView(e.TargetRect);
         }
         finally
         {
-            _bringingVertically = false;
+            _bringingIntoView = false;
         }
+
+        scroller.ScrollToHorizontalOffset(left);
+    }
+
+    private static ScrollViewer? FindScroller(DependencyObject? d)
+    {
+        while (d is not null and not ScrollViewer)
+        {
+            d = VisualTreeHelper.GetParent(d);
+        }
+
+        return d as ScrollViewer;
     }
 
     private bool TreeColumnHidden() => TreeHost.Visibility != Visibility.Visible;
