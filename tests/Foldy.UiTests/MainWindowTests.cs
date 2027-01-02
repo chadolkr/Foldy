@@ -271,6 +271,64 @@ public sealed partial class MainWindowTests
     }
 
     /// <summary>
+    /// 2027-01-02 사용자: "왼쪽 트리가 잘려보인다. 기본적으로는 왼쪽 처음부터 보이는게 좋겠다".
+    /// 이름이 긴 폴더를 따라가도 트리는 옆으로 밀리지 않고, 손으로 옮긴 자리는 지킨다.
+    /// </summary>
+    [Fact]
+    public void Folder_tree_stays_at_the_left_edge_until_scrolled_by_hand()
+    {
+        var root = Path.Combine(Path.GetDirectoryName(FoldyApp.Exe ?? ".")!, "left-" + Guid.NewGuid().ToString("N")[..8]);
+        var name = "foldy-" + new string('w', 60); // 트리 너비(200)보다 훨씬 긴 이름
+        var target = Path.Combine(root, name);
+        Directory.CreateDirectory(target);
+        Directory.CreateDirectory(Path.Combine(root, "foldy-short"));
+        try
+        {
+            using var app = FoldyApp.Start(openPath: target);
+            AutomationElement? Node(string n) => app.Main.FindAllDescendants(app.By.ByControlType(ControlType.TreeItem)).FirstOrDefault(t => t.Name == n);
+            AutomationElement? Selected(string n) => Node(n) is { } t && t.Patterns.SelectionItem.Pattern.IsSelected.Value ? t : null;
+            var hit = Retry.WhileNull(() => Selected(name), TimeSpan.FromSeconds(8), ignoreException: true).Result;
+            foreach (var toggle in hit is null ? app.Main.FindAllDescendants(app.By.ByName("왼쪽 폴더 목록 보이기/숨기기")) : [])
+            {
+                toggle.AsButton().Invoke(); // 좁은 화면에서 접혀 있으면 편다
+                hit = Retry.WhileNull(() => Selected(name), TimeSpan.FromSeconds(8), ignoreException: true).Result;
+                if (hit is not null)
+                {
+                    break;
+                }
+
+                toggle.AsButton().Invoke();
+            }
+
+            hit.Should().NotBeNull("트리에서 지금 폴더가 강조돼야 한다");
+            Thread.Sleep(1000); // 따라가는 스크롤이 끝날 때까지
+            var tree = hit!;
+            while (tree.ControlType != ControlType.Tree)
+            {
+                tree = tree.Parent;
+            }
+
+            var scroll = tree.Patterns.Scroll.Pattern;
+            scroll.HorizontallyScrollable.Value.Should().BeTrue("이 시험은 이름이 트리보다 길어야 뜻이 있다");
+            scroll.HorizontalScrollPercent.Value.Should().BeApproximately(0, 0.01, "긴 이름의 폴더를 따라가도 왼쪽 처음부터 보여야 한다");
+            hit!.BoundingRectangle.Top.Should().BeInRange(tree.BoundingRectangle.Top - 2, tree.BoundingRectangle.Bottom - 20, "위아래로는 따라가 보여야 한다");
+
+            scroll.SetScrollPercent(50, -1); // 손으로 옆으로 옮김
+            Retry.WhileFalse(() => scroll.HorizontalScrollPercent.Value > 10, TimeSpan.FromSeconds(5), ignoreException: true);
+            var moved = scroll.HorizontalScrollPercent.Value;
+            moved.Should().BeGreaterThan(10, "손으로는 옆으로 옮길 수 있어야 한다");
+            Node("foldy-short")!.Patterns.SelectionItem.Pattern.Select();
+            Retry.WhileNull(() => Selected("foldy-short"), TimeSpan.FromSeconds(8), ignoreException: true).Result.Should().NotBeNull();
+            Thread.Sleep(1000);
+            scroll.HorizontalScrollPercent.Value.Should().BeApproximately(moved, 1, "손으로 옮긴 자리는 폴더를 바꿔도 그대로여야 한다");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
     /// 2026-11-21 사용자: "양쪽 탐색기에 현재 폴더 위치가 표시되어야". 트리가 지금 폴더까지 펼쳐지고 그 폴더가 강조된다.
     /// </summary>
     [Fact]
