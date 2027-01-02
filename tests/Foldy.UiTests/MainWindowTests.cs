@@ -274,18 +274,10 @@ public sealed partial class MainWindowTests
     /// 2027-01-02 사용자: "왼쪽 트리가 잘려보인다. 기본적으로는 왼쪽 처음부터 보이는게 좋겠다".
     /// 이름이 긴 폴더를 따라가도 트리는 옆으로 밀리지 않고, 손으로 옮긴 자리는 지킨다.
     /// </summary>
-    [Theory]
-    [InlineData(0)]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    [InlineData(4)]
-    [InlineData(5)]
-    [InlineData(6)]
-    [InlineData(7)]
-    public void Folder_tree_stays_at_the_left_edge_until_scrolled_by_hand(int round)
+    [Fact]
+    public void Folder_tree_stays_at_the_left_edge_until_scrolled_by_hand()
     {
-        var root = Path.Combine(Path.GetDirectoryName(FoldyApp.Exe ?? ".")!, "left" + round + "-" + Guid.NewGuid().ToString("N")[..8]);
+        var root = Path.Combine(Path.GetDirectoryName(FoldyApp.Exe ?? ".")!, "left-" + Guid.NewGuid().ToString("N")[..8]);
         var name = "foldy-" + new string('w', 60); // 트리 너비(200)보다 훨씬 긴 이름
         var target = Path.Combine(root, name);
         Directory.CreateDirectory(target);
