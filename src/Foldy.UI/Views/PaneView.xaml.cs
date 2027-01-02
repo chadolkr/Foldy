@@ -2266,34 +2266,10 @@ public partial class PaneView : UserControl
     }
 
     private bool _revealing;
-    private bool _bringingIntoView;
 
-    /// <summary>
-    /// 트리는 위아래로만 따라간다. WPF는 항목을 보이게 할 때(따라가기·누르기·화살표 키) 옆으로도 밀어서,
-    /// 깊거나 이름이 긴 폴더에서 왼쪽 앞부분이 잘렸다 (2027-01-02 사용자). 옆 자리는 사용자가 스크롤 막대로 옮길 때만 바뀐다.
-    /// </summary>
-    private void OnTreeItemBringIntoView(object sender, RequestBringIntoViewEventArgs e)
-    {
-        if (_bringingIntoView || e.TargetObject is not FrameworkElement target)
-        {
-            return;
-        }
+    private void OnTreeItemBringIntoView(object sender, RequestBringIntoViewEventArgs e) => TreeSideScroll.BringVertically(e);
 
-        // 보여 달라는 범위가 화면 양옆을 모두 덮으면 WPF는 그 방향으로 움직이지 않는다 (ComputeScrollOffsetWithMinimalScroll).
-        // 지금 좌표를 재거나 뒤에 되돌리는 방법은 안 된다: 가상화된 항목은 아직 자리가 안 잡혔고, WPF가 자리 잡은 뒤 같은 요청을 되풀이한다
-        const double Far = 100_000;
-        var (y, height) = e.TargetRect.IsEmpty ? (0.0, target.RenderSize.Height) : (e.TargetRect.Y, e.TargetRect.Height);
-        e.Handled = true;
-        _bringingIntoView = true;
-        try
-        {
-            target.BringIntoView(new Rect(-Far, y, 2 * Far, height));
-        }
-        finally
-        {
-            _bringingIntoView = false;
-        }
-    }
+    private void OnTreeScrollChanged(object sender, ScrollChangedEventArgs e) => TreeSideScroll.UndoJump(e);
 
     private bool TreeColumnHidden() => TreeHost.Visibility != Visibility.Visible;
 
