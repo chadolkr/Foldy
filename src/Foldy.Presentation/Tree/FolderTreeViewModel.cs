@@ -15,6 +15,10 @@ public sealed partial class FolderNode : ObservableObject
     private bool _loaded;
     private Task? _loading;
     private CancellationTokenSource? _cts;
+    private DateTime _readAt;
+
+    /// <summary>읽은 지 이만큼 지난 폴더를 접었다 다시 펼치면 다시 읽는다 (탐색기처럼 지금 내용이 보이게).</summary>
+    public static TimeSpan RereadAfter { get; set; } = TimeSpan.FromSeconds(2);
 
     [ObservableProperty]
     private bool _isExpanded;
@@ -68,9 +72,18 @@ public sealed partial class FolderNode : ObservableObject
 
     partial void OnIsExpandedChanged(bool value)
     {
-        if (value && !_loaded)
+        if (!value)
+        {
+            return;
+        }
+
+        if (!_loaded)
         {
             _ = EnsureLoadedAsync();
+        }
+        else if (DateTime.UtcNow - _readAt > RereadAfter)
+        {
+            _ = LoadAsync(); // 접어 둔 사이 바뀌었을 수 있다: 있던 것을 보이면서 뒤에서 다시 읽는다
         }
     }
 
@@ -109,6 +122,7 @@ public sealed partial class FolderNode : ObservableObject
             visible.Sort((a, b) => Files.NaturalComparer.Instance.Compare(a.Name, b.Name));
             SetChildren(visible);
             _loaded = true;
+            _readAt = DateTime.UtcNow;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
@@ -125,6 +139,50 @@ public sealed partial class FolderNode : ObservableObject
             }
         }
     }
+
+    /// <summary>
+    /// 파일 목록이 방금 읽은 이 폴더의 내용으로 하위 폴더를 맞춘다 (지운 폴더는 빼고 새 폴더는 넣는다). 디스크를 다시 읽지 않는다.
+    /// 아직 펼치지 않은 폴더는 그대로 둔다: 펼칠 때 읽는다.
+    /// </summary>
+    internal void Sync(IReadOnlyList<FsEntry> shown)
+    {
+        var reading = _loading is { IsCompleted: false } || IsLoading;
+        if (!_loaded && !reading)
+        {
+            return;
+        }
+
+        if (shown.Count == 0 && IsDriveRoot)
+        {
+            return; // 모두 숨김이거나 아직 준비되지 않은 드라이브: 트리는 따로 정한 대로 (Visible·NotLoaded)
+        }
+
+        if (reading)
+        {
+            // 먼저 시작한 읽기는 더 옛 내용일 수 있다
+            _cts?.Cancel();
+            _cts = null;
+            IsLoading = false;
+        }
+
+        _loaded = true;
+        _readAt = DateTime.UtcNow;
+        if (shown.Count == Children.Count)
+        {
+            var names = Children.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+            if (shown.All(e => names.Contains(e.Name)))
+            {
+                return; // 바뀐 것이 없다 (파일만 바뀐 새로 고침이 대부분)
+            }
+        }
+
+        var folders = shown.ToList();
+        folders.Sort((a, b) => Files.NaturalComparer.Instance.Compare(a.Name, b.Name));
+        SetChildren(folders);
+    }
+
+    /// <summary>불러온 폴더면 그 폴더만 다시 읽는다 (보고 있지 않은 폴더에서 Foldy가 지우거나 옮긴 뒤).</summary>
+    internal Task ReloadAsync() => _loaded ? LoadAsync() : Task.CompletedTask;
 
     private bool IsDriveRoot => Path.Length == 3 && Path[1] == ':';
 
@@ -162,24 +220,25 @@ public sealed partial class FolderNode : ObservableObject
     /// <summary>하위 폴더를 이 목록으로 맞춘다. 이미 있던 폴더는 그 노드를 그대로 써서 펼친 상태·강조를 지킨다.</summary>
     private void SetChildren(List<FsEntry> folders)
     {
+        // 이름으로 견준다: 파일 목록이 준 위치는 주소에 입력한 대로라 대소문자가 트리와 다를 수 있다
         var wanted = folders.Select(f => (f.Name, Path: Navigation.PathUtil.IsSftp(Path) ? JoinSftp(Path, f.Name) : f.Path.Value)).ToList();
-        var paths = wanted.Select(w => w.Path).ToHashSet(StringComparer.Ordinal);
+        var names = wanted.Select(w => w.Name).ToHashSet(StringComparer.Ordinal);
         for (var i = Children.Count - 1; i >= 0; i--)
         {
             // 지금 보는 폴더가 든 가지는 남긴다 (고른 항목을 빼면 트리가 위 폴더를 골라 패널이 옮겨 간다)
-            if (!paths.Contains(Children[i].Path) && !Children[i].HoldsSelection)
+            if (Children[i].Path.Length == 0 || (!names.Contains(Children[i].Name) && !Children[i].HoldsSelection))
             {
                 Children.RemoveAt(i);
             }
         }
 
-        var old = Children.Select(c => c.Path).ToHashSet(StringComparer.Ordinal);
+        var old = Children.Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
         var at = 0;
         foreach (var (name, path) in wanted)
         {
-            if (old.Contains(path))
+            if (old.Contains(name))
             {
-                at = Math.Max(at, Children.IndexOf(Children.First(c => c.Path == path)) + 1);
+                at = Math.Max(at, Children.IndexOf(Children.First(c => c.Name == name)) + 1);
             }
             else
             {
@@ -282,6 +341,53 @@ public sealed class FolderTreeViewModel
 
     /// <summary>"숨김 파일 보기"가 바뀌었다: 불러온 폴더를 새 설정으로 다시 읽는다 (SFTP에는 숨김 표시가 없어 그대로).</summary>
     public Task RefreshAsync() => Task.WhenAll(_local.ToList().Select(n => n.RefreshAsync()));
+
+    /// <summary>파일 목록이 읽은 내용과 Foldy가 한 바꾸기를 따라간다.</summary>
+    public void Follow(Tabs.TabEnvironment env)
+    {
+        env.FoldersListed += Sync;
+        env.ChangedUnseen += f => _ = ReloadAsync(f);
+    }
+
+    /// <summary>파일 목록이 folder를 다 읽었다: 트리의 같은 폴더도 그 내용으로 맞춘다 (사용자 2027-01-02: 지운 폴더가 트리에 남아 있었다).</summary>
+    public void Sync(string folder, IReadOnlyList<FsEntry> shownFolders)
+    {
+        foreach (var n in LoadedAt(folder))
+        {
+            n.Sync(shownFolders);
+        }
+    }
+
+    /// <summary>Foldy가 folder 안을 바꿨는데 그 폴더를 보는 목록이 없다: 트리에 펼친 적이 있으면 다시 읽는다.</summary>
+    public Task ReloadAsync(string folder) => Task.WhenAll(LoadedAt(folder).Select(n => n.ReloadAsync()));
+
+    /// <summary>트리에서 그 폴더인 노드들. 다운로드처럼 즐겨찾기와 드라이브 아래 두 곳에 있을 수 있다.</summary>
+    private List<FolderNode> LoadedAt(string folder)
+    {
+        var found = new List<FolderNode>();
+        void Walk(IEnumerable<FolderNode> nodes)
+        {
+            foreach (var n in nodes)
+            {
+                if (string.IsNullOrEmpty(n.Path) || !Under(folder, n.Path))
+                {
+                    continue;
+                }
+
+                if (Same(folder, n.Path))
+                {
+                    found.Add(n);
+                }
+                else
+                {
+                    Walk(n.Children);
+                }
+            }
+        }
+
+        Walk(_local.Union(Roots));
+        return found;
+    }
 
     private void Replace(IEnumerable<FolderNode> nodes)
     {

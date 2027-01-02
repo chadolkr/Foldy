@@ -229,6 +229,48 @@ public sealed partial class MainWindowTests
     }
 
     /// <summary>
+    /// 2027-01-02 사용자: "다운로드 폴더에서 폴더를 삭제했는데 왼쪽 트리에는 남아 있다". 펼쳐 둔 트리에서도 지운 폴더가 사라진다.
+    /// </summary>
+    [Fact]
+    public void Deleted_folder_disappears_from_the_folder_tree()
+    {
+        // 숨김 폴더(AppData) 아래의 시험 폴더는 트리에 안 나온다: 빌드 출력 아래에 만든다
+        var root = Path.Combine(Path.GetDirectoryName(FoldyApp.Exe ?? ".")!, "tree-" + Guid.NewGuid().ToString("N"));
+        var stay = Path.Combine(root, "foldy-stay");
+        var gone = Path.Combine(root, "foldy-gone");
+        Directory.CreateDirectory(stay);
+        Directory.CreateDirectory(gone);
+        try
+        {
+            using var app = FoldyApp.Start(openPath: stay); // 트리가 여기까지 펼쳐지며 두 폴더가 모두 보인다
+            AutomationElement? Node(string name) => app.Main.FindAllDescendants(app.By.ByControlType(ControlType.TreeItem)).FirstOrDefault(t => t.Name == name);
+            var shown = Retry.WhileNull(() => Node("foldy-gone"), TimeSpan.FromSeconds(8), ignoreException: true).Result;
+            foreach (var toggle in shown is null ? app.Main.FindAllDescendants(app.By.ByName("왼쪽 폴더 목록 보이기/숨기기")) : [])
+            {
+                toggle.AsButton().Invoke(); // 좁은 화면에서 접혀 있으면 편다
+                shown = Retry.WhileNull(() => Node("foldy-gone"), TimeSpan.FromSeconds(8), ignoreException: true).Result;
+                if (shown is not null)
+                {
+                    break;
+                }
+
+                toggle.AsButton().Invoke();
+            }
+
+            shown.Should().NotBeNull("트리에 지우기 전 폴더가 보여야 한다");
+            Directory.Delete(gone);
+            Node("foldy-stay")!.Parent.Patterns.SelectionItem.Pattern.Select(); // 위 폴더를 열면 그 목록을 읽는다
+            Retry.WhileNotNull(() => Node("foldy-gone"), TimeSpan.FromSeconds(10), ignoreException: true);
+            Node("foldy-gone").Should().BeNull("지운 폴더는 트리에서도 사라져야 한다");
+            Node("foldy-stay").Should().NotBeNull("남은 폴더는 펼친 채 그대로 보여야 한다");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    /// <summary>
     /// 2026-11-21 사용자: "양쪽 탐색기에 현재 폴더 위치가 표시되어야". 트리가 지금 폴더까지 펼쳐지고 그 폴더가 강조된다.
     /// </summary>
     [Fact]

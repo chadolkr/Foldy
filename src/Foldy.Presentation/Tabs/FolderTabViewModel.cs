@@ -56,6 +56,17 @@ public sealed class TabEnvironment(IFileSystemProvider provider, IUiDispatcher u
 
     /// <summary>폴더 열기가 끝났을 때 (경로, 걸린 시간, 항목 수, 실패면 예외). 진단 기록용.</summary>
     public Action<string, TimeSpan, int, Exception?>? Loaded { get; set; }
+
+    /// <summary>폴더 내용을 끝까지 읽었을 때 (새로 고침 포함): 위치와 보이는 하위 폴더. 양쪽 폴더 트리가 이 내용으로 맞춘다.</summary>
+    public event Action<string, IReadOnlyList<FsEntry>>? FoldersListed;
+
+    /// <summary>Foldy가 안을 바꿨는데 지금 보고 있는 탭이 없는 폴더. 폴더 트리가 펼쳐 둔 것이면 다시 읽는다.</summary>
+    public event Action<string>? ChangedUnseen;
+
+    internal void RaiseFoldersListed(string folder, IReadOnlyList<FileItem> items) =>
+        FoldersListed?.Invoke(folder, [.. items.Where(i => i.IsFolder).Select(i => i.Entry)]);
+
+    internal void RaiseChangedUnseen(string folder) => ChangedUnseen?.Invoke(folder);
 }
 
 /// <summary>
@@ -356,6 +367,7 @@ public sealed partial class FolderTabViewModel : TabBase
             Items = new ItemList(sorted);
             ItemsReplaced?.Invoke(focus ?? (refresh ? FocusName : null));
             _env.Cache.Put(target, sorted);
+            _env.RaiseFoldersListed(target, sorted);
             _ = LoadGitAsync(target, gen);
             _ = LoadFolderSizesAsync(target, gen);
             LastLoadTime = sw.Elapsed;
